@@ -164,7 +164,7 @@ test('v1 migration keeps data, adds v2 fields', () => {
     bills: [{ billNo: 'B1', total: 15, method: 'cash', status: 'paid', items: [], createdAt: new Date().toISOString() }],
   };
   const v2 = C.migrate(v1);
-  assert.equal(v2.version, 2);
+  assert.equal(v2.version, 3);
   assert.equal(v2.settings.shopName, 'My Kadai');
   assert.equal(v2.settings.billSeq, 42);
   assert.equal(v2.settings.gstin, '');
@@ -180,4 +180,129 @@ test('v1 migration keeps data, adds v2 fields', () => {
   assert.ok(fresh.products.length >= 10);
   assert.ok(Object.keys(C.SHOP_PRESETS).length >= 5);
   assert.ok(Object.values(C.SHOP_PRESETS).every(list => list.every(p => p.sample === true)));
+});
+
+test('v3 split payment validation + report/khata split', () => {
+  assert.equal(C.validateSplit(500, { cash: 200, upi: 200, credit: 100 }).ok, true);
+  assert.equal(C.validateSplit(500, { cash: 200, upi: 200, credit: 50 }).ok, false);
+  assert.equal(C.validateSplit(500, { cash: -1, upi: 501, credit: 0 }).ok, false);
+  const now = new Date().toISOString();
+  const bills = [{ billNo: 'B1', total: 500, method: 'split', split: { cash: 200, upi: 200, credit: 100 },
+    status: 'paid', customerId: 'c1', createdAt: now, items: [] }];
+  const r = C.report(bills);
+  assert.equal(r.cash, 200); assert.equal(r.upi, 200); assert.equal(r.credit, 100);
+  assert.equal(C.khataBalance('c1', bills, []).balance, 100);
+});
+
+test('v3 purchase stock + supplier payable', () => {
+  const products = [{ id: 'a', name: 'Rice', price: 62, stock: 10, costPrice: 50 }];
+  const items = [{ id: 'a', qty: 20, purchasePrice: 52 }];
+  assert.equal(C.purchaseTotal(items), 1040);
+  const after = C.applyPurchase(products, items);
+  assert.equal(after[0].stock, 30); assert.equal(after[0].costPrice, 52);
+  const purchases = [{ supplierId: 's1', total: 1040, paid: 400 }];
+  const pays = [{ supplierId: 's1', amount: 240 }];
+  const bal = C.supplierBalance('s1', purchases, pays);
+  assert.equal(bal.purchased, 1040); assert.equal(bal.paid, 640); assert.equal(bal.balance, 400);
+});
+
+test('v3 returns math, restock, report + khata adjust', () => {
+  const now = new Date().toISOString();
+  const bill = { billNo: 'B1', total: 210, subtotal: 200, discountAmt: 0, gstAmt: 10, method: 'credit',
+    status: 'paid', customerId: 'c1', createdAt: now,
+    items: [{ id: 'a', name: 'Tea', price: 100, costPrice: 60, qty: 2 }] };
+  const calc = C.calcReturn(bill, [{ id: 'a', name: 'Tea', price: 100, costPrice: 60, qty: 1 }]);
+  assert.equal(calc.amount, 105); // 100 + GST proportion
+  const returns = [{ billNo: 'B1', amount: calc.amount, gstAmt: calc.gstAmt, profitAmt: calc.profitAmt,
+    refundMethod: 'khata', customerId: 'c1', createdAt: now, items: calc.items }];
+  const r = C.report([bill], null, null, returns);
+  assert.equal(r.total, 105); assert.equal(r.credit, 105); assert.equal(r.returnsTotal, 105);
+  assert.equal(C.khataBalance('c1', [bill], [], returns).balance, 105);
+  assert.equal(C.restock([{ id: 'a', stock: 5 }], calc.items)[0].stock, 6);
+});
+
+test('v3 estimate convert + number', () => {
+  assert.equal(C.estimateNumber(3, new Date(2026, 11, 28)), 'EST261228-0003');
+  const cart = C.estimateToCart({ items: [{ id: 'a', name: 'Tea', price: 15, qty: 2, unit: 'pc' }] });
+  assert.equal(cart[0].qty, 2); assert.equal(cart[0].name, 'Tea');
+});
+
+test('v3 loyalty earn/redeem caps', () => {
+  assert.equal(C.pointsEarned(1050, 1), 10);
+  assert.equal(C.pointsEarned(99, 1), 0);
+  assert.deepEqual(C.loyaltyRedeem(50, 30, 1, 200), { pointsUsed: 30, discount: 30 });
+  assert.equal(C.loyaltyRedeem(50, 999, 1, 40).discount, 40);
+  assert.equal(C.loyaltyRedeem(10, 50, 1, 500).pointsUsed, 10);
+});
+
+test('v3 decimal qty, units, offer + buy-x-get-y', () => {
+  const r = C.calcBill([{ price: 62, qty: 0.5, unit: 'kg' }], null, 0, false, 0);
+  assert.equal(r.total, 31);
+  assert.equal(C.effectivePrice({ price: 100, offerPrice: 80 }), 80);
+  assert.equal(C.effectivePrice({ price: 100, offerPrice: 120 }), 100);
+  assert.equal(C.freeQty({ qty: 6, buyX: 2, getY: 1 }), 2);
+  assert.equal(C.lineAmount({ price: 50, qty: 3, buyX: 2, getY: 1 }), 100);
+  assert.ok(C.UNITS.includes('kg') && C.UNITS.includes('litre'));
+});
+
+test('v3 CSV parse/export round trip + GSTR', () => {
+  const csv = 'name,price,costPrice,category,stock,unit,code\n"Rice, Ponni",62,52,Grocery,50,kg,8901\nTea,15,6,Tea & Snacks,,pc,\nBadRow,xyz,,,,,';
+  const parsed = C.parseProductsCSV(csv);
+  assert.equal(parsed.products.length, 2);
+  assert.equal(parsed.products[0].name, 'Rice, Ponni');
+  assert.equal(parsed.products[0].unit, 'kg');
+  assert.equal(parsed.errors.length, 1);
+  const out = C.productsToCSV(parsed.products);
+  assert.ok(out.includes('"Rice, Ponni"'));
+  const now = new Date().toISOString();
+  const bills = [{ billNo: 'B1', total: 118, subtotal: 100, discountAmt: 0, cgst: 9, sgst: 9,
+    gstPercent: 18, method: 'cash', status: 'paid', createdAt: now, items: [] }];
+  assert.ok(C.salesToCSV(bills, []).includes('B1'));
+  const g = C.gstr1CSV(bills, '33ABCDE1234F1Z5');
+  assert.ok(g.includes('33ABCDE1234F1Z5') && g.includes('118'));
+  assert.deepEqual(C.parseCSV('a,"b,c"\r\n1,2'), [['a', 'b,c'], ['1', '2']]);
+});
+
+test('v3 staff permissions + expiry + audit + INR format', () => {
+  assert.equal(C.canAccess('owner', 'settings'), true);
+  assert.equal(C.canAccess('cashier', 'billing'), true);
+  assert.equal(C.canAccess('cashier', 'settings'), false);
+  assert.equal(C.canAccess('cashier', 'reports'), false);
+  const today = new Date(2026, 11, 28);
+  const alerts = C.expiryAlerts([
+    { id: 'a', name: 'Milk', expiryDate: '2026-12-27' },
+    { id: 'b', name: 'Bread', expiryDate: '2027-01-05' },
+    { id: 'c', name: 'Rice', expiryDate: '2027-06-01' },
+    { id: 'd', name: 'Tea', expiryDate: '' }], 30, today);
+  assert.equal(alerts.length, 2);
+  assert.equal(alerts[0].expired, true);
+  assert.equal(C.auditEntry('bill-void', 'B1', 'Ravi').who, 'Ravi');
+  assert.equal(C.formatINR(100000), '₹1,00,000');
+});
+
+test('v3 dashboard stats + migration v2 to v3 keeps data', () => {
+  const now = new Date();
+  const state = C.migrate({
+    version: 2,
+    settings: { shopName: 'My Kadai', billSeq: 9, pin: '1234' },
+    products: [{ id: 'a', name: 'Tea', price: 15, stock: 3, lowStockAt: 5 }],
+    bills: [{ billNo: 'B1', total: 500, method: 'cash', status: 'paid', customerId: 'c1',
+      customerName: 'Ravi', createdAt: now.toISOString(), items: [] }],
+    customers: [{ id: 'c1', name: 'Ravi', phone: '98765' }],
+    payments: [], expenses: [], heldBills: [],
+  });
+  assert.equal(state.version, 3);
+  assert.equal(state.settings.shopName, 'My Kadai');
+  assert.equal(state.settings.pin, '1234');
+  assert.equal(state.settings.staffEnabled, false);
+  assert.equal(state.products[0].unit, 'pc');
+  assert.equal(state.customers[0].points, 0);
+  assert.deepEqual(state.suppliers, []); assert.deepEqual(state.returns, []);
+  assert.deepEqual(state.estimates, []); assert.deepEqual(state.staff, []);
+  assert.deepEqual(state.audit, []); assert.deepEqual(state.tableOrders, {});
+  const ds = C.dashboardStats(state, now);
+  assert.equal(ds.today.total, 500);
+  assert.equal(ds.month.total, 500);
+  assert.equal(ds.topCustomer.name, 'Ravi');
+  assert.equal(ds.lowStock.length, 1);
 });

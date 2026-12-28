@@ -1,45 +1,55 @@
-# KadaiBill Pro v2 — Kadai billing, phone-laye easy
+# KadaiBill Pro v3 — Kadai billing, phone-laye easy
 
 **Developed by Thulasidhas**
 
 Professional shop billing software — Vyapar/Khatabook feel, phone-laye. Client-ku kaatta ready demo, real shop-layum use pannalaam.
 
-**Live demo:** https://cchikkonam-gif.github.io/kadaibill-pro/
+**Live demo:** https://kadaibill-pro.onrender.com · https://cchikkonam-gif.github.io/kadaibill-pro/
 
-## Enna irukku (v2)
+## Enna irukku (v3 — ella function-um)
 
-- **Dashboard Home** — inniki sales, bills, profit, Cash/UPI/Khata split, khata baaki, low-stock alert, 7-day sales chart, recent bills, quick actions
-- **Billing (POS)** — product tap, category chips, search, barcode/code search (camera scan browser support irundha mattum, illana code type pannalaam), discount ₹/%, GST, customer select
-- **Payment** — Cash (quick cash + balance), UPI QR (exact total), **Khata** (pay later)
-- **Khata Book** — customer add, baaki list, ledger history, payment record, WhatsApp reminder share
-- **GST Invoice** — GSTIN setup, CGST/SGST split, TAX INVOICE receipt, amount in words
-- **Products + Inventory** — selling price, purchase price, profit/pc, stock, low-stock alert, stock in/out, barcode code
-- **Expenses** — rent, EB, stock purchase, salary... inniki/maadha selavu
-- **Reports** — sales, profit, expenses, **net profit**, payment split, 7-day chart, GST summary, top products
-- **Day Close (Z Report)** — inniki bills, cash, UPI, khata given/collected, expenses, net profit, cash in hand — print/share
-- **Hold bill / resume**, repeat last bill, bill search (number/customer/phone), void bill
-- **Receipt** — shop logo initial, GSTIN, customer, items, CGST/SGST, amount in words, 58mm/80mm thermal width, print + WhatsApp share, success screen
-- **Shop type presets** — Tea Kadai, Grocery, Hotel, Salon, Mobile Shop SAMPLE products
-- Tamil/English toggle, PIN lock optional, full offline, backup export/import
+- **Dashboard Pro** — inniki sales, month sales, yesterday growth %, top customer, receivable (khata) / payable (supplier), Cash/UPI/Khata split, low-stock + expiry alerts, 7-day chart, recent bills, **global search** (product/customer/bill), backup reminder
+- **Billing (POS)** — product tap, favourite/recent row, category chips, search, barcode/code search (camera scan browser support irundha mattum), discount ₹/%, GST, customer select, hold/resume, repeat last bill
+- **Units + decimal qty** — pc/kg/g/litre/ml/packet/box/dozen, 0.5 kg maari qty, quick qty chips (0.25/0.5/1/2)
+- **Offers** — offer price, Buy X Get Y Free, combo product
+- **Payment** — Cash (quick cash + balance), UPI QR (exact total), Khata (pay later), **Split Payment** (part cash + part UPI + part khata, total match check, UPI portion-ku QR)
+- **Loyalty Points** — customer-ku ₹100-ku points (Setup-la set pannalaam), points use panni discount, receipt-la points balance
+- **Khata Book** — customer add, baaki list, ledger, payment record, WhatsApp reminder
+- **Purchase + Suppliers** — supplier add, purchase entry (multi item), stock auto add, purchase price update, supplier payable baaki, payment record
+- **Returns/Refund** — bill-la irundhu item return, stock thirumba add, cash/UPI refund illa khata adjust, reports automatic adjust, return history
+- **Quotation/Estimate** — cart-la irundhu estimate, share/print, one-tap bill convert
+- **Table/KOT (Hotel)** — table list, table order, KOT print, table bill settle
+- **Staff/Cashier** — staff name + PIN, cashier login (profit/settings paakka mudiyaadhu), bill-la cashier peru, staff sales report. Default OFF; owner PIN irundha mattum ON aagum, owner lock-out aaga maatar
+- **GST Invoice** — GSTIN, CGST/SGST split, TAX INVOICE, amount in words, 58/80mm receipt
+- **Products + Inventory** — selling/purchase price, profit, stock, low-stock alert, stock in/out, **expiry date + batch + expiry alerts**, barcode code, favourite
+- **Import/Export CSV** — products CSV import/export, sales report CSV (Excel), **GSTR-1 summary CSV**
+- **Expenses + Reports** — sales, profit, net profit, payment split, returns, GST summary, top products, staff sales
+- **Day Close (Z Report)** — print/share
+- **Audit Log** — bill void, return, price change, stock adjust, purchase, staff add — time + yaar pannanga
+- **Backup** — export/import, **one-tap WhatsApp/share backup**, 7 naal backup edukkalana reminder
+- **Dark Mode + Big Font** (periya ezhuthu, elder owner friendly), Tamil/English, Indian number format (₹1,00,000), toast messages, full offline
+- Shop type presets — Tea Kadai, Grocery, Hotel, Salon, Mobile Shop SAMPLE products
+- v1/v2 data automatic-a v3-ku migrate aagum, data pogadhu
 
 ## Eppadi use panna
 
 1. Live link open pannunga, illa zip unzip panni `index.html` tap pannunga. Internet thevai illa.
 2. Browser menu "Add to Home screen" — app icon varum.
-3. **Setup**-la shop name, phone, UPI ID, GSTIN podunga.
-4. Products-la unga real products + purchase price podunga (SAMPLE products delete/edit pannunga).
-5. Billing-la tap panni bill podunga — Cash / UPI QR / Khata.
+3. **Setup**-la shop name, phone, UPI ID, GSTIN, loyalty points podunga.
+4. Products-la unga real products podunga (SAMPLE delete/edit pannunga), illa CSV import pannunga.
+5. Billing-la tap panni bill podunga — Cash / UPI QR / Khata / Split.
 
 ## Honest limits
 
-- Data **andha phone/device-laye dhaan** (localStorage). Cloud sync, multi-user, multi-device illa.
+- Data **andha phone/device-laye dhaan** (localStorage). Cloud sync, multi-device sync illa. Staff login-um andha device-laye dhaan.
 - UPI payment **manual confirm** — owner UPI app-la money vandhadha paathu confirm pannanum, auto verification illa.
-- Browser data clear panna data pogum — **Export Backup** regular-a edunga.
-- Thermal print browser print vazhi dhaan (58/80mm width select pannalaam), direct Bluetooth printer illa.
-- Camera barcode scan ella browser-layum varadhu — varalana code type panni search pannalaam.
+- Browser data clear panna data pogum — **Backup share/export** regular-a edunga.
+- Thermal print browser print vazhi dhaan (58/80mm), direct Bluetooth printer illa.
+- Camera barcode scan ella phone/browser-layum varadhu — varalana code type panni search pannalaam.
+- GSTR-1 CSV summary dhaan, GST portal filing illa. Accountant kitta check pannunga.
 - PIN marandha backup import dhaan vazhi.
 
 ## Tech
 
 Static HTML/CSS/JS, no CDN, offline PWA (service worker), localStorage, MIT QR library vendored.
-Tests: `node --test tests/core.test.js` (14 tests — bill math, GST split, amount-in-words, khata, profit/expense/net, day close, migration).
+Tests: `node --test tests/core.test.js` (23 tests — bill math, GST, khata, split, purchase, returns, estimate, loyalty, decimal qty/offers, CSV, staff permission, expiry, dashboard, migration).
