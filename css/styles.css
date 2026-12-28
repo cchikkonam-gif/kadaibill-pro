@@ -1053,3 +1053,88 @@ body.big-font .bottom-nav button{font-size:12.5px}
   .tab.active,.modal:not(.hidden) .modal-card,.toast.shake,input.shake{animation:none}
 }
 @media print{.bottom-nav,.sticky-bill,.gateway-box{display:none!important}}
+
+/* ================= KadaiBill Pro v7.0 — "Sunrise Shop" =================
+   Concept change vs v6 Indigo Ledger: warm cream shopfront, deep green +
+   marigold awning colours, big pictogram actions, icon-first easy use. */
+:root{--brand-950:#053B29;--brand-700:#07543A;--brand-600:#0B7A52;--brand-soft:#E2F2E8;
+  --accent:#F59E0B;--accent-soft:#FEF3C7;--bg:#FFF8EC;--surface:#FFFDF8;--surface-2:#FFF3DC;
+  --card:#FFFDF8;--ink:#1C2A22;--muted:#68766C;--line:#EBDFC8;--radius:20px;
+  --success:#0B7A52;--success-bg:#E2F2E8;--danger:#C2410C;--danger-bg:#FFEDD5;
+  --warning:#B45309;--warning-bg:#FEF3C7;--info:#0369A1;--info-bg:#E0F2FE}
+body{background:var(--bg)}
+.topbar{background:rgba(255,248,236,.96);border-bottom:2px solid var(--line)}
+.brand-logo{width:46px;height:46px;border-radius:13px;flex:none;box-shadow:0 4px 12px rgba(7,84,58,.25)}
+.lock-logo{width:92px;height:92px;border-radius:24px}
+.splash{background:radial-gradient(680px 420px at 50% -80px,rgba(245,158,11,.5),transparent 62%),linear-gradient(165deg,#0B7A52,#053B29 70%)}
+.splash-img{width:118px;height:118px;border-radius:30px;animation:kb-logo-pop .7s cubic-bezier(.2,1.6,.4,1)}
+.splash-name span{color:#FBBF24}.splash-bar-fill{background:linear-gradient(90deg,#F59E0B,#FDE68A)}
+@keyframes kb-logo-pop{from{transform:scale(.6) translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.lock{background:linear-gradient(165deg,#0B7A52,#053B29)}
+.lang-big{margin-top:12px;font-size:20px;padding:18px}
+.hero-card{background:linear-gradient(140deg,#07543A,#0B7A52 65%,#12805C);border-radius:24px}
+.linked-chip{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+  color:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;margin-bottom:10px}
+.card,.form-card{border:1.5px solid var(--line);border-radius:20px}
+.btn{border-radius:14px}.btn.primary{background:linear-gradient(145deg,#0B7A52,#07543A)}
+.chip-btn.on{background:#F59E0B;color:#422006;border-color:#F59E0B}
+.tile{border-radius:18px;border:1.5px solid var(--line)}
+.tile-add{background:var(--brand-soft);color:var(--brand-700);font-size:22px}
+.pay-icon-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;font-size:16px}
+.pay-ico{font-size:22px;line-height:1}
+.btn.cash{background:#DCFCE7;color:#166534}.btn.upi{background:#E0F2FE;color:#075985}
+.btn.khata-pay{background:#FEF3C7;color:#92400E}.btn.card-pay{background:#EDE9FE;color:#5B21B6}
+.speak-btn{border:2px solid var(--line);background:var(--surface);border-radius:999px;
+  min-width:48px;min-height:48px;font-size:20px;color:var(--brand-700)}
+.speak-btn.wide{width:100%;margin:8px 0;font-size:16px;font-weight:800}
+.qr-amount-line{font-size:21px;font-weight:900;color:var(--brand-700);background:var(--brand-soft);
+  border-radius:12px;padding:9px;margin:8px 0}
+.linked-upi-line{font-weight:800;color:var(--brand-700);margin-bottom:10px;word-break:break-all}
+.upi-app-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.upi-app{min-height:58px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:16px;font-weight:900;background:#fff;border:2px solid var(--line)}
+.app-dot{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:900;flex:none}
+.gpay-dot{background:#4285F4}.phonepe-dot{background:#5F259F}.paytm-dot{background:#00B9F1}.other-dot{background:#07543A;font-size:10px}
+.link-app-box{border:2px dashed #0B7A52;background:var(--brand-soft);border-radius:16px;padding:14px;margin-bottom:14px}
+.link-status{font-weight:900;color:var(--brand-700);margin:8px 0}
+.r-logo-img{width:54px;height:54px;border-radius:13px}
+/* Animated raised Billing FAB: pulse ring + bounce on add + badge pop */
+.bottom-nav button.nav-fab{position:relative}
+.bottom-nav button.nav-fab svg{background:linear-gradient(145deg,#F59E0B,#D97706);stroke:#fff;
+  box-shadow:0 10px 24px rgba(217,119,6,.45);animation:kb-fab-pulse 2.2s ease-in-out infinite}
+.bottom-nav button.nav-fab.active svg{background:linear-gradient(145deg,#0B7A52,#07543A)}
+.bottom-nav button.nav-fab:active svg{transform:scale(.9)}
+.bottom-nav button.nav-fab.fab-bounce svg{animation:kb-fab-bounce .6s cubic-bezier(.2,1.8,.4,1)}
+@keyframes kb-fab-pulse{0%,100%{box-shadow:0 10px 24px rgba(217,119,6,.45),0 0 0 0 rgba(245,158,11,.45)}
+  50%{box-shadow:0 12px 28px rgba(217,119,6,.55),0 0 0 12px rgba(245,158,11,0)}}
+@keyframes kb-fab-bounce{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-14px) scale(1.12)}
+  65%{transform:translateY(2px) scale(.94)}100%{transform:none}}
+.fab-badge{position:absolute;top:-24px;right:calc(50% - 34px);z-index:3;background:#C2410C;color:#fff;
+  min-width:24px;height:24px;border-radius:999px;font-size:12.5px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;padding:0 6px;border:2px solid var(--bg)}
+.fab-badge.pop{animation:kb-badge-pop .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes kb-badge-pop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+/* Easy Mode: icon-first, bigger everything, fewer distractions */
+body.easy-mode{font-size:18px}
+body.easy-mode .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+body.easy-mode .tile-img,body.easy-mode .tile-fallback{height:128px}
+body.easy-mode .tile-name{font-size:19px}
+body.easy-mode .tile-add,body.easy-mode .tile-stepper button{height:60px;font-size:26px}
+body.easy-mode .pay-row{grid-template-columns:1fr 1fr}
+body.easy-mode .pay-icon-btn{min-height:74px;font-size:19px}
+body.easy-mode .pay-ico{font-size:30px}
+body.easy-mode .bill-controls{opacity:.55}
+body.easy-mode .bottom-nav button{font-size:13.5px}
+body.easy-mode .btn{min-height:54px}
+body.easy-mode input,body.easy-mode select{padding:15px;font-size:18px}
+body.dark{--bg:#0C1F17;--surface:#132A20;--surface-2:#1A3528;--card:#132A20;--ink:#EAF5EE;
+  --muted:#9DB8A8;--line:#234233;--brand-soft:#173B2A;--accent-soft:#3A2C10}
+body.dark .topbar{background:rgba(12,31,23,.96)}
+body.dark .bottom-nav{background:rgba(19,42,32,.98)}
+body.dark .upi-app{background:var(--surface);color:var(--ink)}
+body.dark .qr-amount-line{color:#A7F3C9}
+@media(max-width:360px){.upi-app-grid{grid-template-columns:1fr 1fr}.brand-logo{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){
+  .bottom-nav button.nav-fab svg,.splash-img,.fab-badge.pop{animation:none}
+}
+.success-card .pay-amount{font-size:52px;font-weight:900;color:var(--brand-700)}
+#confirmPay{min-height:64px;font-size:19px;font-weight:900}

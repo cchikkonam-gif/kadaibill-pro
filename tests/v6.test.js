@@ -52,7 +52,7 @@ test('v6 gateway UI + unique loading wired, version 6.0', () => {
   assert.ok(html.includes('name="paymentLink"'));
   assert.ok(app.includes('upiDeepLink')); assert.ok(app.includes('btnLoading'));
   assert.ok(app.includes('Payment pending')); assert.ok(app.includes('paymentStatus:'));
-  assert.equal(C.VERSION, '6.0');
-  assert.ok(read('sw.js').includes('kadaibill-pro-v6.0'));
+  assert.equal(C.VERSION, '7.0');
+  assert.ok(read('sw.js').includes('kadaibill-pro-v7.0'));
   assert.ok(!app.includes('confirm(') || app.includes('appConfirm('));
 });

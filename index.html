@@ -3,29 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>KadaiBill Pro — Kadai billing, phone-laye easy</title>
-<meta name="theme-color" content="#EEF2FF">
+<title>KadaiBill Pro — Shop billing, easy on your phone</title>
+<meta name="theme-color" content="#07543A">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/styles.css?v=6.0">
+<link rel="stylesheet" href="css/styles.css?v=7.0">
 </head>
 <body>
 <div id="splash" class="splash" aria-hidden="true">
   <div class="splash-inner">
-    <div class="splash-logo">
-      <svg viewBox="0 0 64 64" class="splash-svg">
-        <path class="sp-receipt" d="M18 6h28v52l-4.7-3.5L36.7 58 32 54.5 27.3 58l-4.6-3.5L18 58z"/>
-        <path class="sp-line l1" d="M25 20h14"/><path class="sp-line l2" d="M25 28h14"/><path class="sp-line l3" d="M25 36h9"/>
-        <circle class="sp-coin" cx="46" cy="46" r="10"/><text class="sp-rupee" x="46" y="51">₹</text>
-      </svg>
-    </div>
+    <div class="splash-logo"><img src="icon.svg" alt="" class="splash-img"></div>
     <div class="splash-name">KadaiBill <span>Pro</span></div>
-    <div class="splash-tag">Kadai billing, phone-laye easy</div>
+    <div class="splash-tag">Shop billing, easy on your phone</div>
     <div class="splash-bar"><div class="splash-bar-fill"></div></div>
   </div>
 </div>
 <div id="lockScreen" class="lock hidden">
   <div class="lock-card">
-    <div class="logo-badge">KB</div>
+    <img src="icon.svg" alt="" class="lock-logo">
     <h1>KadaiBill <span>Pro</span></h1>
     <p data-i18n="enterPin">Enter PIN</p>
     <input id="lockPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
@@ -34,15 +30,26 @@
   </div>
 </div>
 
+<div id="langChooser" class="lock hidden">
+  <div class="lock-card lang-card">
+    <img src="icon.svg" alt="" class="lock-logo">
+    <h1>KadaiBill <span>Pro</span></h1>
+    <p>Choose language / மொழியைத் தேர்ந்தெடுங்கள்</p>
+    <button id="chooseEn" class="btn primary big lang-big">English</button>
+    <button id="chooseTa" class="btn big lang-big">தமிழ்</button>
+  </div>
+</div>
+
 <header class="topbar">
   <div class="brand">
-    <div class="shop-avatar" id="shopAvatar">S</div>
+    <img src="icon.svg" alt="" class="brand-logo" id="shopAvatar">
     <div class="brand-text">
       <div class="brand-name" id="shopNameLabel">Sample Kadai</div>
       <div class="brand-tag">KadaiBill Pro · <span data-i18n="today">Today</span> <strong id="todayTotal">₹0</strong></div>
     </div>
   </div>
   <button id="userChip" class="chip-btn hidden" title="Switch user"></button>
+  <button id="easyToggle" class="chip-btn" title="Easy Mode" aria-pressed="false">Easy</button>
   <button id="darkToggle" class="chip-btn" title="Dark mode">Dark</button>
   <button id="langToggle" class="chip-btn" title="Language">தமிழ்</button>
 </header>
@@ -51,24 +58,25 @@
   <!-- ============ HOME / DASHBOARD ============ -->
   <section id="tab-home" class="tab active">
     <div class="hero-card">
+      <div id="linkedChip" class="linked-chip hidden"></div>
       <div class="hero-label" data-i18n="todaySales">Today's Sales</div>
       <div class="hero-amount" id="dashSales">₹0</div>
       <div class="hero-sub"><span id="dashBills">0</span> <span data-i18n="bills">Bills</span>
         · <span data-i18n="profit">Profit</span> <strong id="dashProfit">—</strong></div>
       <div class="hero-chips">
-        <button class="hero-chip collect" data-goto="khata"><span>Collect (Khata)</span><strong id="dashCollectChip">₹0</strong></button>
+        <button class="hero-chip collect" data-goto="khata"><span>Collect (Credit)</span><strong id="dashCollectChip">₹0</strong></button>
         <button class="hero-chip payable" data-goto="more" data-sub="purchases"><span>Payable (Supplier)</span><strong id="dashPayableChip">₹0</strong></button>
       </div>
       <div class="hero-split">
         <div><span data-i18n="cash">Cash</span><strong id="dashCash">₹0</strong></div>
         <div><span>UPI</span><strong id="dashUpi">₹0</strong></div>
-        <div><span data-i18n="khata">Khata</span><strong id="dashCredit">₹0</strong></div>
+        <div><span data-i18n="khata">Credit</span><strong id="dashCredit">₹0</strong></div>
       </div>
     </div>
 
     <div class="card hidden" id="backupReminder">
-      <div class="card-head"><h3>Backup edukka time aayiduchu</h3></div>
-      <p class="muted">Data indha phone-laye dhaan irukku. Backup file share/save pannunga.</p>
+      <div class="card-head"><h3>Time to take a backup</h3></div>
+      <p class="muted">Data is only on this phone. Share or save a backup file.</p>
       <button id="backupNowBtn" class="btn primary small">Backup Share / Save</button>
     </div>
     <input id="globalSearch" type="search" placeholder="Global search: product / customer / bill..." class="full-search">
@@ -77,7 +85,7 @@
       <div class="stat"><span data-i18n="monthSales">Month Sales</span><strong id="dashMonth">₹0</strong></div>
       <div class="stat"><span data-i18n="vsYesterday">Vs Yesterday</span><strong id="dashGrowth">—</strong></div>
       <div class="stat"><span data-i18n="topCustomer">Top Customer</span><strong id="dashTopCustomer">—</strong></div>
-      <div class="stat"><span data-i18n="receivable">Receivable (Khata)</span><strong id="dashReceivable">₹0</strong></div>
+      <div class="stat"><span data-i18n="receivable">Receivable (Credit)</span><strong id="dashReceivable">₹0</strong></div>
       <div class="stat"><span data-i18n="payable">Payable (Supplier)</span><strong id="dashPayable">₹0</strong></div>
     </div>
     <div class="card hidden" id="expiryCard">
@@ -87,13 +95,13 @@
     <div class="quick-grid">
       <button class="quick" data-goto="billing"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="newBill">New Bill</span></button>
       <button class="quick" id="quickAddProduct"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg><span data-i18n="addProduct">Add Product</span></button>
-      <button class="quick" data-goto="khata"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg><span data-i18n="khata">Khata</span></button>
+      <button class="quick" data-goto="khata"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg><span data-i18n="khata">Credit</span></button>
       <button class="quick" id="quickReports" data-goto="more" data-sub="reports"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i18n="reports">Reports</span></button>
     </div>
 
     <div class="card khata-due-card" id="khataDueCard">
       <div>
-        <div class="card-label" data-i18n="khataDue">Khata amount to collect</div>
+        <div class="card-label" data-i18n="khataDue">Credit amount to collect</div>
         <div class="card-big" id="dashKhataDue">₹0</div><div class="muted hidden" id="dashAdvance"></div>
       </div>
       <button class="btn small" data-goto="khata" data-i18n="view">View</button>
@@ -114,7 +122,7 @@
         <button class="ghost-btn" data-goto="more" data-sub="history" data-i18n="viewAll">View all</button></div>
       <div id="homeRecent" class="mini-list"></div>
     </div>
-    <p class="credit">KadaiBill Pro v6.0 · Developed by <strong>Thulasidhas</strong></p>
+    <p class="credit">KadaiBill Pro v7.0 · Developed by <strong>Thulasidhas</strong></p>
   </section>
 
   <!-- ============ BILLING / POS ============ -->
@@ -172,13 +180,13 @@
           <div id="sgstRow" class="hidden"><span id="sgstLabel">SGST</span><strong id="sgstAmt">₹0.00</strong></div>
           <div id="deliveryRow" class="hidden"><span>Delivery</span><strong id="deliveryAmt">₹0.00</strong></div>
           <div id="roundOffRow" class="hidden"><span>Round Off</span><strong id="roundOffAmt">₹0.00</strong></div>
-          <div class="grand"><span data-i18n="total">Total</span><strong id="grandTotal">₹0.00</strong></div>
+          <div class="grand"><span data-i18n="total">Total</span><strong id="grandTotal">₹0.00</strong><button type="button" id="speakTotal" class="speak-btn" title="Listen">🔊</button></div>
         </div>
         <div class="pay-row">
-          <button id="payCash" class="btn cash" data-i18n="cash">Cash</button>
-          <button id="payUpi" class="btn upi">UPI QR</button>
-          <button id="payKhata" class="btn khata-pay" data-i18n="khata">Khata</button>
-          <button id="payCard" class="btn card-pay">Card</button>
+          <button id="payCash" class="btn cash pay-icon-btn"><span class="pay-ico" aria-hidden="true">₹</span><span data-i18n="cash">Cash</span></button>
+          <button id="payUpi" class="btn upi pay-icon-btn"><span class="pay-ico" aria-hidden="true">▦</span><span>UPI QR</span></button>
+          <button id="payKhata" class="btn khata-pay pay-icon-btn"><span class="pay-ico" aria-hidden="true">▤</span><span data-i18n="khata">Credit</span></button>
+          <button id="payCard" class="btn card-pay pay-icon-btn"><span class="pay-ico" aria-hidden="true">▭</span><span data-i18n="card">Card</span></button>
           <button id="paySplit" class="btn split-pay" data-i18n="splitPay">Split Pay</button>
           <button id="makeEstimate" class="btn estimate-btn" data-i18n="estimate">Estimate</button>
         </div>
@@ -189,7 +197,7 @@
   <!-- ============ KHATA ============ -->
   <section id="tab-khata" class="tab">
     <div class="section-head">
-      <h2 data-i18n="khataBook">Khata Book</h2>
+      <h2 data-i18n="khataBook">Credit Book</h2>
       <button id="addCustomerBtn" class="btn primary" data-i18n="addCustomer">+ Customer</button>
     </div>
     <div class="card khata-due-card">
@@ -255,7 +263,7 @@
         <div class="stat"><span data-i18n="bills">Bills</span><strong id="repBills">0</strong></div>
         <div class="stat"><span data-i18n="cash">Cash</span><strong id="repCash">₹0</strong></div>
         <div class="stat"><span>UPI</span><strong id="repUpi">₹0</strong></div>
-        <div class="stat"><span data-i18n="khataGiven">Khata (net)</span><strong id="repCredit">₹0</strong></div>
+        <div class="stat"><span data-i18n="khataGiven">Credit (net)</span><strong id="repCredit">₹0</strong></div>
         <div class="stat"><span>Card</span><strong id="repCard">₹0</strong></div>
         <div class="stat"><span data-i18n="profit">Profit</span><strong id="repProfit">—</strong></div>
         <div class="stat"><span data-i18n="expenses">Expenses</span><strong id="repExpenses">₹0</strong></div>
@@ -265,7 +273,7 @@
         <div class="card-head"><h3 data-i18n="paymentSplit">Payment Split</h3></div>
         <div class="split-bar"><div id="splitCashBar" class="seg cash-seg"></div><div id="splitUpiBar" class="seg upi-seg"></div><div id="splitCreditBar" class="seg credit-seg"></div><div id="splitCardBar" class="seg card-seg"></div></div>
         <div class="split-legend"><span class="dot cash-seg"></span><span data-i18n="cash">Cash</span>
-          <span class="dot upi-seg"></span>UPI <span class="dot credit-seg"></span><span data-i18n="khata">Khata</span> <span class="dot card-seg"></span>Card</div>
+          <span class="dot upi-seg"></span>UPI <span class="dot credit-seg"></span><span data-i18n="khata">Credit</span> <span class="dot card-seg"></span>Card</div>
       </div>
       <div class="card">
         <div class="card-head"><h3 data-i18n="last7">Last 7 Days Sales</h3></div>
@@ -312,7 +320,7 @@
       <div class="form-card"><div class="two-col">
         <label><span>Day Close Date</span><input id="dayCloseDate" type="date"></label>
         <label><span>Opening Cash ₹</span><input id="openingCash" type="number" min="0" step="any" value="0"></label>
-        <label><span>Cash Counted ₹ (drawer)</span><input id="cashCounted" type="number" min="0" step="any" placeholder="Count panni podunga"></label>
+        <label><span>Cash Counted ₹ (drawer)</span><input id="cashCounted" type="number" min="0" step="any" placeholder="Count and enter"></label>
         <label><span>Difference</span><input id="cashDiff" readonly value="—"></label>
       </div></div>
       <div class="card" id="dayCloseCard"></div>
@@ -330,7 +338,7 @@
           <label><span>Phone</span><input name="phone" inputmode="tel"></label></div>
         <div class="two-col"><label><span>GSTIN</span><input name="gstin" maxlength="15"></label>
         <label><span>Address</span><input name="address"></label></div>
-        <label><span>Opening Baaki ₹ (pazhaya payable, illana 0)</span><input name="openingBalance" type="number" step="any" value="0"></label>
+        <label><span>Opening Balance ₹ (old payable, else 0)</span><input name="openingBalance" type="number" step="any" value="0"></label>
         <button class="btn primary" type="submit">Save Supplier</button>
       </form>
       <div id="supplierList" class="list"></div>
@@ -344,7 +352,7 @@
           <label><span>Paid via</span><select name="paidMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option></select></label>
           <label><span>Note</span><input name="note"></label>
         </div>
-        <p class="muted">Purchase total: <strong id="purchaseTotalLabel">₹0</strong> · Baaki supplier payable-la varum.</p>
+        <p class="muted">Purchase total: <strong id="purchaseTotalLabel">₹0</strong> · The balance is added to supplier payable.</p>
         <button class="btn primary big" type="submit">Save Purchase</button>
       </form>
       <h3 class="sub-title">Purchase History</h3>
@@ -352,7 +360,7 @@
     </div>
 
     <div id="sub-estimates" class="sub">
-      <p class="muted">Billing-la cart ready panni <strong>Estimate</strong> tap pannunga. Inga share/print/convert pannalaam.</p>
+      <p class="muted">Prepare the cart in Billing and tap <strong>Estimate</strong> . Share, print or convert it here.</p>
       <div id="estimateList" class="list"></div>
     </div>
 
@@ -361,7 +369,7 @@
         <label style="margin:0">Tables <input id="tableCountInput" type="number" min="1" max="50" style="width:76px;display:inline-block"></label></div>
       <div id="tableGrid" class="table-grid"></div>
       <div class="card" id="tableOrderCard">
-        <div class="card-head"><h3 id="tableOrderTitle">Table select pannunga</h3><strong id="tableOrderTotal">₹0</strong></div>
+        <div class="card-head"><h3 id="tableOrderTitle">Select a table</h3><strong id="tableOrderTotal">₹0</strong></div>
         <div id="tableOrderItems" class="mini-list"></div>
         <div class="two-col">
           <label><span>Product</span><select id="tableProduct"></select></label>
@@ -380,7 +388,7 @@
     <div id="sub-staff" class="sub">
       <div class="form-card">
         <h3>Staff / Cashier Login</h3>
-        <p class="muted">Default OFF. ON panna owner PIN kandippa venum (Setup-la). Cashier profit/settings paakka mudiyaadhu. Bill-la cashier peru varum.</p>
+        <p class="muted">Off by default. To turn it on, an owner PIN is required (in Setup). Cashiers cannot see profit or settings. The cashier name appears on bills.</p>
         <label class="switch-row"><span>Staff login ON</span><input id="staffEnabledToggle" type="checkbox" class="switch"></label>
         <p class="muted" id="currentUserLabel"></p>
         <button id="switchUserBtn" class="btn small">Switch User / Logout</button>
@@ -410,8 +418,17 @@
         <label><span data-i18n="phone">Phone</span><input name="phone" inputmode="tel"></label>
         <label><span data-i18n="address">Address</span><input name="address"></label>
         <label><span data-i18n="upiId">UPI ID (for QR)</span><input name="upiId" placeholder="yourshop@okhdfcbank"></label>
+        <div class="link-app-box">
+          <h4 data-i18n="linkApp">Link Payment App</h4>
+          <p class="muted" data-i18n="linkAppNote">Enter your UPI ID once. Customers pay the exact bill amount in their UPI app.</p>
+          <div id="linkStatus" class="link-status"></div>
+          <div class="btn-row"><button type="button" id="checkUpiBtn" class="btn small" data-i18n="checkUpi">Check UPI ID</button></div>
+          <div id="sampleQrBox" class="qr-box hidden"></div>
+          <p class="muted" id="sampleQrNote"></p>
+          <p class="muted" data-i18n="linkHonest">Linking only saves your UPI ID for QR and app links. No bank account access and no automatic verification.</p>
+        </div>
         <label><span>Payment Link (Razorpay / UPI link, optional)</span><input name="paymentLink" inputmode="url" placeholder="https://rzp.io/l/yourshop"></label>
-        <p class="muted">Payment link irundha bill payment screen-la "Payment Link Open" button varum. Link unga Razorpay/UPI account-la create pannanum; money vandhadha neenga paathu confirm pannanum (auto-check illa).</p>
+        <p class="muted">If a payment link is set, an "Open Payment Link" button appears on the payment screen. Create the link in your Razorpay or UPI account; check that money arrived and confirm it yourself (no automatic check).</p>
         <label><span>GSTIN</span><input name="gstin" placeholder="33ABCDE1234F1Z5" maxlength="15"></label>
         <label><span data-i18n="gstPercent">GST % (optional)</span><input name="gstPercent" type="number" min="0" step="any"></label>
         <label><span data-i18n="footer">Bill Footer</span><input name="footer"></label>
@@ -425,7 +442,12 @@
         <div class="two-col"><label><span>Default Delivery Charge ₹</span><input name="deliveryCharge" type="number" min="0" step="any"></label>
         <label><span>Opening Cash ₹ (day close)</span><input name="openingCash" type="number" min="0" step="any"></label></div>
         <label class="switch-row"><span>Dark Mode</span><input name="darkMode" type="checkbox" class="switch"></label>
-        <label class="switch-row"><span>Big Font (periya ezhuthu)</span><input name="bigFont" type="checkbox" class="switch"></label>
+        <label class="switch-row"><span>Big Font</span><input name="bigFont" type="checkbox" class="switch"></label>
+        <label class="switch-row"><span data-i18n="easyMode">Easy Mode</span><input name="easyMode" type="checkbox" class="switch"></label>
+        <label class="switch-row"><span data-i18n="soundbox">Soundbox Voice</span><input name="soundbox" type="checkbox" class="switch"></label>
+        <label class="switch-row"><span data-i18n="cashSound">Voice for Cash Bills Too</span><input name="cashSound" type="checkbox" class="switch"></label>
+        <div class="btn-row"><button type="button" id="testSoundBtn" class="btn small">🔊 <span data-i18n="testSound">Test Sound</span></button></div>
+        <p class="muted" data-i18n="soundboxNote">Voice plays after you confirm payment received. The app cannot auto-detect bank credit without a gateway server or soundbox device.</p>
         <label><span data-i18n="pin">PIN Lock (empty = off)</span><input name="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
         <button class="btn primary big" type="submit" data-i18n="save">Save</button>
         <p id="settingsMsg" class="success"></p>
@@ -448,7 +470,7 @@
         </div>
         <p class="muted" data-i18n="backupNote">Data stays on this device only. Export backup regularly.</p>
       </div>
-      <p class="credit">KadaiBill Pro v6.0 — Kadai billing, phone-laye easy.<br>Developed by <strong>Thulasidhas</strong></p>
+      <p class="credit">KadaiBill Pro v7.0 — Shop billing, easy on your phone.<br>Developed by <strong>Thulasidhas</strong></p>
     </div>
   </section>
 </main>
@@ -460,8 +482,8 @@
 
 <nav class="bottom-nav">
   <button data-tab="home" class="active"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><small data-i18n="home">Home</small></button>
-  <button data-tab="billing" class="nav-fab"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22zM9 7h6M9 11h6M9 15h4"/></svg><small data-i18n="billing">Billing</small></button>
-  <button data-tab="khata"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg><small data-i18n="khata">Khata</small></button>
+  <button data-tab="billing" class="nav-fab" id="billingFab"><span id="fabBadge" class="fab-badge hidden">0</span><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22zM9 7h6M9 11h6M9 15h4"/></svg><small data-i18n="billing">Billing</small></button>
+  <button data-tab="khata"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg><small data-i18n="khata">Credit</small></button>
   <button data-tab="products"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg><small data-i18n="products">Products</small></button>
   <button data-tab="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><small data-i18n="more">More</small></button>
 </nav>
@@ -478,7 +500,7 @@
       <div>
         <label class="btn small file-btn">Photo Gallery / Camera<input id="productPhotoFile" type="file" accept="image/*" hidden></label>
         <button type="button" id="productPhotoRemove" class="btn small danger">Photo Remove</button>
-        <p class="muted">Photo phone-laye save aagum, backup-layum varum.</p>
+        <p class="muted">The photo is saved on this phone and included in backups.</p>
       </div>
     </div>
     <input type="hidden" name="image">
@@ -506,7 +528,7 @@
     </div>
     <label><span>HSN Code (GST)</span><input name="hsn"></label>
     <label><span>Combo Items (combo product-na, e.g. Tea + Vadai)</span><input name="comboItems"></label>
-    <label class="switch-row"><span>Favourite (billing-la mela varum)</span><input name="favourite" type="checkbox" class="switch"></label>
+    <label class="switch-row"><span>Favourite (shown first in Billing)</span><input name="favourite" type="checkbox" class="switch"></label>
     <p id="productError" class="error"></p>
     <div class="btn-row">
       <button type="button" class="btn" data-close="productModal" data-i18n="cancel">Cancel</button>
@@ -523,11 +545,11 @@
     <label><span data-i18n="name">Name</span><input name="name" required></label>
     <label><span data-i18n="phone">Phone</span><input name="phone" inputmode="tel"></label>
     <div class="two-col"><label><span>GSTIN</span><input name="gstin" maxlength="15"></label>
-    <label><span>Khata Due Date</span><input name="dueDate" type="date"></label></div>
+    <label><span>Credit Due Date</span><input name="dueDate" type="date"></label></div>
     <label><span>Address</span><input name="address"></label>
-    <label><span data-i18n="openingBaaki">Opening Baaki ₹ (pazhaya kadan, illana 0)</span>
+    <label><span data-i18n="openingBaaki">Opening Balance ₹ (old due, else 0)</span>
       <input name="openingBalance" type="number" step="any" value="0"></label>
-    <p class="muted">Baaki add panna customer page-la <strong>+ Baaki Add</strong>, amount kudutha <strong>− Payment Received</strong> (minus aagum).</p>
+    <p class="muted">On the customer page, use <strong>+ Add Credit</strong>, to add credit, and <strong>− Payment Received</strong> when money is received (it is subtracted).</p>
     <div class="btn-row">
       <button type="button" class="btn" data-close="customerModal" data-i18n="cancel">Cancel</button>
       <button type="submit" class="btn primary" data-i18n="save">Save</button>
@@ -535,7 +557,7 @@
   </form>
 </div>
 
-<!-- Khata detail modal: Khatabook two-action flow -->
+<!-- Credit detail modal: Khatabook two-action flow -->
 <div id="khataModal" class="modal hidden">
   <div class="modal-card khata-sheet">
     <div class="khata-hero">
@@ -546,11 +568,11 @@
     <div class="khata-balance" id="khataBalanceBox"><span id="khataBalanceLabel">Balance due</span><strong id="khataBalance">₹0</strong></div>
     <div class="khata-actions">
       <button type="button" id="khataModeBaaki" class="khata-action baaki-action">
-        <span class="ka-sign">+</span><span data-i18n="baakiAdd">Baaki Add</span>
-        <small data-i18n="baakiAddSub">Kadan ser / கடன் சேர்</small></button>
+        <span class="ka-sign">+</span><span data-i18n="baakiAdd">Add Credit</span>
+        <small data-i18n="baakiAddSub">Add credit</small></button>
       <button type="button" id="khataModePayment" class="khata-action payment-action">
         <span class="ka-sign">−</span><span data-i18n="paymentReceivedBtn">Payment Received</span>
-        <small data-i18n="paymentReceivedSub">Panam vandhadhu, minus aagum</small></button>
+        <small data-i18n="paymentReceivedSub">Money received, subtracted</small></button>
     </div>
     <form id="khataPayForm" class="khata-entry-form">
       <input type="hidden" name="mode" value="payment">
@@ -561,13 +583,13 @@
       <div class="two-col">
         <label id="khataMethodWrap"><span>Paid via</span>
           <select name="method" id="khataMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option></select></label>
-        <label><span>Note (optional)</span><input name="note" id="khataNote" placeholder="e.g. Evening tea kadan"></label>
+        <label><span>Note (optional)</span><input name="note" id="khataNote" placeholder="e.g. Evening tea credit"></label>
       </div>
-      <p class="khata-preview" id="khataPreview">Amount podunga, pudhu baaki inga theriyum.</p>
+      <p class="khata-preview" id="khataPreview">Enter an amount to see the new balance here.</p>
       <button class="btn primary big" type="submit" id="khataSubmit">− Payment Received (Minus)</button>
       <button class="btn hidden" type="button" id="khataCancelEdit">Edit Cancel</button>
     </form>
-    <h4 class="ledger-title">Ledger <small>(entry edit/delete panna ✎ / 🗑)</small></h4>
+    <h4 class="ledger-title">Ledger <small>(edit/delete entry with ✎ / 🗑)</small></h4>
     <div id="khataLedger" class="ledger"></div>
     <div class="btn-row">
       <button class="btn" data-close="khataModal" data-i18n="close">Close</button>
@@ -586,14 +608,14 @@
       <div class="grow"><h3 id="supplierName">Supplier</h3>
       <p class="muted" id="supplierPhone"></p></div>
     </div>
-    <div class="khata-balance" id="supplierBalanceBox"><span id="supplierBalanceLabel">Payable baaki</span><strong id="supplierBalance">₹0</strong></div>
+    <div class="khata-balance" id="supplierBalanceBox"><span id="supplierBalanceLabel">Payable balance</span><strong id="supplierBalance">₹0</strong></div>
     <div class="khata-actions">
       <button type="button" id="supplierModeBaaki" class="khata-action baaki-action">
-        <span class="ka-sign">+</span><span>Purchase Baaki</span>
-        <small>Payable ser aagum</small></button>
+        <span class="ka-sign">+</span><span>Purchase Credit</span>
+        <small>Payable increases</small></button>
       <button type="button" id="supplierModePayment" class="khata-action payment-action">
         <span class="ka-sign">−</span><span>Payment Paid</span>
-        <small>Kudutha panam, minus aagum</small></button>
+        <small>Money paid, subtracted</small></button>
     </div>
     <form id="supplierPayForm" class="khata-entry-form">
       <input type="hidden" name="mode" value="payment">
@@ -606,7 +628,7 @@
           <select name="method" id="supplierMethod"><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option></select></label>
         <label><span>Note (optional)</span><input name="note" id="supplierNote"></label>
       </div>
-      <p class="khata-preview" id="supplierPreview">Amount podunga, pudhu payable inga theriyum.</p>
+      <p class="khata-preview" id="supplierPreview">Enter an amount to see the new payable here.</p>
       <button class="btn primary big" type="submit" id="supplierSubmit">− Payment Paid (Minus)</button>
       <button class="btn hidden" type="button" id="supplierCancelEdit">Edit Cancel</button>
     </form>
@@ -640,14 +662,23 @@
   <div class="modal-card center">
     <h3 id="payTitle">Payment</h3>
     <div class="pay-amount" id="payAmount">₹0.00</div>
+    <div id="qrAmountLine" class="qr-amount-line hidden"></div>
+    <button type="button" id="speakPay" class="speak-btn wide">🔊 <span data-i18n="listen">Listen</span></button>
     <div id="qrBox" class="qr-box hidden"></div>
     <p id="upiText" class="muted"></p>
     <div id="gatewayBox" class="gateway-box hidden">
       <div class="pay-status" id="payStatus"><span class="pay-ring" aria-hidden="true"></span><span id="payStatusText">Payment pending…</span></div>
-      <button type="button" id="payUpiApp" class="btn gateway-btn">Pay via UPI App (GPay / PhonePe / Paytm)</button>
+      <div id="linkedUpiLine" class="linked-upi-line"></div>
+      <div class="upi-app-grid">
+        <button type="button" class="btn upi-app" data-upi-app="gpay"><span class="app-dot gpay-dot">G</span>GPay</button>
+        <button type="button" class="btn upi-app" data-upi-app="phonepe"><span class="app-dot phonepe-dot">Pe</span>PhonePe</button>
+        <button type="button" class="btn upi-app" data-upi-app="paytm"><span class="app-dot paytm-dot">P</span>Paytm</button>
+        <button type="button" class="btn upi-app" data-upi-app="other"><span class="app-dot other-dot">UPI</span><span data-i18n="otherUpi">Other UPI</span></button>
+      </div>
+      <button type="button" id="payUpiApp" class="btn gateway-btn hidden">Pay via UPI App</button>
       <button type="button" id="payLinkBtn" class="btn gateway-link hidden">Payment Link Open</button>
       <button type="button" id="payFailed" class="btn danger small">Payment Failed / Cancel</button>
-      <p class="muted gateway-note">Money vandhadha UPI app / bank-la paathu dhaan keezha "Payment Received" confirm pannunga. Auto-check illa.</p>
+      <p class="muted gateway-note">Some UPI apps may let the customer edit the amount. Always check the amount received before confirming. Check your UPI app or bank that the money arrived, then confirm "Payment Received" below. There is no automatic check.</p>
     </div>
     <div id="cashBox">
       <label><span data-i18n="cashReceived">Cash Received ₹</span>
@@ -669,6 +700,7 @@
     <div class="success-tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
     <h3 id="successTitle" data-i18n="billDone">Bill Done!</h3>
     <div class="pay-amount" id="successAmount">₹0</div>
+    <button type="button" id="speakSuccess" class="speak-btn wide">🔊 <span data-i18n="listen">Listen</span></button>
     <p class="muted" id="successMeta"></p>
     <div class="btn-row">
       <button id="successShare" class="btn" data-i18n="share">Share</button>
@@ -697,7 +729,7 @@
     <div class="pay-amount" id="splitTotal">₹0.00</div>
     <label><span>Cash ₹</span><input id="splitCash" type="number" min="0" step="any" value="0"></label>
     <label><span>UPI ₹</span><input id="splitUpi" type="number" min="0" step="any" value="0"></label>
-    <label><span>Khata ₹ (customer venum)</span><input id="splitKhata" type="number" min="0" step="any" value="0"></label>
+    <label><span>Credit ₹ (customer required)</span><input id="splitKhata" type="number" min="0" step="any" value="0"></label>
     <label><span>Card ₹</span><input id="splitCard" type="number" min="0" step="any" value="0"></label>
     <div id="splitQrBox" class="qr-box hidden"></div>
     <p class="muted" id="splitMsg"></p>
@@ -715,8 +747,8 @@
     <div id="returnItems"></div>
     <label><span>Return Reason</span><input id="returnReason" placeholder="e.g. Damage / wrong item"></label>
     <label><span>Refund method</span>
-      <select id="returnMethod"><option value="cash">Cash refund</option><option value="upi">UPI refund</option><option value="card">Card refund</option><option value="khata">Khata adjust</option></select></label>
-    <p class="muted">Refund amount: <strong id="returnAmount">₹0</strong> · Stock thirumba add aagum.</p>
+      <select id="returnMethod"><option value="cash">Cash refund</option><option value="upi">UPI refund</option><option value="card">Card refund</option><option value="khata">Credit adjust</option></select></label>
+    <p class="muted">Refund amount: <strong id="returnAmount">₹0</strong> · Stock will be added back.</p>
     <div class="btn-row">
       <button class="btn" data-close="returnModal">Cancel</button>
       <button id="confirmReturn" class="btn primary">Confirm Return</button>
@@ -739,7 +771,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <script src="js/vendor/qrcode.js"></script>
-<script src="js/core.js?v=6.0"></script>
-<script src="js/app.js?v=6.0"></script>
+<script src="js/core.js?v=7.0"></script>
+<script src="js/app.js?v=7.0"></script>
 </body>
 </html>

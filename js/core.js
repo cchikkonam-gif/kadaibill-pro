@@ -1,4 +1,4 @@
-/* KadaiBill Pro v6.0 — pure billing logic (browser + Node tests). Developed by Thulasidhas. */
+/* KadaiBill Pro v7.0 — pure billing logic (browser + Node tests). Developed by Thulasidhas. */
 (function (root, factory) {
   const api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -6,7 +6,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = '6.0';
+  const VERSION = '7.0';
   const UNITS = ['pc','kg','g','litre','ml','packet','box','dozen'];
   const CATEGORIES = ['Tea & Snacks', 'Grocery', 'Drinks', 'Household', 'Services', 'Other'];
   const EXPENSE_CATEGORIES = ['Stock Purchase', 'Rent', 'EB / Electricity', 'Salary', 'Transport', 'Other'];
@@ -89,7 +89,7 @@
     pin: '', lang: 'en', billSeq: 1, shopType: '', printWidth: '80',
     darkMode: false, bigFont: false, loyaltyPer100: 1, loyaltyPointValue: 1,
     tableCount: 8, staffEnabled: false, lastBackupAt: '', estimateSeq: 1, purchaseSeq: 1,
-    roundOff: false, deliveryCharge: 0, openingCash: 0, paymentLink: '',
+    roundOff: false, deliveryCharge: 0, openingCash: 0, paymentLink: '', easyMode: false, langChosen: false, soundbox: true, cashSound: false,
   };
 
   function num(n) { const v = Number(n); return isFinite(v) ? v : 0; }
@@ -165,11 +165,13 @@
     return words + ' Rupees' + (paise ? ' and ' + twoDigits(paise) + ' Paise' : '') + ' Only';
   }
 
+  // v7 exact gateway amount: paise-accurate string, ₹100 -> "100.00".
+  function upiAmount(amount) { return round2(amount).toFixed(2); }
   function upiString(upiId, shopName, amount, billNo) {
     if (!upiId || !(num(amount) > 0) || !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(String(upiId).trim())) return null;
     const p = new URLSearchParams({
       pa: String(upiId).trim(), pn: shopName || 'Shop',
-      am: round2(amount).toFixed(2), cu: 'INR', tn: 'Bill ' + (billNo || ''),
+      am: upiAmount(amount), cu: 'INR', tn: 'Bill ' + (billNo || ''),
     });
     return 'upi://pay?' + p.toString();
   }
@@ -357,12 +359,12 @@
     const rows = [];
     if (round2(ex.openingBalance) !== 0) {
       rows.push({ id: 'opening-' + customerId, at: ex.openingAt || '1970-01-01T00:00:00.000Z',
-        type: 'credit', kind: 'opening', editable: false, label: 'Opening baaki',
+        type: 'credit', kind: 'opening', editable: false, label: 'Opening balance',
         amount: Math.abs(round2(ex.openingBalance)), signed: round2(ex.openingBalance) });
     }
     (ex.adjustments || []).forEach(function (a) {
       if (a.customerId === customerId) rows.push({ id: a.id, at: a.createdAt, type: 'credit',
-        kind: 'baaki', editable: true, label: 'Baaki add' + (a.note ? ' — ' + a.note : ''),
+        kind: 'baaki', editable: true, label: 'Credit added' + (a.note ? ' — ' + a.note : ''),
         amount: round2(a.amount), note: a.note || '' });
     });
     (bills || []).forEach(function (b) {
@@ -490,12 +492,12 @@
     if (p.costPrice != null && p.costPrice !== '' && !(Number(p.costPrice) >= 0)) return 'Purchase price must be 0 or more';
     if (p.stock !== null && p.stock !== '' && p.stock !== undefined && !(Number(p.stock) >= 0)) return 'Stock must be 0 or more';
     if (p.offerPrice != null && p.offerPrice !== '' &&
-        (!(Number(p.offerPrice) >= 0) || Number(p.offerPrice) >= Number(p.price))) return 'Offer price selling price vida kammi irukkanum';
+        (!(Number(p.offerPrice) >= 0) || Number(p.offerPrice) >= Number(p.price))) return 'Offer price must be less than selling price';
     if ((Number(p.buyX) || 0) < 0 || (Number(p.getY) || 0) < 0) return 'Buy/Get qty negative vara koodadhu';
     if (((Number(p.buyX) || 0) > 0) !== ((Number(p.getY) || 0) > 0)) return 'Buy X + Get Y rendu-me podunga';
     if (p.lowStockAt != null && p.lowStockAt !== '' && !(Number(p.lowStockAt) >= 0)) return 'Low stock alert 0 or more';
-    if (p.unit && UNITS.indexOf(p.unit) < 0) return 'Unit sari illa';
-    if (p.expiryDate && !parseDate(p.expiryDate)) return 'Expiry date sari illa';
+    if (p.unit && UNITS.indexOf(p.unit) < 0) return 'Unit is not valid';
+    if (p.expiryDate && !parseDate(p.expiryDate)) return 'Expiry date is not valid';
     return null;
   }
 
@@ -546,13 +548,13 @@
     return max;
   }
   function validateBackup(data) {
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return 'Backup file sari illa (JSON object illa)';
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return 'Backup file is not valid';
     const keys = ['settings','products','bills','customers','payments','expenses'];
     const present = keys.filter(function (k) { return k in data; });
-    if (present.length < keys.length) return 'Backup incomplete — import panna mudiyaadhu, data safe';
-    if ('products' in data && !Array.isArray(data.products)) return 'Backup products sari illa';
-    if ('bills' in data && !Array.isArray(data.bills)) return 'Backup bills sari illa';
-    if ('settings' in data && (typeof data.settings !== 'object' || !data.settings)) return 'Backup settings sari illa';
+    if (present.length < keys.length) return 'Backup is incomplete. Import stopped; your data is safe.';
+    if ('products' in data && !Array.isArray(data.products)) return 'Backup products are not valid';
+    if ('bills' in data && !Array.isArray(data.bills)) return 'Backup bills are not valid';
+    if ('settings' in data && (typeof data.settings !== 'object' || !data.settings)) return 'Backup settings are not valid';
     return null;
   }
 
@@ -569,6 +571,8 @@
     settings.lang = settings.lang === 'ta' ? 'ta' : 'en';
     settings.printWidth = settings.printWidth === '58' ? '58' : '80';
     settings.darkMode = !!settings.darkMode; settings.bigFont = !!settings.bigFont;
+    settings.easyMode = !!settings.easyMode; settings.langChosen = !!settings.langChosen;
+    settings.soundbox = settings.soundbox !== false; settings.cashSound = !!settings.cashSound;
     settings.roundOff = !!settings.roundOff;
     settings.loyaltyPer100 = nonNeg(settings.loyaltyPer100);
     settings.loyaltyPointValue = nonNeg(settings.loyaltyPointValue);
@@ -731,10 +735,10 @@
   function validateSplit(total, split) {
     const sp = { cash: round2(split && split.cash), upi: round2(split && split.upi),
       credit: round2(split && split.credit), card: round2(split && split.card) };
-    if (sp.cash < 0 || sp.upi < 0 || sp.credit < 0 || sp.card < 0) return { ok: false, error: 'Amount negative vara koodadhu', split: sp };
+    if (sp.cash < 0 || sp.upi < 0 || sp.credit < 0 || sp.card < 0) return { ok: false, error: 'Amount cannot be negative', split: sp };
     const sum = round2(sp.cash + sp.upi + sp.credit + sp.card);
     if (Math.abs(sum - round2(total)) > 0.009) {
-      return { ok: false, error: 'Split total ' + sum + ' bill total ' + round2(total) + ' match aagala', split: sp, sum: sum };
+      return { ok: false, error: 'Split total ' + sum + ' does not match bill total ' + round2(total), split: sp, sum: sum };
     }
     return { ok: true, split: sp, sum: sum };
   }
@@ -779,11 +783,11 @@
     const rows = [];
     if (round2(ex.openingBalance) !== 0) rows.push({ id: 'opening-' + supplierId,
       at: ex.openingAt || '1970-01-01T00:00:00.000Z', type: round2(ex.openingBalance) < 0 ? 'payment' : 'credit', kind: 'opening',
-      editable: false, label: round2(ex.openingBalance) < 0 ? 'Opening advance' : 'Opening baaki', amount: Math.abs(round2(ex.openingBalance)),
+      editable: false, label: round2(ex.openingBalance) < 0 ? 'Opening advance' : 'Opening balance', amount: Math.abs(round2(ex.openingBalance)),
       signed: round2(ex.openingBalance) });
     (ex.adjustments || []).forEach(function (a) {
       if (a.supplierId === supplierId) rows.push({ id: a.id, at: a.createdAt, type: 'credit',
-        kind: 'baaki', editable: true, label: 'Purchase baaki add' + (a.note ? ' — ' + a.note : ''),
+        kind: 'baaki', editable: true, label: 'Purchase credit added' + (a.note ? ' — ' + a.note : ''),
         amount: round2(a.amount), note: a.note || '' });
     });
     (purchases || []).forEach(function (x) {
@@ -1058,7 +1062,7 @@
 
   return {
     VERSION, UNITS, CATEGORIES, EXPENSE_CATEGORIES, SEED_PRODUCTS, SHOP_PRESETS, DEFAULT_SETTINGS,
-    round2, calcBill, gstSplit, amountInWords, upiString, upiDeepLink, validPaymentLink,
+    round2, calcBill, gstSplit, amountInWords, upiString, upiDeepLink, upiAmount, validPaymentLink,
     PAYMENT_STATUSES, paymentStatusOf, billNumber, sameDay, inRange,
     billProfit, report, expenseTotal, khataBalance, customerLedger, dayClose,
     last7Days, lowStock, adjustStock, searchBills, findByCode,

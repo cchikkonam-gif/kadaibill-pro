@@ -1,4 +1,4 @@
-# KadaiBill Pro v6.0 — Kadai billing, phone-laye easy
+# KadaiBill Pro v7.0 — Shop billing, easy on your phone
 
 **Developed by Thulasidhas**
 
@@ -6,7 +6,18 @@ Professional shop billing software — Vyapar/Khatabook feel, phone-laye. Client
 
 **Live demo:** https://kadaibill-pro.onrender.com · https://cchikkonam-gif.github.io/kadaibill-pro/
 
-## Enna irukku (v6.0 — Indigo Ledger design + payment gateway + micro-detail fix)
+## Enna irukku (v7.0 — Sunrise Shop + exact QR + pure English/Tamil + Easy Mode + Soundbox)
+
+- **QR exact amount** — bill ₹100 na QR/UPI link-la `am=100.00` exact, ₹99.50 na `99.50`, split-la UPI portion mattum QR. Payment screen-la "QR amount: ₹100.00" perusa theriyum. Sila UPI app-la customer amount maathalaam — money vandha amount check panni dhaan confirm pannunga (auto-check illa)
+- **Pure language modes** — English mode full English (Tanglish illa), Tamil mode full proper Tamil script. First open-la periya English / தமிழ் button choose pannalaam
+- **Easy Mode (padikka theriyadhavangalukkum)** — periya photo, periya +/− button, colour icon payment buttons (Cash green, UPI blue, Credit amber), 🔊 Listen button total/payment sound-la sollum, 2-column product grid. Header-la "Easy" button illa Setup-la ON pannalaam
+- **Pudhu logo** — kadai awning + receipt + ₹, chinna size-layum clear. Header, splash, phone icon, receipt ellathulayum varum
+- **Animated Billing button** — keezha naduvula raised Billing button pulse aagum, product add panna bounce + count badge pop
+- **Link Payment App** — Setup-la UPI ID oru vaati podunga, "Check UPI ID" sample QR preview kaattum (real payment illa). Payment screen-la **GPay / PhonePe / Paytm / Other UPI** buttons exact amount-oda app open pannum. Linked UPI ID masked-a theriyum. Linking na UPI ID save mattum dhaan — bank account access illa, auto-verify illa
+- **Soundbox voice** — Payment Received confirm panna udane chime + speaker-la "100 ரூபாய் வந்துவிட்டது" / "100 rupees received". Setup-la ON/OFF, cash bill-kum voice venumna thani toggle, Test Sound button irukku. **Honest:** sound owner confirm pannina apram dhaan varum — bank-la money vandhadha app thaniya kandupudikka mudiyaadhu (gateway server / soundbox device irundha dhaan auto)
+- **Full design change** — Sunrise Shop: warm cream, deep green + marigold, ella function/data/photo retain, pazhaya data loss illa
+
+## Pazhaya version (v6.0 — Indigo Ledger design + payment gateway + micro-detail fix)
 
 - **Micro-detail fix** — Tea card-la + button card-ku veliya/ulla poi clip aana problem fix: price keezha full-width stepper (− qty +, 44px), + button full width. Bill/Pay bar bottom nav mela overlap aagadhu (safe-area spacing), SAMPLE badge clip aagadhu, ella card-layum category + stock ore maari line, chips/header 320px-layum fit
 - **Full design change** — Indigo Ledger: clean white fintech (Razorpay/PhonePe clarity + Vyapar POS), light hero + indigo bar, full-width bottom bar + centre circle Billing, squared radius, dark + big-font

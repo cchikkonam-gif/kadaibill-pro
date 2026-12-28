@@ -1,1 +1,29 @@
-{"background_color": "#1B1437", "description": "Kadai billing, phone-laye easy. Developed by Thulasidhas.", "display": "standalone", "name": "KadaiBill Pro", "short_name": "KadaiBill", "start_url": "index.html", "theme_color": "#1B1437", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}
+{
+ "background_color": "#FFF8EC",
+ "description": "Shop billing, easy on your phone. Developed by Thulasidhas.",
+ "display": "standalone",
+ "name": "KadaiBill Pro",
+ "short_name": "KadaiBill",
+ "start_url": "index.html",
+ "theme_color": "#07543A",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}

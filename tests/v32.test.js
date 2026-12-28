@@ -59,8 +59,8 @@ test('v3.2: no native confirm/prompt, advance wording in app', () => {
   assert.ok(!/(^|[^a-zA-Z])confirm\(/.test(app), 'native confirm remains');
   assert.ok(!/(^|[^a-zA-Z])prompt\(/.test(app), 'native prompt remains');
   assert.ok(app.includes('Advance balance'));
-  assert.ok(app.includes('Baaki illa.'));
-  assert.ok(app.includes('advance-a record pannava'));
+  assert.ok(app.includes('No balance.'));
+  assert.ok(app.includes('record it as advance'));
   assert.ok(!app.includes("' · Baaki ' + money(r.balanceAfter)"), 'negative baaki wording remains');
 });
 

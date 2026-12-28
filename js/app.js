@@ -1,4 +1,4 @@
-/* KadaiBill Pro v6.0 — app logic. Developed by Thulasidhas. Data: this device only (localStorage). */
+/* KadaiBill Pro v7.0 — app logic. Developed by Thulasidhas. Data: this device only (localStorage). */
 (function () {
   'use strict';
   var C = window.SBPCore;
@@ -7,21 +7,21 @@
   var KEY1 = 'kadaibill-pro-v1';
 
   var I18N = {
-    en: { today:'Today', todaySales:"Today's Sales", bills:'Bills', profit:'Profit', cash:'Cash', khata:'Khata',
-      newBill:'New Bill', addProduct:'Add Product', reports:'Reports', khataDue:'Khata amount to collect',
+    en: { today:'Today', todaySales:"Today's Sales", bills:'Bills', profit:'Profit', cash:'Cash', khata:'Credit',
+      newBill:'New Bill', addProduct:'Add Product', reports:'Reports', khataDue:'Credit amount to collect',
       view:'View', lowStock:'Low Stock Alert', last7:'Last 7 Days Sales', recentBills:'Recent Bills', viewAll:'View all',
       searchProduct:'Search product / code...', noProducts:'No products. Add in Products tab.', bill:'Bill',
       hold:'Hold', clear:'Clear', tapProduct:'Tap a product to add', discount:'Discount', subtotal:'Subtotal',
-      total:'Total', khataBook:'Khata Book', addCustomer:'+ Customer', totalDue:'Total amount to collect',
+      total:'Total', khataBook:'Credit Book', addCustomer:'+ Customer', totalDue:'Total amount to collect',
       searchCustomer:'Search customer / phone...', products:'Products', history:'History', expenses:'Expenses',
       dayClose:'Day Close', settings:'Setup', searchBill:'Search bill no / customer / phone...',
-      duplicateLast:'Repeat Last Bill', from:'From', to:'To', totalSales:'Total Sales', khataGiven:'Khata Given',
+      duplicateLast:'Repeat Last Bill', from:'From', to:'To', totalSales:'Total Sales', khataGiven:'Credit Given',
       netProfit:'Net Profit', paymentSplit:'Payment Split', totalGst:'Total GST', topProducts:'Top Products',
       addExpense:'Add Expense', expenseFor:'Expense for', amount:'Amount ₹', note:'Note (optional)',
       todayExpense:'Today Expense', monthExpense:'This Month', shopDetails:'Shop Details', shopName:'Shop Name',
       phone:'Phone', address:'Address', upiId:'UPI ID (for QR)', gstPercent:'GST % (optional)', footer:'Bill Footer',
       printWidth:'Receipt Width', pin:'PIN Lock (empty = off)', save:'Save', shopType:'Shop Type Sample Products',
-      shopTypeNote:'Loads SAMPLE products for your shop type. Your bills and khata stay safe.', loadSample:'Load Sample',
+      shopTypeNote:'Loads sample products for your shop type. Your bills and credit records stay safe.', loadSample:'Load Sample',
       backup:'Backup', export:'Export Backup', import:'Import Backup', resetDemo:'Reset Demo Data',
       backupNote:'Data stays on this device only. Export backup regularly.', home:'Home', billing:'Billing', more:'More',
       name:'Name', price:'Selling Price ₹', costPrice:'Purchase Price ₹', category:'Category', stock:'Stock (optional)',
@@ -31,15 +31,15 @@
       cashReceived:'Cash Received ₹', balance:'Balance', paymentReceived:'Payment Received', billDone:'Bill Done!',
       enterPin:'Enter PIN', unlock:'Unlock', purchase:'Purchase', estimates:'Estimates',
       tables:'Tables / KOT', staff:'Staff', audit:'Audit Log', monthSales:'Month Sales',
-      vsYesterday:'Vs Yesterday', topCustomer:'Top Customer', receivable:'Receivable (Khata)',
+      vsYesterday:'Vs Yesterday', topCustomer:'Top Customer', receivable:'Receivable (Credit)',
       payable:'Payable (Supplier)', expiryAlert:'Expiry Alert', splitPay:'Split Pay',
       estimate:'Estimate', loyaltyUse:'Loyalty points use', orderType:'Order Type',
-      baakiAdd:'Baaki Add', baakiAddSub:'Credit add / கடன் சேர்', paymentReceivedBtn:'Payment Received',
-      paymentReceivedSub:'Amount given, minus from baaki', openingBaaki:'Opening Baaki ₹ (old due, else 0)' },
+      baakiAdd:'Add Credit', baakiAddSub:'Credit increases (+)', paymentReceivedBtn:'Payment Received',
+      paymentReceivedSub:'Money received, subtracted from balance', openingBaaki:'Opening Balance ₹ (old due, else 0)', easyMode:'Easy Mode', listen:'Listen', chooseLanguage:'Choose language', qrAmount:'QR amount', exactAmount:'Exact amount', card:'Card', credit:'Credit', sample:'SAMPLE', available:'Available', stockWord:'Stock', itemsWord:'items', tapBillPay:'tap Bill / Pay', selectCustomer:'select a customer', pointsAvailable:'points available', freeWord:'free', walkIn:'Walk-in customer', normal:'Normal', parcel:'Parcel', dineIn:'Dine-in', delivery:'Delivery', deliveryCharge:'Delivery Charge ₹', roundOff:'Round Off', linkApp:'Link Payment App', linkAppNote:'Enter your UPI ID once. Customers pay the exact bill amount in their UPI app.', checkUpi:'Check UPI ID', linkHonest:'Linking only saves your UPI ID for QR and app links. No bank account access and no automatic verification.', otherUpi:'Other UPI', soundbox:'Soundbox Voice', cashSound:'Voice for Cash Bills Too', testSound:'Test Sound', soundboxNote:'Voice plays after you confirm payment received. The app cannot auto-detect bank credit without a gateway server or soundbox device.' },
     ta: { today:'இன்று', todaySales:'இன்றைய விற்பனை', bills:'பில்கள்', profit:'லாபம்', cash:'ரொக்கம்', khata:'கடன்',
       newBill:'புது பில்', addProduct:'பொருள் சேர்', reports:'அறிக்கை', khataDue:'கடன் வசூலிக்க வேண்டியது',
       view:'பார்', lowStock:'ஸ்டாக் குறைவு', last7:'கடந்த 7 நாள் விற்பனை', recentBills:'சமீப பில்கள்', viewAll:'எல்லாம் பார்',
-      searchProduct:'பொருள் / கோட் தேடு...', noProducts:'பொருள் இல்லை. Products-ல் சேர்க்கவும்.', bill:'பில்',
+      searchProduct:'பொருள் / கோட் தேடு...', noProducts:'பொருள் இல்லை. பொருட்கள் பகுதியில் சேர்க்கவும்.', bill:'பில்',
       hold:'நிறுத்து', clear:'அழி', tapProduct:'பொருளை தட்டி சேர்க்கவும்', discount:'தள்ளுபடி', subtotal:'கூட்டுத்தொகை',
       total:'மொத்தம்', khataBook:'கடன் புத்தகம்', addCustomer:'+ வாடிக்கையாளர்', totalDue:'வசூலிக்க வேண்டிய மொத்தம்',
       searchCustomer:'வாடிக்கையாளர் / போன் தேடு...', products:'பொருட்கள்', history:'பில் வரலாறு', expenses:'செலவுகள்',
@@ -50,12 +50,12 @@
       todayExpense:'இன்றைய செலவு', monthExpense:'இந்த மாதம்', shopDetails:'கடை விவரம்', shopName:'கடை பெயர்',
       phone:'போன்', address:'முகவரி', upiId:'UPI ID (QR-க்கு)', gstPercent:'GST %', footer:'பில் கீழ் வாசகம்',
       printWidth:'ரசீது அகலம்', pin:'PIN பூட்டு (காலி = இல்லை)', save:'சேமி', shopType:'கடை வகை மாதிரி பொருட்கள்',
-      shopTypeNote:'உங்கள் கடை வகைக்கு SAMPLE பொருட்கள் வரும். பில், கடன் பாதுகாப்பாக இருக்கும்.', loadSample:'மாதிரி ஏற்று',
+      shopTypeNote:'உங்கள் கடை வகைக்கு மாதிரி பொருட்கள் வரும். பில், கடன் பாதுகாப்பாக இருக்கும்.', loadSample:'மாதிரி ஏற்று',
       backup:'பேக்கப்', export:'பேக்கப் எடு', import:'பேக்கப் ஏற்று', resetDemo:'டெமோ ரீசெட்',
       backupNote:'டேட்டா இந்த போனில் மட்டும். அடிக்கடி பேக்கப் எடுக்கவும்.', home:'முகப்பு', billing:'பில்லிங்', more:'மேலும்',
       name:'பெயர்', price:'விற்பனை விலை ₹', costPrice:'கொள்முதல் விலை ₹', category:'வகை', stock:'ஸ்டாக்',
       lowStockAt:'ஸ்டாக் எச்சரிக்கை', code:'பார்கோட் / கோட்', cancel:'ரத்து', close:'மூடு', share:'பகிர்',
-      print:'அச்சிடு', balanceDue:'பாக்கி', amountReceived:'வாங்கிய தொகை ₹', recordPayment:'பணம் பதிவு செய்',
+      print:'அச்சிடு', balanceDue:'செலுத்த வேண்டிய தொகை', amountReceived:'வாங்கிய தொகை ₹', recordPayment:'பணம் பதிவு செய்',
       shareReminder:'நினைவூட்டல் பகிர்', currentStock:'இப்போதைய ஸ்டாக்', stockChange:'சேர் (+) / குறை (−)',
       cashReceived:'வாங்கிய ரொக்கம் ₹', balance:'மீதி', paymentReceived:'பணம் வந்தது', billDone:'பில் முடிந்தது!',
       enterPin:'PIN போடவும்', unlock:'திற', purchase:'கொள்முதல்', estimates:'மதிப்பீடு',
@@ -63,9 +63,199 @@
       vsYesterday:'நேற்றை விட', topCustomer:'முதன்மை வாடிக்கையாளர்', receivable:'வசூலிக்க வேண்டியது',
       payable:'கொடுக்க வேண்டியது', expiryAlert:'காலாவதி எச்சரிக்கை', splitPay:'பிரித்து கட்டு',
       estimate:'மதிப்பீடு', loyaltyUse:'புள்ளிகள் பயன்படுத்து', orderType:'ஆர்டர் வகை',
-      baakiAdd:'கடன் சேர்', baakiAddSub:'Baaki add aagum (+)', paymentReceivedBtn:'பணம் வந்தது',
-      paymentReceivedSub:'கொடுத்த பணம், பாக்கியில் minus ஆகும்', openingBaaki:'பழைய பாக்கி ₹ (இல்லனா 0)' }
+      baakiAdd:'கடன் சேர்', baakiAddSub:'கடன் அதிகரிக்கும் (+)', paymentReceivedBtn:'பணம் வந்தது',
+      paymentReceivedSub:'வாங்கிய பணம், தொகையில் கழியும்', openingBaaki:'பழைய தொகை ₹ (இல்லையெனில் 0)', easyMode:'எளிய முறை', listen:'கேளுங்கள்', chooseLanguage:'மொழியைத் தேர்ந்தெடுங்கள்', qrAmount:'QR தொகை', exactAmount:'சரியான தொகை', card:'அட்டை', credit:'கடன்', sample:'மாதிரி', available:'கிடைக்கும்', stockWord:'இருப்பு', itemsWord:'பொருட்கள்', tapBillPay:'பில் / பணம் தட்டுங்கள்', selectCustomer:'வாடிக்கையாளரைத் தேர்ந்தெடுங்கள்', pointsAvailable:'புள்ளிகள் உள்ளன', freeWord:'இலவசம்', walkIn:'நேரடி வாடிக்கையாளர்', normal:'வழக்கம்', parcel:'பொட்டலம்', dineIn:'அமர்ந்து சாப்பிட', delivery:'விநியோகம்', deliveryCharge:'விநியோகக் கட்டணம் ₹', roundOff:'முழு எண் சரிசெய்தல்', linkApp:'பண செயலியை இணை', linkAppNote:'உங்கள் UPI ID-ஐ ஒருமுறை உள்ளிடுங்கள். வாடிக்கையாளர்கள் சரியான பில் தொகையை UPI செயலியில் செலுத்துவார்கள்.', checkUpi:'UPI ID சரிபார்', linkHonest:'இணைப்பது QR மற்றும் செயலி இணைப்புகளுக்கு உங்கள் UPI ID-ஐ மட்டுமே சேமிக்கும். வங்கிக் கணக்கு அணுகல் இல்லை, தானியங்கி சரிபார்ப்பும் இல்லை.', otherUpi:'மற்ற UPI', soundbox:'ஒலி அறிவிப்பு', cashSound:'ரொக்க பில்லுக்கும் குரல்', testSound:'ஒலி சோதனை', soundboxNote:'பணம் வந்ததை நீங்கள் உறுதி செய்த பின் குரல் ஒலிக்கும். வங்கியில் பணம் வந்ததை செயலி தானாக அறிய முடியாது.' }
   };
+  /* v7 pure language modes: English <-> proper Tamil phrase pairs for every
+     hardcoded UI string (dialogs, toasts, receipt, reports, empty states).
+     Brand/product names, numbers, UPI/GST/PIN stay as standard terms. */
+  var PAIRS = [
+  ['Shop billing, easy on your phone','கடை பில், தொலைபேசியில் எளிது'],
+  ['Time to take a backup','காப்புப் பிரதி எடுக்க நேரம்'],
+  ['Data is only on this phone. Share or save a backup file.','தகவல் இந்த தொலைபேசியில் மட்டுமே உள்ளது. காப்புப் பிரதியைப் பகிருங்கள் அல்லது சேமியுங்கள்.'],
+  ['Backup Share / Save','காப்புப் பிரதி பகிர் / சேமி'],['Collect (Credit)','வசூலிக்க (கடன்)'],
+  ['Payable (Supplier)','கொடுக்க வேண்டியது (வழங்குநர்)'],['Dark','இருள்'],['Dark Mode','இருள் முறை'],
+  ['Big Font','பெரிய எழுத்து'],['Easy Mode','எளிய முறை'],['Listen','கேளுங்கள்'],
+  ['Choose language','மொழியைத் தேர்ந்தெடுங்கள்'],['English','ஆங்கிலம்'],
+  ['Products CSV Export','பொருட்கள் CSV ஏற்றுமதி'],['Price Labels Print','விலை அட்டை அச்சிடு'],
+  ['Reorder List Share','மறு ஆர்டர் பட்டியல் பகிர்'],['Products CSV Import','பொருட்கள் CSV இறக்குமதி'],
+  ['Stock Value (purchase price)','இருப்பு மதிப்பு (கொள்முதல் விலை)'],
+  ['7 Days','7 நாட்கள்'],['Month','மாதம்'],['All','அனைத்தும்'],
+  ['Credit (net)','கடன் (நிகரம்)'],['Card','அட்டை'],['GST Summary','GST சுருக்கம்'],
+  ['Sales CSV (Excel)','விற்பனை CSV (Excel)'],['Report Print','அறிக்கை அச்சிடு'],['Report Share','அறிக்கை பகிர்'],
+  ['Staff Sales','ஊழியர் விற்பனை'],['Opening Cash','தொடக்க ரொக்கம்'],
+  ['Cash in hand (expected)','கையில் ரொக்கம் (எதிர்பார்ப்பு)'],['Cash Counted ₹ (drawer)','எண்ணிய ரொக்கம் ₹ (பெட்டி)'],
+  ['Difference','வித்தியாசம்'],['Day Close Date','நாள் முடிவு தேதி'],
+  ['Purchase Entry (stock auto add)','கொள்முதல் பதிவு (இருப்பு தானாக சேரும்)'],
+  ['+ Item Row','+ பொருள் வரிசை'],['Paid Now ₹','இப்போது செலுத்தியது ₹'],['Paid via','செலுத்திய வழி'],
+  ['Purchase total:','கொள்முதல் மொத்தம்:'],['The balance is added to supplier payable.','தொகை வழங்குநருக்கு கொடுக்க வேண்டியதில் சேரும்.'],
+  ['Save Purchase','கொள்முதல் சேமி'],['Purchase History','கொள்முதல் வரலாறு'],
+  ['Prepare the cart in Billing and tap','பில் பகுதியில் பொருட்களைத் தயார் செய்து'],
+  ['. Share, print or convert it here.','. இங்கே பகிருங்கள், அச்சிடுங்கள் அல்லது மாற்றுங்கள்.'],
+  ['Hotel Tables','உணவக மேசைகள்'],['Tables','மேசைகள்'],['Select a table','மேசையைத் தேர்ந்தெடுங்கள்'],
+  ['Product','பொருள்'],['Qty','அளவு'],['+ Add Item','+ பொருள் சேர்'],['KOT Print','KOT அச்சிடு'],
+  ['Bill Settle','பில் முடி'],['Transfer Table','மேசை மாற்று'],['Clear Table','மேசை காலி செய்'],
+  ['Staff / Cashier Login','ஊழியர் / பணியாளர் நுழைவு'],
+  ['Off by default. To turn it on, an owner PIN is required (in Setup). Cashiers cannot see profit or settings. The cashier name appears on bills.','இயல்பாக அணைக்கப்பட்டுள்ளது. இயக்க, உரிமையாளர் PIN தேவை (அமைப்பில்). பணியாளர்கள் லாபம் அல்லது அமைப்புகளைப் பார்க்க முடியாது. பணியாளர் பெயர் பில்லில் வரும்.'],
+  ['Staff login ON','ஊழியர் நுழைவு இயக்கம்'],['Staff login OFF','ஊழியர் நுழைவு அணைப்பு'],
+  ['Switch User / Logout','பயனர் மாற்று / வெளியேறு'],['Add Staff','ஊழியர் சேர்'],['Add Cashier','பணியாளர் சேர்'],
+  ['PIN (4-8 digits)','PIN (4-8 இலக்கங்கள்)'],['Audit search...','பதிவு தேடு...'],['Audit CSV','பதிவு CSV'],
+  ['Payment Link (Razorpay / UPI link, optional)','பணம் செலுத்தும் இணைப்பு (Razorpay / UPI, விருப்பம்)'],
+  ['If a payment link is set, an "Open Payment Link" button appears on the payment screen. Create the link in your Razorpay or UPI account; check that money arrived and confirm it yourself (no automatic check).','பணம் செலுத்தும் இணைப்பு இருந்தால், பணம் செலுத்தும் திரையில் "பண இணைப்பைத் திற" பொத்தான் வரும். உங்கள் Razorpay அல்லது UPI கணக்கில் இணைப்பை உருவாக்குங்கள்; பணம் வந்ததைப் பார்த்து நீங்களே உறுதி செய்யுங்கள் (தானியங்கி சரிபார்ப்பு இல்லை).'],
+  ['58mm thermal','58mm வெப்ப அச்சு'],['80mm thermal','80mm வெப்ப அச்சு'],
+  ['Loyalty points per ₹100','₹100-க்கு விசுவாசப் புள்ளிகள்'],['1 point = ₹','1 புள்ளி = ₹'],
+  ['Round Off Total (nearest ₹)','மொத்தத்தை முழு ரூபாயாக மாற்று'],
+  ['Default Delivery Charge ₹','இயல்பு விநியோகக் கட்டணம் ₹'],['Opening Cash ₹ (day close)','தொடக்க ரொக்கம் ₹ (நாள் முடிவு)'],
+  ['WhatsApp / Share Backup','WhatsApp / காப்புப் பிரதி பகிர்'],
+  ['Photo Gallery / Camera','புகைப்படம் / படக்கருவி'],['Photo Remove','புகைப்படம் நீக்கு'],
+  ['The photo is saved on this phone and included in backups.','புகைப்படம் இந்த தொலைபேசியில் சேமிக்கப்படும், காப்புப் பிரதியிலும் வரும்.'],
+  ['Unit','அலகு'],['Offer Price ₹ (optional)','சலுகை விலை ₹ (விருப்பம்)'],
+  ['Buy X','X வாங்கு'],['Get Y Free','Y இலவசம்'],['Expiry Date','காலாவதி தேதி'],['Batch No','தொகுதி எண்'],
+  ['HSN Code (GST)','HSN குறியீடு (GST)'],['Combo Items (combo product-na, e.g. Tea + Vadai)','சேர்க்கை பொருட்கள் (எ.கா. தேநீர் + வடை)'],
+  ['Favourite (shown first in Billing)','பிடித்தது (பில்லில் முதலில் வரும்)'],
+  ['Add Customer','வாடிக்கையாளர் சேர்'],['Edit Customer','வாடிக்கையாளர் திருத்து'],
+  ['Credit Due Date','கடன் தவணை தேதி'],['Opening Balance ₹ (old due, else 0)','பழைய தொகை ₹ (இல்லையெனில் 0)'],
+  ['On the customer page, use','வாடிக்கையாளர் பக்கத்தில்,'],
+  ['to add credit, and','கடன் சேர்க்கவும்,'],
+  ['when money is received (it is subtracted)','பணம் வந்தபோது (கழியும்) பயன்படுத்துங்கள்'],
+  ['Balance due','செலுத்த வேண்டிய தொகை'],['Add Credit','கடன் சேர்'],['Credit increases (+)','கடன் அதிகரிக்கும் (+)'],
+  ['Payment Received','பணம் வந்தது'],['Money received, subtracted','வாங்கிய பணம், கழியும்'],
+  ['Credit amount ₹ (added)','கடன் தொகை ₹ (சேரும்)'],['Amount received ₹ (subtracted)','வாங்கிய தொகை ₹ (கழியும்)'],
+  ['e.g. Evening tea credit','எ.கா. மாலை தேநீர் கடன்'],
+  ['Enter an amount to see the new balance here.','புதிய தொகையை இங்கே பார்க்க தொகையை உள்ளிடுங்கள்.'],
+  ['Ledger','பேரேடு'],['(edit/delete entry with ✎ / 🗑)','(✎ / 🗑 கொண்டு பதிவைத் திருத்து/நீக்கு)'],
+  ['Statement Share','விவரம் பகிர்'],['Share Reminder','நினைவூட்டல் பகிர்'],
+  ['Add Supplier','வழங்குநர் சேர்'],['Edit Supplier','வழங்குநர் திருத்து'],['Supplier Name','வழங்குநர் பெயர்'],
+  ['Opening Balance ₹ (old payable, else 0)','பழைய தொகை ₹ (கொடுக்க வேண்டியது, இல்லையெனில் 0)'],
+  ['Payable balance','கொடுக்க வேண்டிய தொகை'],['Purchase Credit','கொள்முதல் கடன்'],
+  ['Payable increases','கொடுக்க வேண்டியது அதிகரிக்கும்'],['Payment Paid','பணம் செலுத்தியது'],
+  ['Money paid, subtracted','செலுத்திய பணம், கழியும்'],
+  ['Purchase credit ₹ (payable added)','கொள்முதல் கடன் ₹ (கொடுக்க வேண்டியது சேரும்)'],
+  ['Amount paid ₹ (subtracted)','செலுத்திய தொகை ₹ (கழியும்)'],
+  ['Enter an amount to see the new payable here.','புதிய கொடுக்க வேண்டிய தொகையை இங்கே பார்க்க தொகையை உள்ளிடுங்கள்.'],
+  ['Supplier Ledger','வழங்குநர் பேரேடு'],['Save Supplier','வழங்குநர் சேமி'],['Edit Cancel','திருத்தம் ரத்து'],
+  ['Payment','பணம் செலுத்துதல்'],['Payment pending','பணம் நிலுவையில்'],
+  ['Pay via UPI App (GPay / PhonePe / Paytm)','UPI செயலியில் செலுத்து (GPay / PhonePe / Paytm)'],
+  ['Open Payment Link','பண இணைப்பைத் திற'],['Payment Link Open','பண இணைப்பைத் திற'],
+  ['Payment Failed / Cancel','பணம் தோல்வி / ரத்து'],
+  ['Check your UPI app or bank that the money arrived, then confirm "Payment Received" below. There is no automatic check.','பணம் வந்ததை உங்கள் UPI செயலி அல்லது வங்கியில் பார்த்து, கீழே "பணம் வந்தது" என உறுதி செய்யுங்கள். தானியங்கி சரிபார்ப்பு இல்லை.'],
+  ['Split Payment','பிரித்து செலுத்துதல்'],['Credit ₹ (customer required)','கடன் ₹ (வாடிக்கையாளர் தேவை)'],
+  ['Return / Refund','திருப்பம் / பணம் திருப்பம்'],['Return Reason','திருப்பக் காரணம்'],
+  ['e.g. Damage / wrong item','எ.கா. சேதம் / தவறான பொருள்'],['Refund method','பணம் திருப்பும் வழி'],
+  ['Cash refund','ரொக்கம் திருப்பம்'],['UPI refund','UPI திருப்பம்'],['Card refund','அட்டை திருப்பம்'],
+  ['Credit adjust','கடனில் சரிசெய்'],['Refund amount:','திருப்பத் தொகை:'],
+  ['Stock will be added back.','இருப்பு மீண்டும் சேரும்.'],['Confirm Return','திருப்பத்தை உறுதி செய்'],
+  ['Bill / Pay →','பில் / பணம் →'],['items · tap Bill / Pay','பொருட்கள் · பில் / பணம் தட்டுங்கள்'],
+  ['Walk-in customer','நேரடி வாடிக்கையாளர்'],['Normal','வழக்கம்'],['Parcel','பொட்டலம்'],
+  ['Dine-in','அமர்ந்து சாப்பிட'],['Delivery Charge ₹','விநியோகக் கட்டணம் ₹'],
+  ['Delivery','விநியோகம்'],['Round Off','முழு எண் சரிசெய்தல்'],['UPI QR','UPI QR'],
+  ['Global search: product / customer / bill...','பொது தேடல்: பொருள் / வாடிக்கையாளர் / பில்...'],
+  ['Search product / code...','பொருள் / குறியீடு தேடு...'],
+  ['Search customer / phone...','வாடிக்கையாளர் / தொலைபேசி தேடு...'],
+  ['Search bill no / customer / phone...','பில் எண் / வாடிக்கையாளர் / தொலைபேசி தேடு...'],
+  ['Count and enter','எண்ணி உள்ளிடுங்கள்'],['e.g. 50 or -5','எ.கா. 50 அல்லது -5'],
+  ['yourshop@okhdfcbank','yourshop@okhdfcbank'],
+  ['Tea & Snacks','தேநீர் மற்றும் சிற்றுண்டி'],['Grocery','மளிகை'],['Drinks','பானங்கள்'],
+  ['Household','வீட்டுப் பொருட்கள்'],['Services','சேவைகள்'],['Other','மற்றவை'],
+  ['Stock Purchase','இருப்பு கொள்முதல்'],['Rent','வாடகை'],['EB / Electricity','மின்சாரம்'],
+  ['Salary','சம்பளம்'],['Transport','போக்குவரத்து'],
+  ['SAMPLE','மாதிரி'],['Available','கிடைக்கும்'],['Stock','இருப்பு'],['free','இலவசம்'],
+  ['points available','புள்ளிகள் உள்ளன'],['select a customer','வாடிக்கையாளரைத் தேர்ந்தெடுங்கள்'],
+  ['Advance balance','முன்பண இருப்பு'],['Advance paid','முன்பணம் செலுத்தியது'],['Advance','முன்பணம்'],
+  ['Settled','முடிந்தது'],['Balance','தொகை'],['Payable','கொடுக்க வேண்டியது'],
+  ['Customer','வாடிக்கையாளர்'],['Supplier','வழங்குநர்'],['Owner','உரிமையாளர்'],
+  ['No phone','தொலைபேசி இல்லை'],['Edit','திருத்து'],['Del','நீக்கு'],['Void','ரத்து செய்'],
+  ['Delete entry','பதிவை நீக்கு'],['Entry Update Save','பதிவு மாற்றம் சேமி'],
+  ['Add a product first','முதலில் பொருளைச் சேருங்கள்'],
+  ['Select a customer for the credit bill','கடன் பில்லுக்கு வாடிக்கையாளரைத் தேர்ந்தெடுங்கள்'],
+  ['UPI Payment Gateway','UPI பணம் செலுத்தும் வழி'],['Card Payment','அட்டை பணம்'],
+  ['Confirm after the card machine shows payment success.','அட்டை இயந்திரம் வெற்றி காட்டிய பின் உறுதி செய்யுங்கள்.'],
+  ['Ask the customer to scan and pay. Check your UPI app that the money arrived, then confirm (no automatic check).','வாடிக்கையாளரை ஸ்கேன் செய்து செலுத்தச் சொல்லுங்கள். பணம் வந்ததை UPI செயலியில் பார்த்து உறுதி செய்யுங்கள் (தானியங்கி சரிபார்ப்பு இல்லை).'],
+  ['UPI ID is not set or not valid. Enter the correct UPI ID in Setup to show the QR code.','UPI ID இல்லை அல்லது சரியில்லை. QR காட்ட அமைப்பில் சரியான UPI ID உள்ளிடுங்கள்.'],
+  ['A UPI bill cannot be made without the QR code. Use Cash, Card or Credit.','QR இல்லாமல் UPI பில் செய்ய முடியாது. ரொக்கம், அட்டை அல்லது கடன் பயன்படுத்துங்கள்.'],
+  ['No need to pay now.','இப்போது செலுத்தத் தேவையில்லை.'],
+  ['will be added.','சேரும்.'],['available; it will be adjusted in this bill.','உள்ளது; இந்த பில்லில் சரிசெய்யப்படும்.'],
+  ['Old balance:','பழைய தொகை:'],['Add to Credit','கடனில் சேர்'],
+  ['Bill is empty — add a product','பில் காலி — பொருளைச் சேருங்கள்'],
+  ['Cash is less:','ரொக்கம் குறைவு:'],['Pay the full cash amount or use Credit / Split.','முழு ரொக்கம் செலுத்துங்கள் அல்லது கடன் / பிரித்து செலுத்துங்கள்.'],
+  ['UPI ID is not valid — enter it in Setup','UPI ID சரியில்லை — அமைப்பில் உள்ளிடுங்கள்'],
+  ['Select a customer for credit','கடனுக்கு வாடிக்கையாளரைத் தேர்ந்தெடுங்கள்'],
+  ['Billing more than stock:','இருப்பை விட அதிகம் பில்:'],['Continue?','தொடரவா?'],
+  ['Saving bill…','பில் சேமிக்கிறது…'],['Confirming payment…','பணத்தை உறுதி செய்கிறது…'],
+  ['Saving split payment…','பிரித்த பணத்தைச் சேமிக்கிறது…'],
+  ['Loading…','ஏற்றுகிறது…'],['Yes','ஆம்'],['OK','சரி'],['Cancel','ரத்து'],
+  ['Credit (pay later)','கடன் (பின்னர் செலுத்து)'],['BILLED','பில் முடிந்தது'],
+  ['ESTIMATE','மதிப்பீடு'],['TAX INVOICE','வரி ரசீது'],['RETURN RECEIPT','திருப்ப ரசீது'],
+  ['TOTAL','மொத்தம்'],['Kitchen copy','சமையலறை நகல்'],['Estimate copy','மதிப்பீடு நகல்'],
+  ['This is only an estimate, not a bill.','இது மதிப்பீடு மட்டுமே, பில் அல்ல.'],
+  ['Thank you! Visit again.','நன்றி! மீண்டும் வாருங்கள்.'],['Thank you!','நன்றி!'],
+  ['Amount in words:','தொகை எழுத்தில்:'],['Rupees','ரூபாய்'],['Only','மட்டும்'],
+  ['Hello','வணக்கம்'],['your credit balance at','உங்கள் கடன் தொகை'],
+  ['Please settle soon. Thank you!','விரைவில் செலுத்துங்கள். நன்றி!'],
+  ['Credit Statement','கடன் விவரம்'],['Credit reminder','கடன் நினைவூட்டல்'],
+  ['Opening balance','தொடக்கத் தொகை'],['Credit added','கடன் சேர்த்தது'],
+  ['Purchase credit added','கொள்முதல் கடன் சேர்த்தது'],['Opening advance','தொடக்க முன்பணம்'],
+  ['Payment','பணம்'],['Bill','பில்'],['Return','திருப்பம்'],['Purchase','கொள்முதல்'],
+  ['No entries. Use Add Credit or Payment above.','பதிவுகள் இல்லை. மேலே கடன் சேர் அல்லது பணம் பயன்படுத்துங்கள்.'],
+  ['No estimates yet. Tap Estimate in the Billing cart.','மதிப்பீடுகள் இல்லை. பில் பகுதியில் மதிப்பீட்டைத் தட்டுங்கள்.'],
+  ['No order items.','ஆர்டர் பொருட்கள் இல்லை.'],
+  ['No audit entries. Voids, returns and price changes appear here.','பதிவுகள் இல்லை. ரத்து, திருப்பம், விலை மாற்றம் இங்கே வரும்.'],
+  ['No staff yet.','ஊழியர்கள் இல்லை.'],['No products','பொருட்கள் இல்லை'],
+  ['No low-stock items','இருப்பு குறைந்த பொருட்கள் இல்லை'],
+  ['Add a customer, then bill on credit.','வாடிக்கையாளரைச் சேர்த்து, கடனில் பில் செய்யுங்கள்.'],
+  ['Customer · balance','வாடிக்கையாளர் · தொகை'],
+  ['Total matches ✓','மொத்தம் சரியாக உள்ளது ✓'],
+  ['Enter a UPI ID in Setup to show the QR code.','QR காட்ட அமைப்பில் UPI ID உள்ளிடுங்கள்.'],
+  ['can return','திருப்பலாம்'],['Refund amount','திருப்பத் தொகை'],
+  ['Link Payment App','பண செயலியை இணை'],['Payment app linked','பண செயலி இணைக்கப்பட்டது'],
+  ['Payment app not linked','பண செயலி இணைக்கப்படவில்லை'],
+  ['Enter your UPI ID once. Customers pay the exact bill amount in their UPI app.','உங்கள் UPI ID-ஐ ஒருமுறை உள்ளிடுங்கள். வாடிக்கையாளர்கள் சரியான பில் தொகையை UPI செயலியில் செலுத்துவார்கள்.'],
+  ['Check UPI ID','UPI ID சரிபார்'],['UPI ID looks correct','UPI ID சரியாக உள்ளது'],
+  ['UPI ID format is not valid','UPI ID வடிவம் சரியில்லை'],
+  ['Sample QR preview (not a payment)','மாதிரி QR முன்னோட்டம் (பணம் அல்ல)'],
+  ['Other UPI','மற்ற UPI'],['Pay with','செலுத்து'],['Linked UPI','இணைக்கப்பட்ட UPI'],
+  ['QR amount','QR தொகை'],['Exact amount','சரியான தொகை'],
+  ['Some UPI apps may let the customer edit the amount. Always check the amount received before confirming.','சில UPI செயலிகளில் வாடிக்கையாளர் தொகையை மாற்றலாம். உறுதி செய்யும் முன் வந்த தொகையை எப்போதும் பாருங்கள்.'],
+  ['Linking only saves your UPI ID for QR and app links. No bank account access and no automatic verification.','இணைப்பது QR மற்றும் செயலி இணைப்புகளுக்கு உங்கள் UPI ID-ஐ மட்டுமே சேமிக்கும். வங்கிக் கணக்கு அணுகல் இல்லை, தானியங்கி சரிபார்ப்பும் இல்லை.'],
+  ['Opening payment app…','பண செயலியைத் திறக்கிறது…'],
+  ['confirm when money arrives','பணம் வந்ததும் உறுதி செய்யுங்கள்'],
+  ['Payment pending','பணம் நிலுவையில்'],
+  ['Mon','திங்கள்'],['Tue','செவ்வாய்'],['Wed','புதன்'],['Thu','வியாழன்'],['Fri','வெள்ளி'],['Sat','சனி'],['Sun','ஞாயிறு'],
+  ['EXPIRED','காலாவதி'],['Expiry','காலாவதி'],['Batch','தொகுதி'],['Code','குறியீடு'],
+  ['Current stock','இப்போதைய இருப்பு'],['Action','செயல்'],['Date','தேதி'],['Detail','விவரம்'],
+  ['Sales Report','விற்பனை அறிக்கை'],['Day Close','நாள் முடிவு'],
+  ['Credit given today (bills + credit added)','இன்று கொடுத்த கடன் (பில் + கடன் சேர்த்தது)'],
+  ['Credit collected today (minus)','இன்று வசூலித்த கடன் (கழிவு)'],
+  ['Credit given:','கொடுத்த கடன்:'],['Credit collected (minus):','வசூலித்த கடன் (கழிவு):'],
+  ['Supplier paid today','இன்று வழங்குநருக்கு செலுத்தியது'],
+  ['Preparing backup…','காப்புப் பிரதி தயாராகிறது…'],['Importing backup…','காப்புப் பிரதி இறக்குமதி ஆகிறது…'],['Opening payment link…','பண இணைப்பைத் திறக்கிறது…'],['Owner PIN must be 4-8 digits','உரிமையாளர் PIN 4-8 இலக்கங்கள் இருக்க வேண்டும்'],['PIN must be 4-8 digits','PIN 4-8 இலக்கங்கள் இருக்க வேண்டும்'],['Payment link must start with https://','பண இணைப்பு https:// இல் தொடங்க வேண்டும்'],['Soundbox Voice','ஒலி அறிவிப்பு'],['Voice for Cash Bills Too','ரொக்க பில்லுக்கும் குரல்'],['Test Sound','ஒலி சோதனை'],['Voice is not available on this phone','இந்த தொலைபேசியில் குரல் இல்லை'],['Logged in:','நுழைந்தவர்:'],['Cashier','பணியாளர்'],['paid','செலுத்தியது'],['pending','நிலுவை'],['failed','தோல்வி'],['cancelled','ரத்து'],['void','ரத்து'],
+  ['cash','ரொக்கம்'],['credit','கடன்'],['card','அட்டை'],['split','பிரித்து'],
+  ];
+  function trText(s) {
+    if (s == null) return s;
+    var out = String(s), lang = state && state.settings ? state.settings.lang : 'en';
+    var sorted = PAIRS.slice().sort(function (a, b) { return Math.max(b[0].length, b[1].length) - Math.max(a[0].length, a[1].length); });
+    sorted.forEach(function (p) {
+      var from = lang === 'ta' ? p[0] : p[1], to = lang === 'ta' ? p[1] : p[0];
+      if (from && from !== to && out.indexOf(from) >= 0) out = out.split(from).join(to);
+    });
+    return out;
+  }
+  function translateDOM(root) {
+    if (!root || !document.createTreeWalker) return;
+    var skip = { SCRIPT:1, STYLE:1, TEXTAREA:1 };
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      var p = n.parentElement;
+      if (!p || skip[p.tagName]) return NodeFilter.FILTER_REJECT;
+      if (p.closest && p.closest('.tile-name,.cl-name,.i-name,.brand-name,.shop-avatar,#receipt .r-item-name,.no-tr')) return NodeFilter.FILTER_REJECT;
+      return /[A-Za-z\u0B80-\u0BFF]/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }});
+    var nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) { var v = trText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; });
+    root.querySelectorAll && root.querySelectorAll('[placeholder],[title]').forEach(function (el) {
+      ['placeholder','title'].forEach(function (a) { if (el.getAttribute(a)) el.setAttribute(a, trText(el.getAttribute(a))); });
+    });
+  }
   var CAT_COLORS = { 'Tea & Snacks':'#C026D3', 'Grocery':'#15803D', 'Drinks':'#1D4ED8',
     'Household':'#6D28D9', 'Services':'#DB2777', 'Other':'#5C5570' };
 
@@ -93,7 +283,7 @@
     if (!btn) return function () {};
     var old = btn.innerHTML; btn.disabled = true;
     btn.classList.add('is-loading'); btn.setAttribute('aria-busy', 'true');
-    btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>' + esc(label || 'Loading…');
+    btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>' + esc(trText(label || 'Loading…'));
     return function () { btn.disabled = false; btn.classList.remove('is-loading');
       btn.removeAttribute('aria-busy'); btn.innerHTML = old; };
   }
@@ -107,12 +297,12 @@
     return new Promise(function (resolve) {
       if (dialogResolve) { dialogQueue.push({ message: message, opts: opts, resolve: resolve }); return; }
       dialogResolve = resolve;
-      $('appDialogMsg').textContent = message;
+      $('appDialogMsg').textContent = trText(message);
       var input = $('appDialogInput');
       input.classList.toggle('hidden', !opts.prompt);
       input.value = opts.defaultValue != null ? opts.defaultValue : '';
-      $('appDialogOk').textContent = opts.okText || 'OK';
-      $('appDialogCancel').textContent = opts.cancelText || 'Cancel';
+      $('appDialogOk').textContent = trText(opts.okText || 'OK');
+      $('appDialogCancel').textContent = trText(opts.cancelText || 'Cancel');
       $('appDialog').classList.remove('hidden');
       if (opts.prompt) setTimeout(function () { input.focus(); input.select(); }, 60);
     });
@@ -130,7 +320,7 @@
   /* Balance wording: never show negative rupees. */
   function balText(balance, kind) {
     var st = C.balanceState(balance);
-    if (st.kind === 'due') return (kind === 'supplier' ? 'Payable baaki ' : 'Baaki ') + money(st.amount);
+    if (st.kind === 'due') return (kind === 'supplier' ? 'Payable balance ' : 'Balance ') + money(st.amount);
     if (st.kind === 'advance') return (kind === 'supplier' ? 'Advance paid ' : 'Advance balance ') + money(st.amount);
     return 'Settled';
   }
@@ -154,8 +344,8 @@
   function supBalById(id) {
     return supBal(state.suppliers.filter(function (x) { return x.id === id; })[0]);
   }
-  function toast(msg) { var el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
-    if (/illa|mudiyaadhu|kammi|full|error|sari illa/i.test(msg)) shake(el);
+  function toast(msg) { var el = $('toast'); el.textContent = trText(msg); el.classList.remove('hidden');
+    if (/not valid|cannot|less|full|error|failed/i.test(msg)) shake(el);
     clearTimeout(el._t); el._t = setTimeout(function () { el.classList.add('hidden'); }, 2600); }
 
   function audit(action, detail) {
@@ -182,7 +372,7 @@
         else throw new Error('bad');
       } catch (e) {
         try { localStorage.setItem('kadaibill-corrupt-backup', raw); } catch (e2) {}
-        loadWarning = 'Pazhaya data sari illa — safe copy vechitu pazhaya backup/demo load panniyachu.';
+        loadWarning = 'Old data was not valid — a safe copy was kept and the previous backup/demo was loaded.';
       }
     });
     state = C.migrate(parsed);
@@ -193,15 +383,72 @@
     try { localStorage.setItem(KEY3, JSON.stringify(state)); return true; }
     catch (e) {
       if (!saveWarned) { saveWarned = true;
-        setTimeout(function () { toast('Phone storage full! Backup export panni, pazhaya data clear pannunga.'); }, 300); }
+        setTimeout(function () { toast('Phone storage is full! Export a backup and clear old data.'); }, 300); }
       return false;
     }
   }
 
   function applyLang() {
+    if (document.documentElement) document.documentElement.lang = state.settings.lang === 'ta' ? 'ta' : 'en';
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.placeholder = t(el.dataset.i18nPh); });
     $('langToggle').textContent = state.settings.lang === 'ta' ? 'English' : 'தமிழ்';
+    document.body.classList.toggle('easy-mode', !!state.settings.easyMode);
+    var eb = $('easyToggle'); if (eb) { eb.classList.toggle('on', !!state.settings.easyMode);
+      eb.setAttribute('aria-pressed', state.settings.easyMode ? 'true' : 'false'); }
+    translateDOM(document.body);
+    updateLinkedChip();
+  }
+  function speak(text) {
+    try {
+      if (!window.speechSynthesis) { toast('Voice is not available on this phone'); return; }
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(trText(text));
+      u.lang = state.settings.lang === 'ta' ? 'ta-IN' : 'en-IN'; u.rate = 0.92;
+      var voices = speechSynthesis.getVoices() || [];
+      var v = voices.filter(function (x) { return x.lang && x.lang.toLowerCase().indexOf(u.lang.slice(0,2)) === 0; })[0];
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) { toast('Voice is not available on this phone'); }
+  }
+  function chime() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      var ctx = chime._ctx || (chime._ctx = new AC());
+      if (ctx.state === 'suspended') ctx.resume();
+      [880, 1318].forEach(function (freq, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.16);
+        g.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + i * 0.16 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.16 + 0.34);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + i * 0.16); o.stop(ctx.currentTime + i * 0.16 + 0.36);
+      });
+    } catch (e) {}
+  }
+  function announceReceived(amount) {
+    if (!state.settings.soundbox) return;
+    chime();
+    var amt = C.round2(amount);
+    var words = amt % 1 === 0 ? String(amt) : amt.toFixed(2);
+    setTimeout(function () {
+      speak(state.settings.lang === 'ta' ? words + ' ரூபாய் வந்துவிட்டது' : words + ' rupees received');
+    }, 380);
+  }
+  function maskedUpi(id) {
+    var v = String(id || '').trim(); if (!v) return '';
+    var at = v.indexOf('@'); if (at < 2) return v;
+    return v.slice(0, 2) + '•••' + v.slice(at);
+  }
+  function updateLinkedChip() {
+    var chip = $('linkedChip'); if (!chip) return;
+    var linked = !!C.upiString(state.settings.upiId, state.settings.shopName, 1, 'check');
+    chip.classList.toggle('hidden', !linked);
+    chip.textContent = trText('Payment app linked') + ' · ' + maskedUpi(state.settings.upiId);
+    var st = $('linkStatus');
+    if (st) st.textContent = linked ? trText('Payment app linked') + ' · ' + maskedUpi(state.settings.upiId)
+      : trText('Payment app not linked');
   }
 
   function goto(tab, sub) {
@@ -214,7 +461,7 @@
   function gotoSub(sub) {
     if (currentUser.role === 'cashier' &&
         ['reports','dayclose','expenses','purchases','audit','staff','settings'].indexOf(sub) >= 0) {
-      toast('Cashier-ku indha page illa. Owner login pannunga.'); sub = 'history';
+      toast('This page is not available for cashiers. Please log in as owner.'); sub = 'history';
     }
     document.querySelectorAll('#moreSubnav button').forEach(function (b) {
       b.classList.toggle('active', b.dataset.sub === sub); });
@@ -241,7 +488,7 @@
     var rep = C.report(state.bills, today, today, state.returns);
     $('todayTotal').textContent = money(rep.total);
     $('shopNameLabel').textContent = state.settings.shopName;
-    $('shopAvatar').textContent = (state.settings.shopName || 'S').trim().charAt(0).toUpperCase();
+    
     $('dashSales').textContent = money(rep.total);
     $('dashBills').textContent = rep.billCount;
     $('dashProfit').textContent = rep.profit != null ? money(rep.profit) : '—';
@@ -424,10 +671,12 @@
     var bar = $('stickyBillBar');
     bar.classList.toggle('hidden', !cart.length);
     $('sbTotal').textContent = money2(r.total);
-    $('sbItems').textContent = count + ' items · tap Bill/Pay';
+    $('sbItems').textContent = count + ' items · tap Bill / Pay';
     var pill = $('cartCount'); pill.classList.remove('pop'); void pill.offsetWidth; pill.classList.add('pop');
+    var fb = $('fabBadge'); if (fb) { fb.textContent = count; fb.classList.toggle('hidden', !count);
+      fb.classList.remove('pop'); void fb.offsetWidth; fb.classList.add('pop'); }
     $('loyaltyUse').disabled = !cust2;
-    $('loyaltyBal').textContent = cust2 ? (cust2.points || 0) + ' pts available' : 'customer select pannunga';
+    $('loyaltyBal').textContent = cust2 ? (cust2.points || 0) + ' points available' : 'select a customer';
   }
   function stepFor(unit) { return ['kg','litre'].indexOf(unit || 'pc') >= 0 ? 0.5 : 1; }
   function addToCart(p) {
@@ -438,6 +687,8 @@
       unit: p.unit || 'pc', offerPrice: p.offerPrice != null ? p.offerPrice : null,
       buyX: p.buyX || 0, getY: p.getY || 0 });
     renderCart(); renderCatalog();
+    var fab = $('billingFab'); if (fab) { fab.classList.remove('fab-bounce'); void fab.offsetWidth;
+      fab.classList.add('fab-bounce'); setTimeout(function () { fab.classList.remove('fab-bounce'); }, 650); }
   }
   function clearCart() {
     cart = []; activeTable = null; resetBillControls();
@@ -448,12 +699,12 @@
   function openPay(method) {
     if (!cart.length) { toast('Add a product first'); return; }
     if (method === 'credit' && !$('billCustomer').value) {
-      toast('Khata bill-ku customer select pannunga'); $('billCustomer').focus(); return;
+      toast('Select a customer for the credit bill'); $('billCustomer').focus(); return;
     }
     payMethod = method;
     var r = cartCalc();
     $('payAmount').textContent = money2(r.total);
-    $('qrBox').classList.add('hidden'); $('upiText').textContent = '';
+    $('qrBox').classList.add('hidden'); $('upiText').textContent = ''; $('qrAmountLine').classList.add('hidden');
     $('gatewayBox').classList.add('hidden'); gatewayUri = '';
     clearInterval(gatewayTimer);
     $('cashBox').classList.toggle('hidden', method !== 'cash');
@@ -470,7 +721,10 @@
         return '<button data-quick="' + v + '">' + money(v) + '</button>'; }).join('');
     } else if (method === 'upi') {
       $('confirmPay').textContent = t('paymentReceived');
-      $('payTitle').textContent = 'UPI Payment Gateway';
+      $('payTitle').textContent = trText('UPI Payment Gateway');
+      $('qrAmountLine').textContent = trText('QR amount') + ': ₹' + C.upiAmount(r.total);
+      $('qrAmountLine').classList.remove('hidden');
+      $('linkedUpiLine').textContent = trText('Linked UPI') + ': ' + maskedUpi(state.settings.upiId) + ' · ' + state.settings.shopName;
       var uri = C.upiDeepLink(state.settings.upiId, state.settings.shopName, r.total,
         C.billNumber(state.settings.billSeq));
       gatewayUri = uri || '';
@@ -482,7 +736,7 @@
         var sec = Math.floor((Date.now() - gatewayStartedAt) / 1000);
         $('payStatusText').textContent = 'Payment pending · ' + money2(r.total) + ' · ' +
           Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') +
-          ' — money vandha confirm pannunga';
+          ' — confirm when the money arrives';
       };
       tickPay(); clearInterval(gatewayTimer); gatewayTimer = setInterval(tickPay, 1000);
       if (uri && window.qrcode) {
@@ -490,25 +744,25 @@
         $('qrBox').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 8, scalable: true });
         $('qrBox').classList.remove('hidden');
         $('upiText').textContent = state.settings.upiId;
-        $('payNote').textContent = 'Customer scan panni pay panna sollunga. UPI app-la money vandhadha paathu confirm pannunga (auto-check illa).';
+        $('payNote').textContent = 'Ask the customer to scan and pay. Check your UPI app that the money arrived, then confirm (no automatic check).';
       } else {
-        $('upiText').textContent = 'UPI ID set pannala / sari illa. Setup-la correct UPI ID podunga, QR varum.';
-        $('payNote').textContent = 'QR varama UPI bill poda mudiyaadhu. Cash/Card/Khata use pannunga.';
+        $('upiText').textContent = 'UPI ID is not set or not valid. Enter the correct UPI ID in Setup to show the QR code.';
+        $('payNote').textContent = 'A UPI bill cannot be made without the QR code. Use Cash, Card or Credit.';
         $('confirmPay').disabled = true;
       }
     } else if (method === 'card') {
-      $('payTitle').textContent = 'Card Payment';
+      $('payTitle').textContent = trText('Card Payment');
       $('confirmPay').textContent = t('paymentReceived');
-      $('payNote').textContent = 'Card machine-la payment success aana apram confirm pannunga.';
+      $('payNote').textContent = 'Confirm after the card machine shows payment success.';
     } else {
       var cust = state.customers.filter(function (c) { return c.id === $('billCustomer').value; })[0];
-      $('payTitle').textContent = 'Khata — ' + (cust ? cust.name : '');
-      $('confirmPay').textContent = 'Add to Khata';
+      $('payTitle').textContent = trText('Credit') + ' — ' + (cust ? cust.name : '');
+      $('confirmPay').textContent = trText('Add to Credit');
       var bal = cust ? custBal(cust).balance : 0;
-      $('payNote').textContent = 'Ippo pay panna thevai illa. ' + (cust ? cust.name : '') +
-        ' khata-la ' + money(r.total) + ' add aagum. ' +
-        (bal < 0 ? 'Advance ' + money(-bal) + ' irukku, indha bill-la adjust aagum.'
-                 : 'Pazhaya baaki: ' + money(bal) + '.');
+      $('payNote').textContent = 'No need to pay now. ' + (cust ? cust.name : '') +
+        ' khata-la ' + money(r.total) + ' will be added. ' +
+        (bal < 0 ? 'Advance ' + money(-bal) + ' available; it will be adjusted in this bill.'
+                 : 'Old balance: ' + money(bal) + '.');
     }
     $('payModal').classList.remove('hidden');
   }
@@ -518,33 +772,33 @@
   }
   async function confirmBill(splitOverride) {
     if (busy) return;
-    if (!cart.length) { toast('Bill empty — product add pannunga'); return; }
+    if (!cart.length) { toast('Bill is empty — add a product'); return; }
     var r = cartCalc(Number($('cashReceived').value) || 0);
     if (!splitOverride && payMethod === 'cash') {
       var cashIn = Number($('cashReceived').value) || 0;
       if (cashIn > 0 && cashIn < r.total) {
-        toast('Cash kammi: ' + money(cashIn) + ' / ' + money(r.total) + '. Full cash illa Khata/Split use pannunga.');
+        toast('Cash is less: ' + money(cashIn) + ' / ' + money(r.total) + '. Pay the full cash amount or use Credit / Split.');
         return;
       }
     }
     if (!splitOverride && payMethod === 'upi' &&
         !C.upiString(state.settings.upiId, state.settings.shopName, r.total, 'x')) {
-      toast('UPI ID sari illa — Setup-la podunga'); return;
+      toast('UPI ID is not valid — enter it in Setup'); return;
     }
     if ((payMethod === 'credit' || (splitOverride && splitOverride.credit > 0)) && !$('billCustomer').value) {
-      toast('Khata-ku customer select pannunga'); return;
+      toast('Select a customer for credit'); return;
     }
     if (busy) return; busy = true;
     var oversell = cart.filter(function (it) {
       var prod = state.products.filter(function (x) { return x.id === it.id; })[0];
       return prod && prod.stock != null && it.qty > prod.stock;
     });
-    if (oversell.length && !(await appConfirm('Stock vida adhigam bill: ' +
-        oversell.map(function (i) { return i.name; }).join(', ') + '. Continue pannava?'))) { busy = false; return; } $('confirmPay').disabled = true; $('confirmSplit').disabled = true;
+    if (oversell.length && !(await appConfirm('Billing more than stock: ' +
+        oversell.map(function (i) { return i.name; }).join(', ') + '. Continue?'))) { busy = false; return; } $('confirmPay').disabled = true; $('confirmSplit').disabled = true;
     $('confirmPay').classList.add('loading'); $('confirmSplit').classList.add('loading');
     clearInterval(gatewayTimer);
     var doneLoading = btnLoading(splitOverride ? $('confirmSplit') : $('confirmPay'),
-      splitOverride ? 'Split save aagudhu…' : payMethod === 'upi' ? 'Payment confirm aagudhu…' : 'Bill save aagudhu…');
+      splitOverride ? 'Saving split payment…' : payMethod === 'upi' ? 'Confirming payment…' : 'Saving bill…');
     setTimeout(doneLoading, 850);
     setTimeout(function () { busy = false; $('confirmPay').disabled = false; $('confirmSplit').disabled = false;
       $('confirmPay').classList.remove('loading'); $('confirmSplit').classList.remove('loading'); }, 800);
@@ -584,28 +838,32 @@
     if (pendingEstimateId) { state.estimates.forEach(function (x) {
       if (x.id === pendingEstimateId) x.converted = true; }); pendingEstimateId = null; }
     if (pendingHeld) { state.heldBills = state.heldBills.filter(function (x) { return x !== pendingHeld; }); pendingHeld = null; }
-    if (!save()) { toast('Storage full — bill save aagala! Backup export panni space clear pannunga.'); return; }
+    if (!save()) { toast('Storage full — bill not saved! Export a backup and clear space.'); return; }
     clearCart(); renderAll();
     $('payModal').classList.add('hidden'); $('splitModal').classList.add('hidden');
     $('successAmount').textContent = money(bill.total);
     $('successMeta').textContent = bill.billNo + ' · ' +
-      (bill.method === 'credit' ? 'Khata — ' + bill.customerName :
+      (bill.method === 'credit' ? 'Credit — ' + bill.customerName :
         bill.method === 'split' ? 'Split Cash ' + money(bill.split.cash) + ' UPI ' + money(bill.split.upi) +
           (bill.split.card ? ' Card ' + money(bill.split.card) : '') +
-          (bill.split.credit ? ' Khata ' + money(bill.split.credit) : '') : bill.method.toUpperCase()) +
+          (bill.split.credit ? ' Credit ' + money(bill.split.credit) : '') : bill.method.toUpperCase()) +
       (bill.loyaltyPointsEarned ? ' · +' + bill.loyaltyPointsEarned + ' points' : '') +
       (bill.balance > 0 ? ' · Balance ' + money(bill.balance) : '');
     $('successModal').classList.remove('hidden');
+    var heard = bill.method === 'upi' || bill.method === 'card' ? bill.total
+      : bill.method === 'split' ? C.round2((bill.split.upi || 0) + (bill.split.card || 0))
+      : bill.method === 'cash' && state.settings.cashSound ? bill.total : 0;
+    if (heard > 0) announceReceived(heard);
   }
 
   /* ---------- Receipt ---------- */
   function receiptHTML(b) {
     var s = state.settings;
     var rows = b.items.map(function (it) {
-      return '<tr><td>' + esc(it.name) + (C.freeQty(it) ? ' (' + C.freeQty(it) + ' free)' : '') +
+      return '<tr><td class="r-item-name">' + esc(it.name) + (C.freeQty(it) ? ' (' + C.freeQty(it) + ' free)' : '') +
         '</td><td class="r-right">' + esc(it.qty) + ' ' + esc(it.unit || 'pc') + ' × ' + money(C.effectivePrice(it)) +
         '</td><td class="r-right">' + money(C.lineAmount(it)) + '</td></tr>'; }).join('');
-    return '<div class="r-center"><div class="r-logo">' + esc((s.shopName || 'S').charAt(0).toUpperCase()) + '</div>' +
+    return '<div class="r-center"><img src="icon.svg" alt="" class="r-logo-img">' +
       '<div class="r-shop">' + esc(s.shopName) + '</div>' +
       (s.address ? '<div>' + esc(s.address) + '</div>' : '') +
       (s.phone ? '<div>Ph: ' + esc(s.phone) + '</div>' : '') +
@@ -625,10 +883,10 @@
       (b.roundOffAmt ? '<tr><td>Round Off</td><td class="r-right">' + money2(b.roundOffAmt) + '</td></tr>' : '') +
       '<tr class="r-total"><td>TOTAL</td><td class="r-right">' + money2(b.total) + '</td></tr></table>' +
       '<div class="r-words">' + esc(C.amountInWords(b.total)) + '</div><hr>' +
-      '<div>Paid via: ' + (b.method === 'credit' ? 'KHATA (pay later)' :
+      '<div>Paid via: ' + (b.method === 'credit' ? 'CREDIT (pay later)' :
         b.method === 'split' && b.split ? 'SPLIT — Cash ' + money(b.split.cash) + ', UPI ' + money(b.split.upi) +
           (b.split.card ? ', Card ' + money(b.split.card) : '') +
-          (b.split.credit ? ', Khata ' + money(b.split.credit) : '') : b.method.toUpperCase()) +
+          (b.split.credit ? ', Credit ' + money(b.split.credit) : '') : b.method.toUpperCase()) +
       (b.loyaltyPointsUsed ? '<br>Loyalty points used: ' + b.loyaltyPointsUsed + ' (−' + money(b.loyaltyDiscount) + ')' : '') +
       (b.loyaltyPointsEarned ? '<br>Points earned: ' + b.loyaltyPointsEarned + ' · Balance: ' + (b.loyaltyBalance || 0) + ' pts' : '') +
       (b.cashReceived ? '<br>Cash received: ' + money2(b.cashReceived) + '<br>Balance: ' + money2(b.balance) : '') +
@@ -646,10 +904,10 @@
     if (b.gstAmt) { lines.push('CGST: ' + money2(b.cgst)); lines.push('SGST: ' + money2(b.sgst)); }
     lines.push('TOTAL: ' + money2(b.total));
     lines.push(C.amountInWords(b.total));
-    lines.push(b.method === 'credit' ? 'Khata (pay later) — ' + b.customerName :
+    lines.push(b.method === 'credit' ? 'Credit (pay later) — ' + b.customerName :
       b.method === 'split' && b.split ? 'Split — Cash ' + money(b.split.cash) + ', UPI ' + money(b.split.upi) +
         (b.split.card ? ', Card ' + money(b.split.card) : '') +
-        (b.split.credit ? ', Khata ' + money(b.split.credit) : '') : 'Paid via ' + b.method.toUpperCase());
+        (b.split.credit ? ', Credit ' + money(b.split.credit) : '') : 'Paid via ' + b.method.toUpperCase());
     if (b.loyaltyPointsEarned) lines.push('Points earned: ' + b.loyaltyPointsEarned + ' · Balance: ' + (b.loyaltyBalance || 0) + ' pts');
     lines.push(s.footer || 'Thank you!');
     return lines.join('\n');
@@ -669,10 +927,10 @@
     $('receiptModal').classList.remove('hidden');
   }
   function shareText(text, title) {
-    if (navigator.share) { navigator.share({ title: title, text: text }).catch(function () {}); }
+    if (navigator.share) { navigator.share({ title: trText(title), text: trText(text) }).catch(function () {}); }
     else if (navigator.clipboard) {
-      navigator.clipboard.writeText(text).then(function () { toast('Copy aayiduchu — WhatsApp-la paste pannunga'); });
-    } else toast('Share indha browser-la illa');
+      navigator.clipboard.writeText(trText(text)).then(function () { toast('Copied — paste it in WhatsApp'); });
+    } else toast('Share is not available in this browser');
   }
 
   /* ---------- Products ---------- */
@@ -731,7 +989,7 @@
     $('productModal').classList.remove('hidden');
   }
 
-  /* ---------- Khata / customers ---------- */
+  /* ---------- Credit / customers ---------- */
   function renderCustomers() {
     var prevCust = $('billCustomer').value;
     $('billCustomer').innerHTML = '<option value="">Walk-in customer</option>' + state.customers.map(function (c) {
@@ -757,7 +1015,7 @@
         '<div class="item-actions"><button class="mini-btn" data-cust-edit="' + esc(r.c.id) + '">Edit</button>' +
         (ownerOnly() ? '<button class="mini-btn danger" data-cust-del="' + esc(r.c.id) + '">Del</button>' : '') +
         '</div></div>';
-    }).join('') : '<p class="empty">No customers yet. Add a customer, then bill on Khata.</p>';
+    }).join('') : '<p class="empty">No customers yet. Add a customer, then bill on credit.</p>';
   }
   var khataMode = 'payment', supplierMode = 'payment', supplierId = null;
   function ledgerRowsHTML(ledger, scope) {
@@ -771,16 +1029,16 @@
         ' · ' + balText(r.balanceAfter, scope === 'supplier' ? 'supplier' : '') + '</small></span>' +
         '<span class="' + (r.type === 'credit' ? 'plus' : 'minus') + '">' +
         (r.type === 'credit' ? '+' : '−') + money(r.amount) + '</span>' + editBtns + '</div>';
-    }).join('') : '<p class="empty">Entries illa. Mela Baaki Add illa Payment podunga.</p>';
+    }).join('') : '<p class="empty">No entries. Use Add Credit or Payment above.</p>';
   }
   function previewText(balance, mode, amount, kind) {
     var amt = Math.max(0, Number(amount) || 0);
-    if (!(amt > 0)) return 'Amount podunga, pudhu baaki inga theriyum.';
+    if (!(amt > 0)) return 'Enter an amount to see the new balance here.';
     var pv = C.khataPreview(balance, mode, amt);
     var before = balText(pv.before, kind), after = balText(pv.after, kind);
-    if (mode === 'baaki') return before + ' + ' + money(amt) + ' baaki = ' + after;
+    if (mode === 'baaki') return before + ' + ' + money(amt) + ' balance = ' + after;
     var extra = pv.advancePart > 0
-      ? ' (' + money(pv.settles) + ' baaki settle + ' + money(pv.advancePart) + ' advance)' : '';
+      ? ' (' + money(pv.settles) + ' balance settled + ' + money(pv.advancePart) + ' advance)' : '';
     return before + ' − ' + money(amt) + ' payment = ' + after + extra;
   }
   function setKhataMode(mode, keepAmount) {
@@ -789,9 +1047,9 @@
     field(f, 'mode').value = mode;
     $('khataModeBaaki').classList.toggle('selected', mode === 'baaki');
     $('khataModePayment').classList.toggle('selected', mode === 'payment');
-    $('khataAmountLabel').textContent = mode === 'baaki' ? 'Baaki amount ₹ (+ add aagum)' : 'Amount received ₹ (− minus aagum)';
+    $('khataAmountLabel').textContent = mode === 'baaki' ? 'Credit amount ₹ (added)' : 'Amount received ₹ (subtracted)';
     $('khataMethodWrap').style.display = mode === 'baaki' ? 'none' : '';
-    $('khataSubmit').textContent = mode === 'baaki' ? '+ Baaki Add' : '− Payment Received (Minus)';
+    $('khataSubmit').textContent = mode === 'baaki' ? '+ Add Credit' : '− Payment Received (Minus)';
     $('khataSubmit').className = 'btn big ' + (mode === 'baaki' ? 'baaki-submit' : 'primary');
     if (!keepAmount) { $('khataAmount').value = ''; $('khataNote').value = '';
       field(f, 'entryId').value = ''; field(f, 'entryKind').value = '';
@@ -812,8 +1070,8 @@
     $('khataAvatar').textContent = c.name.charAt(0).toUpperCase();
     $('khataPhone').textContent = (c.phone || '') + (c.points ? ' · ' + c.points + ' loyalty pts' : '');
     var bst = C.balanceState(bal.balance);
-    $('khataBalanceLabel').textContent = bst.kind === 'advance' ? 'Advance balance (customer panam namma kitta)' :
-      bst.kind === 'settled' ? 'Settled — baaki illa' : 'Baaki (collect pannanum)';
+    $('khataBalanceLabel').textContent = bst.kind === 'advance' ? 'Advance balance (customer money with us)' :
+      bst.kind === 'settled' ? 'Settled — no balance' : 'Balance (to collect)';
     $('khataBalance').textContent = money(bst.amount);
     $('khataBalanceBox').className = 'khata-balance ' + bst.kind;
     var ledger = C.customerLedger(id, state.bills, state.payments, state.returns,
@@ -828,9 +1086,9 @@
     field(f, 'mode').value = mode;
     $('supplierModeBaaki').classList.toggle('selected', mode === 'baaki');
     $('supplierModePayment').classList.toggle('selected', mode === 'payment');
-    $('supplierAmountLabel').textContent = mode === 'baaki' ? 'Purchase baaki ₹ (+ payable add)' : 'Amount paid ₹ (− minus aagum)';
+    $('supplierAmountLabel').textContent = mode === 'baaki' ? 'Purchase credit ₹ (payable added)' : 'Amount paid ₹ (subtracted)';
     $('supplierMethodWrap').style.display = mode === 'baaki' ? 'none' : '';
-    $('supplierSubmit').textContent = mode === 'baaki' ? '+ Purchase Baaki Add' : '− Payment Paid (Minus)';
+    $('supplierSubmit').textContent = mode === 'baaki' ? '+ Add Purchase Credit' : '− Payment Paid (Minus)';
     $('supplierSubmit').className = 'btn big ' + (mode === 'baaki' ? 'baaki-submit' : 'primary');
     if (!keepAmount) { $('supplierAmount').value = ''; $('supplierNote').value = '';
       field(f, 'entryId').value = ''; field(f, 'entryKind').value = '';
@@ -851,8 +1109,8 @@
     $('supplierAvatar').textContent = x.name.charAt(0).toUpperCase();
     $('supplierPhone').textContent = x.phone || '';
     var bst = C.balanceState(bal.balance);
-    $('supplierBalanceLabel').textContent = bst.kind === 'advance' ? 'Advance paid (supplier kitta namma panam)' :
-      bst.kind === 'settled' ? 'Settled — payable illa' : 'Payable baaki (kudukkanum)';
+    $('supplierBalanceLabel').textContent = bst.kind === 'advance' ? 'Advance paid (our money with supplier)' :
+      bst.kind === 'settled' ? 'Settled — no payable' : 'Payable balance (kudukkanum)';
     $('supplierBalance').textContent = money(bst.amount);
     $('supplierBalanceBox').className = 'khata-balance ' + bst.kind;
     var ledger = C.supplierLedger(id, state.purchases, state.supplierPayments,
@@ -950,8 +1208,8 @@
       dc.date.toLocaleDateString('en-IN'), '----------------',
       'Bills: ' + dc.billCount + (dc.voidCount ? ' (void ' + dc.voidCount + ')' : ''),
       'Total Sales: ' + money(dc.totalSales), 'Cash: ' + money(dc.cash), 'UPI: ' + money(dc.upi),
-      'Khata given: ' + money(dc.creditGiven) + ' (bill ' + money(dc.billKhataGiven) + ' + baaki add ' + money(dc.manualBaakiGiven) + ')',
-      'Khata collected (minus): ' + money(dc.creditCollected),
+      'Credit given: ' + money(dc.creditGiven) + ' (bill ' + money(dc.billKhataGiven) + ' + credit added ' + money(dc.manualBaakiGiven) + ')',
+      'Credit collected (minus): ' + money(dc.creditCollected),
       'Expenses: ' + money(dc.expenses),
       'Profit: ' + (dc.profit != null ? money(dc.profit) : '—'),
       'Net Profit: ' + (dc.netProfit != null ? money(dc.netProfit) : '—'),
@@ -982,8 +1240,8 @@
       kv('Bills', dc.billCount + (dc.voidCount ? ' (void ' + dc.voidCount + ')' : '')) +
       kv('Total Sales', money(dc.totalSales), true) +
       kv('Cash', money(dc.cash)) + kv('UPI', money(dc.upi)) +
-      kv('Khata given today (bill + baaki add)', money(dc.creditGiven)) +
-      kv('Khata collected today (minus)', money(dc.creditCollected)) +
+      kv('Credit given today (bills + credit added)', money(dc.creditGiven)) +
+      kv('Credit collected today (minus)', money(dc.creditCollected)) +
       kv('Expenses', money(dc.expenses)) +
       kv('Profit', dc.profit != null ? money(dc.profit) : '—') +
       kv('Net Profit', dc.netProfit != null ? money(dc.netProfit) : '—', true) +
@@ -1001,6 +1259,9 @@
      'loyaltyPer100','loyaltyPointValue','deliveryCharge','openingCash','paymentLink']
       .forEach(function (k) { if (f[k]) f[k].value = s[k] != null ? s[k] : ''; });
     f.darkMode.checked = !!s.darkMode; f.bigFont.checked = !!s.bigFont; f.roundOff.checked = !!s.roundOff;
+    if (f.easyMode) f.easyMode.checked = !!s.easyMode;
+    if (f.soundbox) f.soundbox.checked = s.soundbox !== false;
+    if (f.cashSound) f.cashSound.checked = !!s.cashSound;
     $('openingCash').value = s.openingCash || 0;
     if (!$('dayCloseDate').value) $('dayCloseDate').value = C.localISODate(new Date());
     document.body.classList.toggle('dark', !!s.darkMode);
@@ -1017,13 +1278,13 @@
     renderCustomers(); renderProducts(); renderHistory();
     renderReports(); renderExpenses(); renderDayClose();
     renderPurchases(); renderEstimates(); renderTables(); renderStaff(); renderAudit();
-    applyPermissions();
+    applyPermissions(); translateDOM(document.body);
   }
   function applyPermissions() {
     var cashier = currentUser.role === 'cashier';
     $('userChip').classList.toggle('hidden', !state.settings.staffEnabled);
     $('userChip').textContent = currentUser.name + (cashier ? ' (Cashier)' : ' (Owner)');
-    $('currentUserLabel').textContent = 'Ippo login: ' + currentUser.name + ' · ' + currentUser.role;
+    $('currentUserLabel').textContent = 'Logged in: ' + currentUser.name + ' · ' + currentUser.role;
     document.querySelectorAll('#moreSubnav button').forEach(function (b) {
       var f = b.dataset.sub === 'settings' ? 'settings' :
         b.dataset.sub === 'reports' || b.dataset.sub === 'dayclose' || b.dataset.sub === 'expenses' ||
@@ -1041,6 +1302,7 @@
         !state.staff.some(function (x) { return x.name === currentUser.name; })) {
       currentUser = { name: 'Owner', role: 'owner' };
       if (state.settings.pin) $('lockScreen').classList.remove('hidden');
+  if (!state.settings.langChosen) $('langChooser').classList.remove('hidden');
     }
   }
 
@@ -1072,7 +1334,7 @@
     var prevSupplier = $('purchaseSupplier').value;
     $('purchaseSupplier').innerHTML = state.suppliers.length ? state.suppliers.map(function (x) {
       return '<option value="' + esc(x.id) + '">' + esc(x.name) + '</option>'; }).join('')
-      : '<option value="">Supplier add pannunga</option>';
+      : '<option value="">Add a supplier</option>';
     if (prevSupplier && state.suppliers.some(function (x) { return x.id === prevSupplier; }))
       $('purchaseSupplier').value = prevSupplier;
     var existingRows = purchaseItemsFromForm();
@@ -1084,8 +1346,8 @@
         '<div class="grow"><div class="i-name">' + esc(x.name) + '</div><div class="i-sub">' +
         esc(x.phone || 'No phone') + ' · Purchased ' + money(bal.purchased) + ' · Paid ' + money(bal.paid) + '</div></div>' +
         '<div class="i-amt ' + (bal.balance > 0 ? 'due' : 'settled') + '">' + money(Math.abs(bal.balance)) +
-        '<small>' + (bal.balance > 0 ? 'payable baaki' : bal.balance < 0 ? 'advance paid' : 'settled') + '</small></div>' +
-        '<div class="item-actions"><button class="mini-btn" data-sup-open="' + esc(x.id) + '">Baaki / Pay</button>' +
+        '<small>' + (bal.balance > 0 ? 'payable balance' : bal.balance < 0 ? 'advance paid' : 'settled') + '</small></div>' +
+        '<div class="item-actions"><button class="mini-btn" data-sup-open="' + esc(x.id) + '">Balance / Pay</button>' +
         '<button class="mini-btn" data-sup-ledger="' + esc(x.id) + '">Ledger</button>' +
         '<button class="mini-btn" data-sup-edit="' + esc(x.id) + '">Edit</button>' +
         '<button class="mini-btn danger" data-sup-del="' + esc(x.id) + '">Del</button></div>' +
@@ -1112,13 +1374,13 @@
         money(C.effectivePrice(it)) + ' = ' + money(C.lineAmount(it))); });
     lines.push('----------------', 'TOTAL: ' + money2(e.total), C.amountInWords(e.total),
       e.validTill ? 'Valid till: ' + e.validTill : '',
-      'Idhu estimate dhaan, bill illa.', state.settings.footer || 'Thank you!');
+      'This is only an estimate, not a bill.', state.settings.footer || 'Thank you!');
     return lines.join('\n');
   }
   function renderEstimates() {
     $('estimateList').innerHTML = state.estimates.length ? state.estimates.slice().reverse().map(function (e) {
       return '<div class="item"><div class="grow"><div class="i-name">' + esc(e.estimateNo) +
-        (e.converted ? ' <span class="badge">BILL AAYIDUCHU</span>' : '') + '</div><div class="i-sub">' +
+        (e.converted ? ' <span class="badge">BILLED</span>' : '') + '</div><div class="i-sub">' +
         new Date(e.createdAt).toLocaleString('en-IN') + ' · ' + esc(e.customerName || 'Walk-in') +
         (e.validTill ? ' · Valid till ' + esc(e.validTill) : '') +
         ' · ' + e.items.length + ' items</div></div><div class="i-amt">' + money(e.total) + '</div>' +
@@ -1128,7 +1390,7 @@
         '<button class="mini-btn" data-est-edit="' + esc(e.id) + '">Edit</button>') +
         '<button class="mini-btn" data-est-dup="' + esc(e.id) + '">Copy</button>' +
         '<button class="mini-btn danger" data-est-del="' + esc(e.id) + '">Del</button></div></div>';
-    }).join('') : '<p class="empty">No estimates yet. Billing cart-la Estimate tap pannunga.</p>';
+    }).join('') : '<p class="empty">No estimates yet. Tap Estimate in the Billing cart.</p>';
   }
 
   /* ---------- v3: tables / KOT ---------- */
@@ -1151,7 +1413,7 @@
       return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' — ' + money(C.effectivePrice(p)) + '</option>';
     }).join('');
     if (prevTableProduct) $('tableProduct').value = prevTableProduct;
-    $('tableOrderTitle').textContent = activeTable ? 'Table ' + activeTable + ' Order' : 'Table select pannunga';
+    $('tableOrderTitle').textContent = activeTable ? 'Table ' + activeTable + ' Order' : 'Select a table';
     $('tableOrderTotal').textContent = activeTable ? money(tableTotal(activeTable)) : '₹0';
     $('tableOrderItems').innerHTML = activeTable && tableOrder(activeTable).length
       ? tableOrder(activeTable).map(function (it, idx) {
@@ -1159,7 +1421,7 @@
             '</span><span><strong>' + money(C.lineAmount(it)) + '</strong> ' +
             '<button class="mini-btn danger" data-table-del="' + idx + '">×</button></span></div>';
         }).join('')
-      : '<p class="empty">Order items illa.</p>';
+      : '<p class="empty">No order items.</p>';
   }
   function kotText(no) {
     var lines = [state.settings.shopName, 'KOT — TABLE ' + no,
@@ -1189,7 +1451,7 @@
       return '<div class="item audit-row"><div class="grow"><div class="i-name">' + esc(a.action) +
         '</div><div class="i-sub">' + esc(a.detail) + ' · ' + esc(a.who) + ' · ' +
         new Date(a.createdAt).toLocaleString('en-IN') + '</div></div></div>';
-    }).join('') : '<p class="empty">Audit entries illa. Void/return/price change inga varum.</p>';
+    }).join('') : '<p class="empty">No audit entries. Voids, returns and price changes appear here.</p>';
   }
 
   /* ---------- v3: split + return + backup share ---------- */
@@ -1207,7 +1469,7 @@
   }
   function updateSplitMsg() {
     var r = cartCalc(), v = C.validateSplit(r.total, splitFromForm());
-    $('splitMsg').textContent = v.ok ? 'Total match aayiduchu ✓' : v.error;
+    $('splitMsg').textContent = v.ok ? 'Total matches ✓' : v.error;
     $('splitMsg').style.color = v.ok ? 'var(--green)' : 'var(--red)';
     var upiAmt = Number($('splitUpi').value) || 0;
     if (upiAmt > 0) {
@@ -1215,10 +1477,10 @@
         C.billNumber(state.settings.billSeq));
       if (uri && window.qrcode) {
         var qr = window.qrcode(0, 'M'); qr.addData(uri); qr.make();
-        $('splitQrBox').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 8, scalable: true });
+        $('splitQrBox').innerHTML = '<div class="qr-amount-line">' + esc(trText('QR amount')) + ': ₹' + C.upiAmount(upiAmt) + '</div>' + qr.createSvgTag({ cellSize: 6, margin: 8, scalable: true });
         $('splitQrBox').classList.remove('hidden');
       } else { $('splitQrBox').classList.add('hidden');
-        $('splitMsg').textContent += ' · UPI ID Setup-la podunga QR varum.'; }
+        $('splitMsg').textContent += ' · Enter a UPI ID in Setup to show the QR code.'; }
     } else $('splitQrBox').classList.add('hidden');
   }
   function openReturn(billId) {
@@ -1229,7 +1491,7 @@
     $('returnReason').value = '';
     $('returnItems').innerHTML = b.items.map(function (it, idx) {
       var remain = C.remainingReturnQty(b, it, state.returns);
-      return '<label><span>' + esc(it.name) + ' (bill ' + esc(it.qty) + ', return panna mudiyum ' +
+      return '<label><span>' + esc(it.name) + ' (bill ' + esc(it.qty) + ', can return ' +
         remain + ' ' + esc(it.unit || 'pc') + ')</span>' +
         '<input class="return-qty" data-idx="' + idx + '" type="number" min="0" max="' + remain +
         '" step="any" value="0"></label>';
@@ -1259,7 +1521,7 @@
     return JSON.stringify(copy, null, 2);
   }
   function shareBackup() {
-    if (!ownerOnly()) { toast('Cashier backup edukka mudiyaadhu. Owner login pannunga.'); return; }
+    if (!ownerOnly()) { toast('Cashiers cannot take a backup. Please log in as owner.'); return; }
     var text = backupText();
     var name = 'kadaibill-backup-' + C.localISODate(new Date()) + '.json';
     try {
@@ -1273,7 +1535,7 @@
     } catch (e) {}
     download(name, text, 'application/json');
     state.settings.lastBackupAt = new Date().toISOString(); save();
-    toast('Backup download aayiduchu — WhatsApp-la share pannunga');
+    toast('Backup downloaded — share it on WhatsApp');
     renderDashboard();
   }
   function globalSearchRender() {
@@ -1287,18 +1549,18 @@
     state.customers.filter(function (c) { return c.name.toLowerCase().includes(q) || String(c.phone || '').includes(q); })
       .slice(0, 4).forEach(function (c) {
         out.push('<div class="item" data-khata="' + esc(c.id) + '"><div class="grow"><div class="i-name">' + esc(c.name) +
-          '</div><div class="i-sub">Customer · baaki ' +
+          '</div><div class="i-sub">Customer · balance ' +
           balText(custBal(c).balance) + '</div></div></div>'); });
     C.searchBills(state.bills.slice().reverse(), q).slice(0, 4).forEach(function (b) {
       out.push('<div class="item" data-receipt="' + esc(b.id) + '"><div class="grow"><div class="i-name">' +
         esc(b.billNo) + '</div><div class="i-sub">Bill · ' + money(b.total) + '</div></div></div>'); });
-    $('globalResults').innerHTML = out.length ? out.join('') : '<p class="empty">Onnum kedaikkala.</p>';
+    $('globalResults').innerHTML = out.length ? out.join('') : '<p class="empty">Nothing found.</p>';
   }
 
   /* ---------- Barcode scan (honest fallback) ---------- */
   function scanBarcode() {
     if (!('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      toast('Indha browser-la camera scan illa. Code type panni search pannunga.');
+      toast('Camera scan is not available in this browser. Type the code to search.');
       $('searchInput').focus(); return;
     }
     var overlay = document.createElement('div');
@@ -1322,12 +1584,12 @@
           if (codes && codes.length) {
             var code = codes[0].rawValue; stop();
             var p = C.findByCode(state.products, code);
-            if (p) { addToCart(p); toast(p.name + ' add aayiduchu'); }
-            else { $('searchInput').value = code; renderCatalog(); toast('Code ' + code + ' — product illa, add pannunga'); }
+            if (p) { addToCart(p); toast(p.name + ' added'); }
+            else { $('searchInput').value = code; renderCatalog(); toast('Code ' + code + ' — no product; please add one'); }
           } else setTimeout(loop, 350);
         }).catch(function () { setTimeout(loop, 600); });
       })();
-    }).catch(function () { stop(); toast('Camera permission illa. Code type panni search pannunga.'); });
+    }).catch(function () { stop(); toast('No camera permission. Type the code to search.'); });
   }
 
   /* ---------- Events ---------- */
@@ -1354,11 +1616,11 @@
         cart = cart.filter(function (i) { return i.qty > 0; });
         renderCart(); renderCatalog(); return; }
       if ((el = e.target.closest('[data-held-del]'))) {
-        if (await appConfirm('Held bill delete pannava?')) {
+        if (await appConfirm('Delete the held bill?')) {
           state.heldBills.splice(Number(el.dataset.heldDel), 1); save(); renderCatalog(); }
         return; }
       if ((el = e.target.closest('[data-held]'))) {
-        if (cart.length && !(await appConfirm('Ippo cart-la items irukku. Held bill open panna cart replace aagum. Continue?'))) return;
+        if (cart.length && !(await appConfirm('The cart has items. Opening the held bill will replace the cart. Continue?'))) return;
         var h = state.heldBills[Number(el.dataset.held)];
         if (h) { pendingHeld = h; resetBillControls(); cart = C.estimateToCart(h);
           $('deliveryCharge').value = h.deliveryCharge || 0; $('orderType').value = h.orderType || '';
@@ -1368,14 +1630,14 @@
           $('gstToggle').checked = !!h.gstEnabled;
           activeTable = h.tableNo || null;
           if (h.customerId) $('billCustomer').value = h.customerId; }
-        renderCart(); renderCatalog(); toast('Held bill resume aayiduchu — bill mudinja dhaan hold remove aagum'); return; }
+        renderCart(); renderCatalog(); toast('Held bill resumed — the hold is removed only after billing'); return; }
       if ((el = e.target.closest('[data-quick]'))) {
         $('cashReceived').value = el.dataset.quick; updateBalance(); return; }
       if ((el = e.target.closest('[data-edit]'))) {
         openProduct(state.products.filter(function (x) { return x.id === el.dataset.edit; })[0]); return; }
       if ((el = e.target.closest('[data-del]'))) {
-        if (!ownerOnly()) { toast('Cashier delete panna mudiyaadhu'); return; }
-        if (await appConfirm('Delete this product? Pazhaya bills safe.')) {
+        if (!ownerOnly()) { toast('Cashiers cannot delete'); return; }
+        if (await appConfirm('Delete this product? Old bills stay safe.')) {
           state.products = state.products.filter(function (x) { return x.id !== el.dataset.del; });
           cart = cart.filter(function (i) { return i.id !== el.dataset.del; });
           audit('product-delete', el.dataset.del);
@@ -1387,7 +1649,7 @@
           $('stockCurrent').textContent = sp.stock != null ? sp.stock : 'not tracked';
           $('stockModal').classList.remove('hidden'); } return; }
       if ((el = e.target.closest('[data-ledger-edit]')) || (el = e.target.closest('[data-ledger-del]'))) {
-        if (!ownerOnly()) { toast('Cashier ledger edit/delete panna mudiyaadhu'); return; }
+        if (!ownerOnly()) { toast('Cashiers cannot edit or delete ledger entries'); return; }
         var isDel = !!e.target.closest('[data-ledger-del]');
         var parts = (isDel ? el.dataset.ledgerDel : el.dataset.ledgerEdit).split(':');
         var scope = parts[0], kind = parts[1], entryId = parts.slice(2).join(':');
@@ -1398,9 +1660,9 @@
         var entry = rows.filter(function (x) { return x.id === entryId; })[0];
         if (!entry) return;
         if (isDel) {
-          if (!(await appConfirm('Indha entry delete pannava? ' +
-              (kind === 'baaki' ? 'Baaki ' : 'Payment ') + money(entry.amount) +
-              ' — balance automatic-a recalc aagum.'))) return;
+          if (!(await appConfirm('Delete this entry? ' +
+              (kind === 'baaki' ? 'Balance ' : 'Payment ') + money(entry.amount) +
+              ' — the balance will be recalculated automatically.'))) return;
           if (isCust && kind === 'baaki') state.khataAdjustments = state.khataAdjustments.filter(function (x) { return x.id !== entryId; });
           else if (isCust) state.payments = state.payments.filter(function (x) { return x.id !== entryId; });
           else if (kind === 'baaki') state.supplierAdjustments = state.supplierAdjustments.filter(function (x) { return x.id !== entryId; });
@@ -1408,7 +1670,7 @@
           audit('ledger-delete', scope + ' ' + kind + ' ' + money(entry.amount));
           save(); renderAll();
           if (isCust) openKhata(khataCustomerId); else openSupplier(supplierId);
-          toast('Entry delete aayiduchu, balance recalc aayiduchu');
+          toast('Entry deleted; balance recalculated');
           return;
         }
         // Edit: load into the two-action form, save updates same entry.
@@ -1438,10 +1700,10 @@
         var b = state.bills.filter(function (x) { return x.id === el.dataset.receipt; })[0];
         if (b) showReceipt(b); return; }
       if ((el = e.target.closest('[data-void]'))) {
-        if (!ownerOnly()) { toast('Cashier void panna mudiyaadhu'); return; }
+        if (!ownerOnly()) { toast('Cashiers cannot void bills'); return; }
         if (state.returns.some(function (r) { return r.billId === el.dataset.void; })) {
-          toast('Indha bill-la return irukku, void panna mudiyaadhu'); return; }
-        if (await appConfirm('Void this bill? Reports-la count aagadhu, stock thirumba add aagum.')) {
+          toast('This bill has a return; it cannot be voided'); return; }
+        if (await appConfirm('Void this bill? It will not count in reports and stock will be added back.')) {
           var voidBill = state.bills.filter(function (x) { return x.id === el.dataset.void; })[0];
           if (voidBill && voidBill.status !== 'void') {
             state.products = C.restock(state.products, voidBill.items);
@@ -1452,12 +1714,12 @@
             }
           }
           state.bills.forEach(function (x) { if (x.id === el.dataset.void) { x.status = 'void'; audit('bill-void', x.billNo + ' ' + money(x.total)); } });
-          save(); renderAll(); toast('Bill void aayiduchu'); } return; }
+          save(); renderAll(); toast('Bill voided'); } return; }
       if ((el = e.target.closest('[data-qty]'))) {
         cart.forEach(function (i) { if (i.id === el.dataset.qty) i.qty = Number(el.dataset.q); });
         renderCart(); renderCatalog(); return; }
       if ((el = e.target.closest('[data-return]'))) {
-        if (!ownerOnly()) { toast('Cashier return panna mudiyaadhu'); return; }
+        if (!ownerOnly()) { toast('Cashiers cannot process returns'); return; }
         openReturn(el.dataset.return); return; }
       if ((el = e.target.closest('[data-return-receipt]'))) {
         var rr = state.returns.filter(function (x) { return x.id === el.dataset.returnReceipt; })[0];
@@ -1474,8 +1736,8 @@
         var cd = state.customers.filter(function (x) { return x.id === el.dataset.custDel; })[0];
         if (!cd) return;
         var cbal = custBal(cd).balance;
-        if (cbal !== 0) { toast(balText(cbal) + ' irukku — settle pannina dhaan delete'); return; }
-        if (await appConfirm(cd.name + ' delete pannava? Pazhaya bills safe.')) {
+        if (cbal !== 0) { toast(balText(cbal) + ' — settle it before deleting'); return; }
+        if (await appConfirm(cd.name + ' delete? Old bills stay safe.')) {
           state.customers = state.customers.filter(function (x) { return x.id !== cd.id; });
           audit('customer-delete', cd.name); save(); renderAll(); }
         return; }
@@ -1499,25 +1761,25 @@
         var sd = state.suppliers.filter(function (x) { return x.id === el.dataset.supDel; })[0];
         if (!sd) return;
         var sbal = supBal(sd).balance;
-        if (sbal !== 0) { toast(balText(sbal, 'supplier') + ' irukku — settle pannina dhaan delete'); return; }
-        if (await appConfirm(sd.name + ' delete pannava? Purchase history safe.')) {
+        if (sbal !== 0) { toast(balText(sbal, 'supplier') + ' — settle it before deleting'); return; }
+        if (await appConfirm(sd.name + ' delete? Purchase history stays safe.')) {
           state.suppliers = state.suppliers.filter(function (x) { return x.id !== sd.id; });
           audit('supplier-delete', sd.name); save(); renderAll(); }
         return; }
       if ((el = e.target.closest('[data-sup-ledger]'))) { openSupplier(el.dataset.supLedger); return; }
       if ((el = e.target.closest('[data-pur-del]'))) {
         var pd = state.purchases.filter(function (x) { return x.id === el.dataset.purDel; })[0];
-        if (pd && await appConfirm(pd.purchaseNo + ' delete pannava? Stock-la irundhu purchase qty koraiyum.')) {
+        if (pd && await appConfirm(pd.purchaseNo + ' delete? The purchase quantity will be reduced from stock.')) {
           state.products = C.applyStock(state.products, pd.items);
           state.purchases = state.purchases.filter(function (x) { return x.id !== pd.id; });
           audit('purchase-delete', pd.purchaseNo + ' ' + money(pd.total));
-          save(); renderAll(); toast('Purchase delete aayiduchu'); }
+          save(); renderAll(); toast('Purchase deleted'); }
         return; }
       if ((el = e.target.closest('[data-staff-edit]'))) {
         var ste = state.staff.filter(function (x) { return x.id === el.dataset.staffEdit; })[0];
         if (ste) { var stf = $('staffForm'); field(stf,'staffId').value = ste.id;
           field(stf,'name').value = ste.name; stf.pin.value = '';
-          $('staffFormTitle').textContent = 'Edit Staff (pudhu PIN podunga)';
+          $('staffFormTitle').textContent = 'Edit Staff (enter a new PIN)';
           stf.scrollIntoView({ behavior: 'smooth' }); }
         return; }
       if ((el = e.target.closest('[data-sup-pay]'))) { openSupplier(el.dataset.supPay); return; }
@@ -1531,8 +1793,8 @@
       if ((el = e.target.closest('[data-est-convert]')) || (el = e.target.closest('[data-est-edit]'))) {
         var isEdit = !!e.target.closest('[data-est-edit]');
         var e3 = state.estimates.filter(function (x) { return x.id === (isEdit ? el.dataset.estEdit : el.dataset.estConvert); })[0];
-        if (!e3 || e3.converted) { toast('Indha estimate already bill aayiduchu'); return; }
-        if (cart.length && !(await appConfirm('Cart-la items irukku. Estimate open panna cart replace aagum. Continue?'))) return;
+        if (!e3 || e3.converted) { toast('This estimate is already billed'); return; }
+        if (cart.length && !(await appConfirm('The cart has items. Opening the estimate will replace the cart. Continue?'))) return;
         resetBillControls(); cart = C.estimateToCart(e3);
         $('deliveryCharge').value = e3.deliveryCharge || 0; $('orderType').value = e3.orderType || '';
         $('discountValue').value = e3.discountValue || 0;
@@ -1542,7 +1804,7 @@
         if (e3.customerId) $('billCustomer').value = e3.customerId;
         pendingEstimateId = isEdit ? null : e3.id;
         goto('billing'); renderAll();
-        toast(isEdit ? 'Estimate edit — cart-la maathi pudhu Estimate tap pannunga' : 'Estimate bill-a convert aayiduchu');
+        toast(isEdit ? 'Edit estimate — change the cart and tap Estimate again' : 'Estimate converted to a bill');
         return; }
       if ((el = e.target.closest('[data-est-dup]'))) {
         var ed = state.estimates.filter(function (x) { return x.id === el.dataset.estDup; })[0];
@@ -1560,7 +1822,7 @@
         if (activeTable) { state.tableOrders[activeTable].splice(Number(el.dataset.tableDel), 1);
           save(); renderTables(); } return; }
       if ((el = e.target.closest('[data-staff-del]'))) {
-        if (!(await appConfirm('Staff delete pannava?'))) return;
+        if (!(await appConfirm('Delete this staff member?'))) return;
         state.staff = state.staff.filter(function (x) { return x.id !== el.dataset.staffDel; });
         save(); renderAll(); return; }
       if (e.target.closest('.pr-del')) {
@@ -1580,7 +1842,7 @@
     $('searchInput').addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
       var p = C.findByCode(state.products, this.value);
-      if (p) { addToCart(p); this.value = ''; renderCatalog(); toast(p.name + ' add aayiduchu'); }
+      if (p) { addToCart(p); this.value = ''; renderCatalog(); toast(p.name + ' added'); }
     });
     $('productSearch').oninput = renderProducts;
     $('customerSearch').oninput = renderCustomers;
@@ -1593,10 +1855,10 @@
     $('discountType').onchange = renderCart;
     $('gstToggle').onchange = function () {
       if (!ownerOnly()) { $('gstToggle').checked = !!state.settings.gstEnabled;
-        toast('Cashier GST setting maatha mudiyaadhu'); renderCart(); return; }
+        toast('Cashiers cannot change GST settings'); renderCart(); return; }
       state.settings.gstEnabled = $('gstToggle').checked; save(); renderCart();
       if (this.checked && !(state.settings.gstPercent > 0)) {
-        toast('GST % Setup-la podunga, illana GST add aagadhu'); } };
+        toast('Enter GST % in Setup, otherwise GST will not be added'); } };
     $('clearCart').onclick = clearCart;
     $('holdBtn').onclick = function () {
       if (!cart.length) { toast('Bill empty'); return; }
@@ -1606,7 +1868,7 @@
         loyaltyUse: Number($('loyaltyUse').value) || 0, gstEnabled: $('gstToggle').checked,
         tableNo: activeTable, deliveryCharge: Number($('deliveryCharge').value) || 0,
         orderType: $('orderType').value, heldAt: new Date().toISOString() });
-      save(); clearCart(); toast('Bill hold panniyachu'); };
+      save(); clearCart(); toast('Bill held'); };
     $('payCash').onclick = function () { openPay('cash'); };
     $('payUpi').onclick = function () { openPay('upi'); };
     $('payKhata').onclick = function () { openPay('credit'); };
@@ -1631,7 +1893,7 @@
     $('productPhotoFile').onchange = function (e) {
       var file = e.target.files[0]; e.target.value = '';
       if (!file) return;
-      if (!/^image\//.test(file.type)) { toast('Image file podunga'); return; }
+      if (!/^image\//.test(file.type)) { toast('Choose an image file'); return; }
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function () {
@@ -1643,12 +1905,12 @@
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
         var data = canvas.toDataURL('image/jpeg', 0.72);
         if (data.length > 220000) data = canvas.toDataURL('image/jpeg', 0.5);
-        if (data.length > 300000) { toast('Photo romba perusu, chinna photo podunga'); return; }
+        if (data.length > 300000) { toast('Photo is too large; choose a smaller photo'); return; }
         field($('productForm'),'image').value = data;
         setPhotoPreview(data, '');
-        toast('Photo ready — Save tap pannunga');
+        toast('Photo ready — tap Save');
       };
-      img.onerror = function () { URL.revokeObjectURL(url); toast('Photo padikka mudiyala'); };
+      img.onerror = function () { URL.revokeObjectURL(url); toast('Could not read the photo'); };
       img.src = url;
     };
     $('quickAddProduct').onclick = function () { goto('products'); openProduct(null); };
@@ -1671,27 +1933,27 @@
       var err = C.validateProduct(p);
       if (!err && p.code && state.products.some(function (x) {
           return x.id !== p.id && String(x.code || '').toLowerCase() === p.code.toLowerCase(); })) {
-        err = 'Indha barcode/code vera product-ku already irukku';
+        err = 'This barcode/code already belongs to another product';
       }
-      if (!err && !ownerOnly() && field(f,'id').value) err = 'Cashier product edit panna mudiyaadhu. Owner login pannunga.';
+      if (!err && !ownerOnly() && field(f,'id').value) err = 'Cashiers cannot edit products. Please log in as owner.';
       if (err) { $('productError').textContent = err; return; }
       var idx = state.products.findIndex(function (x) { return x.id === p.id; });
       if (idx >= 0) { p.sample = state.products[idx].sample && p.image === state.products[idx].image;
         if (state.products[idx].price !== p.price) audit('price-change', p.name + ' ' + state.products[idx].price + ' -> ' + p.price);
         state.products[idx] = p; }
       else state.products.push(p);
-      save(); $('productModal').classList.add('hidden'); renderAll(); toast('Product save aayiduchu');
+      save(); $('productModal').classList.add('hidden'); renderAll(); toast('Product saved');
     };
     $('stockForm').onsubmit = function (e) {
       e.preventDefault();
-      if (!ownerOnly()) { toast('Cashier stock change panna mudiyaadhu'); return; }
+      if (!ownerOnly()) { toast('Cashiers cannot change stock'); return; }
       var stockId = field(e.target,'id').value;
       var adjProd = state.products.filter(function (x) { return x.id === stockId; })[0];
-      if (!adjProd || !(Number(e.target.delta.value) !== 0)) { toast('Stock qty podunga (+ / −)'); return; }
-      if (adjProd.stock == null) { toast('Indha product stock track pannala. Edit-la stock podunga.'); return; }
+      if (!adjProd || !(Number(e.target.delta.value) !== 0)) { toast('Enter stock quantity (+ / −)'); return; }
+      if (adjProd.stock == null) { toast('Stock is not tracked for this product. Enter stock in Edit.'); return; }
       state.products = C.adjustStock(state.products, stockId, Number(e.target.delta.value));
       audit('stock-adjust', (adjProd ? adjProd.name : '') + ' ' + e.target.delta.value);
-      save(); $('stockModal').classList.add('hidden'); renderAll(); toast('Stock update aayiduchu');
+      save(); $('stockModal').classList.add('hidden'); renderAll(); toast('Stock updated');
     };
 
     function openCustomer(existing) {
@@ -1721,10 +1983,10 @@
         createdAt: new Date().toISOString() };
       if (!c.name) return;
       if (c.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(c.gstin)) {
-        toast('GSTIN format sari illa'); return; }
+        toast('GSTIN format is not valid'); return; }
       var dup = state.customers.filter(function (x) {
         return x.id !== c.id && c.phone && x.phone === c.phone; })[0];
-      if (dup && !(await appConfirm('Indha phone-la ' + dup.name + ' already irukaanga. Continue pannava?'))) return;
+      if (dup && !(await appConfirm('Indha phone-la ' + dup.name + ' already exists. Continue?'))) return;
       var idx = state.customers.findIndex(function (x) { return x.id === c.id; });
       if (idx >= 0 && !ownerOnly()) c.openingBalance = state.customers[idx].openingBalance || 0;
       if (idx >= 0) { c.points = state.customers[idx].points || 0;
@@ -1732,7 +1994,7 @@
       else { c.points = 0; state.customers.push(c); }
       save();
       $('customerModal').classList.add('hidden'); renderAll();
-      $('billCustomer').value = c.id; renderCart(); toast(c.name + ' save aayiduchu');
+      $('billCustomer').value = c.id; renderCart(); toast(c.name + ' saved');
     };
     $('khataModeBaaki').onclick = function () { setKhataMode('baaki'); $('khataAmount').focus(); };
     $('khataModePayment').onclick = function () { setKhataMode('payment'); $('khataAmount').focus(); };
@@ -1746,7 +2008,7 @@
       e.preventDefault();
       if (busy) return;
       var amt = C.round2(Number(e.target.amount.value));
-      if (!(amt > 0) || !khataCustomerId) { toast('Amount podunga'); return; }
+      if (!(amt > 0) || !khataCustomerId) { toast('Enter an amount'); return; }
       var mode = field(e.target, 'mode').value;
       var editId = field(e.target, 'entryId').value;
       var editKind = field(e.target, 'entryKind').value;
@@ -1760,33 +2022,33 @@
         audit('ledger-edit', 'customer ' + editKind + ' ' + money(amt));
         busy = true; setTimeout(function () { busy = false; }, 500);
         save(); renderAll(); openKhata(khataCustomerId);
-        toast('Entry update aayiduchu, balance recalc aayiduchu');
+        toast('Entry updated; balance recalculated');
         return;
       }
       if (mode === 'payment') {
         var balNow = custBalById(khataCustomerId).balance;
         if (amt > Math.max(0, balNow) && !(await appConfirm(
-            balNow > 0 ? 'Baaki ' + money(balNow) + ' settle aagum. Adhigam ' + money(amt - balNow) + ' advance-a record pannava?'
-                       : 'Baaki illa. ' + money(amt) + ' advance-a record pannava?'))) return;
+            balNow > 0 ? 'Balance ' + money(balNow) + ' will be settled. Extra ' + money(amt - balNow) + ' record it as advance?'
+                       : 'No balance. ' + money(amt) + ' record it as advance?'))) return;
       }
       busy = true; setTimeout(function () { busy = false; }, 500);
       if (mode === 'baaki') {
         state.khataAdjustments.push({ id: uid('kadj'), customerId: khataCustomerId,
           amount: amt, note: note, createdAt: new Date().toISOString() });
-        audit('khata-baaki-add', money(amt));
+        audit('credit-added', money(amt));
       } else {
         state.payments.push({ id: uid('pay'), customerId: khataCustomerId, amount: amt,
           method: e.target.method.value, note: note, createdAt: new Date().toISOString() });
-        audit('khata-payment', money(amt) + ' minus');
+        audit('credit-payment', money(amt) + ' minus');
       }
       save(); renderAll(); openKhata(khataCustomerId);
-      toast(mode === 'baaki' ? 'Baaki add aayiduchu (+)' : 'Payment minus aayiduchu (−)');
+      toast(mode === 'baaki' ? 'Balance added (+)' : 'Payment subtracted (−)');
     };
     $('supplierPayForm').onsubmit = async function (e) {
       e.preventDefault();
       if (busy) return;
       var amt = C.round2(Number(e.target.amount.value));
-      if (!(amt > 0) || !supplierId) { toast('Amount podunga'); return; }
+      if (!(amt > 0) || !supplierId) { toast('Enter an amount'); return; }
       var mode = field(e.target, 'mode').value;
       var editId = field(e.target, 'entryId').value;
       var editKind = field(e.target, 'entryKind').value;
@@ -1800,27 +2062,27 @@
         audit('ledger-edit', 'supplier ' + editKind + ' ' + money(amt));
         busy = true; setTimeout(function () { busy = false; }, 500);
         save(); renderAll(); openSupplier(supplierId);
-        toast('Entry update aayiduchu, balance recalc aayiduchu');
+        toast('Entry updated; balance recalculated');
         return;
       }
       if (mode === 'payment') {
         var balNow = supBalById(supplierId).balance;
         if (amt > Math.max(0, balNow) && !(await appConfirm(
-            balNow > 0 ? 'Payable ' + money(balNow) + ' settle aagum. Adhigam ' + money(amt - balNow) + ' advance-a record pannava?'
-                       : 'Payable illa. ' + money(amt) + ' advance-a record pannava?'))) return;
+            balNow > 0 ? 'Payable ' + money(balNow) + ' will be settled. Extra ' + money(amt - balNow) + ' record it as advance?'
+                       : 'No payable. ' + money(amt) + ' record it as advance?'))) return;
       }
       busy = true; setTimeout(function () { busy = false; }, 500);
       if (mode === 'baaki') {
         state.supplierAdjustments.push({ id: uid('sadj'), supplierId: supplierId,
           amount: amt, note: note, createdAt: new Date().toISOString() });
-        audit('supplier-baaki-add', money(amt));
+        audit('supplier-credit-added', money(amt));
       } else {
         state.supplierPayments.push({ id: uid('suppay'), supplierId: supplierId, amount: amt,
           method: e.target.method.value, note: note, createdAt: new Date().toISOString() });
         audit('supplier-payment', money(amt) + ' minus');
       }
       save(); renderAll(); openSupplier(supplierId);
-      toast(mode === 'baaki' ? 'Purchase baaki add aayiduchu (+)' : 'Payment minus aayiduchu (−)');
+      toast(mode === 'baaki' ? 'Purchase credit added (+)' : 'Payment subtracted (−)');
     };
     $('supplierStatement').onclick = function () {
       var x = state.suppliers.filter(function (v) { return v.id === supplierId; })[0];
@@ -1832,7 +2094,7 @@
         .forEach(function (r) {
           lines.push(new Date(r.at).toLocaleDateString('en-IN') + ' ' + r.label + ' ' +
             (r.type === 'credit' ? '+' : '−') + money(r.amount) + ' · ' + balText(r.balanceAfter, 'supplier')); });
-      lines.push('----------------', balText(bal.balance, 'supplier'), 'Nandri!');
+      lines.push('----------------', balText(bal.balance, 'supplier'), 'Thank you!');
       showTextReceipt(lines.join('\n'));
     };
     $('supplierEdit').onclick = function () {
@@ -1850,32 +2112,32 @@
       var c = state.customers.filter(function (x) { return x.id === khataCustomerId; })[0];
       if (!c) return;
       var bal = custBal(c);
-      var lines = [state.settings.shopName, 'Khata Statement — ' + c.name,
+      var lines = [state.settings.shopName, 'Credit Statement — ' + c.name,
         c.phone || '', '----------------'];
       C.customerLedger(c.id, state.bills, state.payments, state.returns,
         { openingBalance: c.openingBalance, openingAt: c.createdAt, adjustments: state.khataAdjustments }).forEach(function (r) {
         lines.push(new Date(r.at).toLocaleDateString('en-IN') + ' ' + r.label + ' ' +
           (r.type === 'credit' ? '+' : '−') + money(r.amount) + ' · ' + balText(r.balanceAfter)); });
-      lines.push('----------------', balText(bal.balance) + (bal.balance < 0 ? ' (adutha bill-la adjust aagum)' : ''),
-        'Loyalty points: ' + (c.points || 0), 'Nandri!');
+      lines.push('----------------', balText(bal.balance) + (bal.balance < 0 ? ' (adjusted in the next bill)' : ''),
+        'Loyalty points: ' + (c.points || 0), 'Thank you!');
       showTextReceipt(lines.join('\n'));
     };
     $('khataRemind').onclick = function () {
       var c = state.customers.filter(function (x) { return x.id === khataCustomerId; })[0];
       if (!c) return;
       var bal = custBal(c).balance;
-      if (bal <= 0) { toast(bal < 0 ? 'Advance ' + money(-bal) + ' irukku — reminder thevai illa' : 'Baaki illa, settled'); return; }
-      shareText('Vanakkam ' + c.name + ', ' + state.settings.shopName + '-la unga khata baaki ' +
-        money(bal) + '. Mudinja seekiram settle pannunga. Nandri!', 'Khata reminder');
+      if (bal <= 0) { toast(bal < 0 ? 'Advance ' + money(-bal) + ' — no reminder needed' : 'No balance, settled'); return; }
+      shareText('Hello ' + c.name + ', ' + state.settings.shopName + ' your credit balance at ' +
+        money(bal) + '. Please settle soon. Thank you!', 'Credit reminder');
     };
 
     $('duplicateLast').onclick = async function () {
       var last = state.bills.filter(function (b) { return b.status !== 'void'; }).slice(-1)[0];
-      if (!last) { toast('Repeat panna bill illa'); return; }
-      if (cart.length && !(await appConfirm('Cart replace aagum. Continue?'))) return;
+      if (!last) { toast('No bill to repeat'); return; }
+      if (cart.length && !(await appConfirm('The cart will be replaced. Continue?'))) return;
       resetBillControls(); cart = C.estimateToCart(last);
       if (last.customerId) $('billCustomer').value = last.customerId;
-      goto('billing'); renderCart(); renderCatalog(); toast('Last bill copy aayiduchu');
+      goto('billing'); renderCart(); renderCatalog(); toast('Last bill copied');
     };
 
     function reportRange(from, to) {
@@ -1904,7 +2166,7 @@
         (from || 'Start') + ' to ' + (to || 'Today'), '----------------',
         'Total Sales: ' + money(rep.total), 'Bills: ' + rep.billCount,
         'Cash: ' + money(rep.cash) + ' · UPI: ' + money(rep.upi) +
-        ' · Card: ' + money(rep.card || 0) + ' · Khata: ' + money(rep.credit),
+        ' · Card: ' + money(rep.card || 0) + ' · Credit: ' + money(rep.credit),
         'Returns: ' + money(rep.returnsTotal), 'Expenses: ' + money(exp),
         'Profit: ' + (rep.profit != null ? money(rep.profit) : '—'),
         'Net Profit: ' + (rep.profit != null ? money(rep.profit - exp) : '—'),
@@ -1919,7 +2181,7 @@
     $('expenseForm').onsubmit = function (e) {
       e.preventDefault();
       var amt = C.round2(Number(e.target.amount.value));
-      if (!(amt > 0)) { toast('Expense amount podunga'); return; }
+      if (!(amt > 0)) { toast('Enter the expense amount'); return; }
       var expId = field(e.target,'expenseId').value;
       var exp = { id: expId || uid('exp'), category: e.target.category.value,
         amount: amt, note: e.target.note.value.trim(), method: e.target.method.value,
@@ -1928,7 +2190,7 @@
       if (eidx >= 0) { exp.createdAt = state.expenses[eidx].createdAt; state.expenses[eidx] = exp; }
       else state.expenses.push(exp);
       save(); e.target.reset(); field(e.target,'expenseId').value = '';
-      renderAll(); toast('Expense save aayiduchu');
+      renderAll(); toast('Expense saved');
     };
     ['dayCloseDate','openingCash','cashCounted'].forEach(function (id) {
       $(id).oninput = renderDayClose; $(id).onchange = renderDayClose; });
@@ -1945,17 +2207,17 @@
       var f = e.target, s = state.settings;
       ['shopName','phone','address','upiId','gstin','footer','printWidth','pin']
         .forEach(function (k) { s[k] = f[k].value.trim(); });
-      if (!s.shopName) { toast('Shop name podunga'); return; }
+      if (!s.shopName) { toast('Enter the shop name'); return; }
       if (s.upiId && !C.upiString(s.upiId, s.shopName, 1, 'x')) {
-        toast('UPI ID format sari illa (e.g. shop@okhdfcbank)'); return; }
+        toast('UPI ID format is not valid (e.g. shop@okhdfcbank)'); return; }
       if (s.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(s.gstin.toUpperCase())) {
-        toast('GSTIN format sari illa'); return; }
+        toast('GSTIN format is not valid'); return; }
       s.gstin = s.gstin.toUpperCase();
-      if (s.pin && !/^\d{4,8}$/.test(s.pin)) { toast('Owner PIN 4-8 digits irukkanum'); return; }
+      if (s.pin && !/^\d{4,8}$/.test(s.pin)) { toast('Owner PIN must be 4-8 digits'); return; }
       if (s.pin && state.staff.some(function (x) { return x.pin === s.pin; })) {
-        toast('Indha PIN staff use panraanga, vera PIN podunga'); return; }
+        toast('A staff member uses this PIN; enter a different PIN'); return; }
       var plink = f.paymentLink.value.trim();
-      if (plink && !C.validPaymentLink(plink)) { toast('Payment link https:// la start aaganum'); shake(f.paymentLink); return; }
+      if (plink && !C.validPaymentLink(plink)) { toast('Payment link must start with https://'); shake(f.paymentLink); return; }
       s.paymentLink = C.validPaymentLink(plink) || '';
       s.gstPercent = C.clamp(f.gstPercent.value, 0, 100);
       s.loyaltyPer100 = Math.max(0, Number(f.loyaltyPer100.value) || 0);
@@ -1963,21 +2225,24 @@
       s.deliveryCharge = Math.max(0, Number(f.deliveryCharge.value) || 0);
       s.openingCash = Math.max(0, Number(f.openingCash.value) || 0);
       s.darkMode = f.darkMode.checked; s.bigFont = f.bigFont.checked; s.roundOff = f.roundOff.checked;
+      s.easyMode = f.easyMode ? f.easyMode.checked : s.easyMode;
+      s.soundbox = f.soundbox ? f.soundbox.checked : s.soundbox;
+      s.cashSound = f.cashSound ? f.cashSound.checked : s.cashSound;
       if (!s.pin) s.staffEnabled = false;
       $('openingCash').value = s.openingCash;
-      save(); renderAll(); $('settingsMsg').textContent = 'Save aayiduchu ✓';
+      save(); renderAll(); $('settingsMsg').textContent = 'Saved ✓';
       setTimeout(function () { $('settingsMsg').textContent = ''; }, 2500);
     };
     $('loadPreset').onclick = async function () {
-      if (!ownerOnly()) { toast('Cashier preset load panna mudiyaadhu'); return; }
+      if (!ownerOnly()) { toast('Cashiers cannot load presets'); return; }
       var type = $('presetSelect').value;
-      if (!(await appConfirm(type + ' SAMPLE products load pannava? Ippo irukka products replace aagum. Bills/khata safe.'))) return;
+      if (!(await appConfirm(type + ' Load sample products? Current products will be replaced. Bills and credit records stay safe.'))) return;
       state.products = JSON.parse(JSON.stringify(C.SHOP_PRESETS[type]));
       cart = []; state.settings.shopType = type;
-      save(); renderAll(); toast(type + ' sample products load aayiduchu');
+      save(); renderAll(); toast(type + ' sample products loaded');
     };
     $('exportBtn').onclick = function () {
-      var done = btnLoading($('exportBtn'), 'Backup ready aagudhu…'); setTimeout(done, 900);
+      var done = btnLoading($('exportBtn'), 'Preparing backup…'); setTimeout(done, 900);
       state.settings.lastBackupAt = new Date().toISOString(); save();
       var blob = new Blob([backupText()], { type: 'application/json' });
       var a = document.createElement('a');
@@ -1987,29 +2252,57 @@
     };
     $('importFile').onchange = function (e) {
       var file = e.target.files[0]; if (!file) return;
-      toast('Backup import aagudhu…');
+      toast('Importing backup…');
       file.text().then(async function (txt) {
         var parsed;
-        try { parsed = JSON.parse(txt); } catch (err) { toast('Backup file sari illa (JSON illa)'); return; }
+        try { parsed = JSON.parse(txt); } catch (err) { toast('Backup file is not valid'); return; }
         var verr = C.validateBackup(parsed);
         if (verr) { toast(verr); return; }
-        if (!(await appConfirm('Backup import panna ippo irukka data replace aagum. Continue pannava?'))) return;
+        if (!(await appConfirm('Importing the backup will replace current data. Continue?'))) return;
         try { localStorage.setItem('kadaibill-before-import', JSON.stringify(state)); } catch (e) {}
         state = C.migrate(parsed); cart = []; activeTable = null;
         currentUser = { name: 'Owner', role: 'owner' };
-        save(); fillSettings(); renderAll(); toast('Backup import aayiduchu');
+        save(); fillSettings(); renderAll(); toast('Backup imported');
         if (state.settings.pin) $('lockScreen').classList.remove('hidden');
-      }).catch(function () { toast('File padikka mudiyala'); });
+  if (!state.settings.langChosen) $('langChooser').classList.remove('hidden');
+      }).catch(function () { toast('Could not read the file'); });
       e.target.value = '';
     };
     $('resetBtn').onclick = async function () {
-      if (!ownerOnly()) { toast('Cashier reset panna mudiyaadhu'); return; }
-      if (!(await appConfirm('Demo data reset pannava? Ella bills, khata, products pogum.'))) return;
-      state = C.migrate(null); cart = []; save(); fillSettings(); renderAll(); toast('Reset aayiduchu');
+      if (!ownerOnly()) { toast('Cashiers cannot reset'); return; }
+      if (!(await appConfirm('Reset demo data? All bills, credit records and products will be removed.'))) return;
+      state = C.migrate(null); cart = []; save(); fillSettings(); renderAll(); toast('Reset done');
+    };
+    $('easyToggle').onclick = function () {
+      state.settings.easyMode = !state.settings.easyMode; save(); renderAll(); };
+    $('chooseEn').onclick = function () { state.settings.lang = 'en'; state.settings.langChosen = true;
+      save(); $('langChooser').classList.add('hidden'); renderAll(); };
+    $('chooseTa').onclick = function () { state.settings.lang = 'ta'; state.settings.langChosen = true;
+      save(); $('langChooser').classList.add('hidden'); renderAll(); };
+    $('testSoundBtn').onclick = function () { var was = state.settings.soundbox; state.settings.soundbox = true; announceReceived(100); state.settings.soundbox = was; };
+    $('speakTotal').onclick = function () { speak(t('total') + ' ' + money2(cartCalc().total)); };
+    $('speakPay').onclick = function () { speak($('payTitle').textContent + ' ' + $('payAmount').textContent); };
+    $('speakSuccess').onclick = function () { speak(t('billDone') + ' ' + $('successAmount').textContent); };
+    document.querySelectorAll('[data-upi-app]').forEach(function (btn) {
+      btn.onclick = function () {
+        if (!gatewayUri) { toast('Enter a UPI ID in Setup'); return; }
+        var done = btnLoading(btn, 'Opening payment app…'); setTimeout(done, 1200);
+        window.location.href = gatewayUri;
+      };
+    });
+    $('checkUpiBtn').onclick = function () {
+      var f = $('settingsForm'), id = f.upiId.value.trim(), name = f.shopName.value.trim() || state.settings.shopName;
+      var uri = C.upiString(id, name, 1, 'Sample');
+      if (!uri) { toast('UPI ID format is not valid'); shake(f.upiId); return; }
+      toast('UPI ID looks correct');
+      if (window.qrcode) { var qr = window.qrcode(0, 'M'); qr.addData(uri); qr.make();
+        $('sampleQrBox').innerHTML = qr.createSvgTag({ cellSize: 5, margin: 8, scalable: true });
+        $('sampleQrBox').classList.remove('hidden');
+        $('sampleQrNote').textContent = trText('Sample QR preview (not a payment)') + ' · ' + maskedUpi(id) + ' · ' + name; }
     };
     $('langToggle').onclick = function () {
       state.settings.lang = state.settings.lang === 'ta' ? 'en' : 'ta';
-      save(); renderAll();
+      state.settings.langChosen = true; save(); renderAll();
     };
     document.addEventListener('change', function (e) {
       if (e.target.matches('[data-qtyinput]')) {
@@ -2037,31 +2330,31 @@
       state.settings.darkMode = !state.settings.darkMode; save();
       document.body.classList.toggle('dark', state.settings.darkMode); renderAll(); };
     $('payUpiApp').onclick = function () {
-      if (!gatewayUri) { toast('UPI ID Setup-la podunga'); return; }
-      var done = btnLoading($('payUpiApp'), 'UPI app open aagudhu…');
+      if (!gatewayUri) { toast('Enter a UPI ID in Setup'); return; }
+      var done = btnLoading($('payUpiApp'), 'Opening payment app…');
       setTimeout(done, 1200);
       window.location.href = gatewayUri;
     };
     $('payLinkBtn').onclick = function () {
       var link = C.validPaymentLink(state.settings.paymentLink);
-      if (!link) { toast('Payment link Setup-la podunga'); return; }
-      var done = btnLoading($('payLinkBtn'), 'Payment link open aagudhu…');
+      if (!link) { toast('Enter a payment link in Setup'); return; }
+      var done = btnLoading($('payLinkBtn'), 'Opening payment link…');
       setTimeout(done, 1200);
       window.open(link, '_blank', 'noopener');
     };
     $('payFailed').onclick = async function () {
-      if (!(await appConfirm('Payment failed/cancel-nu mark panni bill cancel pannava? Bill save aagadhu, cart apdiye irukkum.'))) return;
+      if (!(await appConfirm('Mark payment as failed/cancelled and cancel this bill? The bill will not be saved; the cart stays as it is.'))) return;
       clearInterval(gatewayTimer);
       $('payStatusText').textContent = 'Payment failed / cancelled';
       $('payStatus').classList.add('failed');
       setTimeout(function () { $('payModal').classList.add('hidden');
-        $('payStatus').classList.remove('failed'); toast('Payment cancel aayiduchu — cart safe'); }, 450);
+        $('payStatus').classList.remove('failed'); toast('Payment cancelled — cart is safe'); }, 450);
     };
     $('paySplit').onclick = openSplit;
     $('confirmSplit').onclick = function () {
       var r = cartCalc(), v = C.validateSplit(r.total, splitFromForm());
       if (!v.ok) { toast(v.error); updateSplitMsg(); return; }
-      if (v.split.credit > 0 && !$('billCustomer').value) { toast('Khata split-ku customer select pannunga'); return; }
+      if (v.split.credit > 0 && !$('billCustomer').value) { toast('Select a customer for the credit split'); return; }
       confirmBill(v.split);
     };
     $('makeEstimate').onclick = function () {
@@ -2088,19 +2381,19 @@
       var b = state.bills.filter(function (x) { return x.id === returnBillId; })[0];
       var items = returnItemsFromForm();
       if (busy) return;
-      if (!b || !items.length) { toast('Return qty podunga'); return; }
+      if (!b || !items.length) { toast('Enter return quantity'); return; }
       busy = true; setTimeout(function () { busy = false; }, 800);
       var calc = C.calcReturn(b, items, state.returns);
       var method = $('returnMethod').value;
-      if (method === 'khata' && !b.customerId) { toast('Khata adjust-ku customer bill venum'); return; }
+      if (method === 'khata' && !b.customerId) { toast('A customer bill is required for credit adjustment'); return; }
       var tender = C.billPayments(b);
       var tenderCap = method === 'khata' ? tender.credit : (tender[method] || 0);
       var priorSame = state.returns.filter(function (r) { return r.billId === b.id && r.refundMethod === method; })
         .reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
       if (calc.amount > Math.max(0, C.round2(tenderCap - priorSame)) + 0.009) {
         toast('Indha method-la bill-la ' + money(Math.max(0, tenderCap - priorSame)) +
-          ' dhaan irukku. Refund method maathunga.'); return; }
-      if (!(calc.amount > 0)) { toast('Return amount illa'); return; }
+          ' only. Change the refund method.'); return; }
+      if (!(calc.amount > 0)) { toast('No return amount'); return; }
       state.returns.push({ id: uid('ret'), billId: b.id, billNo: b.billNo, items: items,
         amount: calc.amount, gstAmt: calc.gstAmt, profitAmt: calc.profitAmt,
         refundMethod: method, reason: $('returnReason').value.trim(),
@@ -2128,14 +2421,14 @@
         createdAt: new Date().toISOString() };
       if (!sup.name) return;
       if (sup.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(sup.gstin)) {
-        toast('Supplier GSTIN format sari illa'); return; }
+        toast('Supplier GSTIN format is not valid'); return; }
       var sidx = state.suppliers.findIndex(function (x) { return x.id === sup.id; });
       if (sidx >= 0) { sup.createdAt = state.suppliers[sidx].createdAt; state.suppliers[sidx] = sup;
         state.purchases.forEach(function (x) { if (x.supplierId === sup.id) x.supplierName = sup.name; }); }
       else state.suppliers.push(sup);
       save(); e.target.reset(); field(f,'supplierId').value = '';
       $('supplierFormTitle').textContent = 'Add Supplier';
-      renderAll(); toast('Supplier save aayiduchu');
+      renderAll(); toast('Supplier saved');
     };
     $('addPurchaseRow').onclick = function () {
       $('purchaseRows').insertAdjacentHTML('beforeend', purchaseRowHTML()); };
@@ -2145,13 +2438,13 @@
       setTimeout(function () { submitBusy.purchase = false; }, 900);
       var items = purchaseItemsFromForm();
       var sup = state.suppliers.filter(function (x) { return x.id === e.target.supplierId.value; })[0];
-      if (!sup) { toast('Supplier add/select pannunga'); return; }
-      if (!items.length) { toast('Purchase item podunga'); return; }
+      if (!sup) { toast('Add or select a supplier'); return; }
+      if (!items.length) { toast('Enter a purchase item'); return; }
       if (items.some(function (i) { return !(i.qty > 0) || i.purchasePrice < 0; })) {
-        toast('Purchase qty / price sari illa'); return; }
+        toast('Purchase quantity / price is not valid'); return; }
       var total = C.purchaseTotal(items);
       var paidRaw = Math.max(0, Number(e.target.paid.value) || 0);
-      if (paidRaw > total) { toast('Paid amount purchase total vida adhigam — advance-na supplier page-la Payment Paid podunga'); return; }
+      if (paidRaw > total) { toast('Paid amount is more than the purchase total — for an advance, use Payment Paid on the supplier page'); return; }
       var paid = paidRaw;
       state.purchases.push({ id: uid('pur'),
         purchaseNo: 'PUR' + String(state.settings.purchaseSeq++).padStart(4, '0'),
@@ -2161,27 +2454,27 @@
       state.products = C.applyPurchase(state.products, items);
       audit('purchase', sup.name + ' ' + money(total));
       save(); e.target.reset(); $('purchaseRows').innerHTML = purchaseRowHTML();
-      renderAll(); toast('Purchase save — stock add aayiduchu');
+      renderAll(); toast('Purchase save — stock added');
     };
     $('tableCountInput').onchange = function () {
       var want = Math.max(1, Math.min(50, Number(this.value) || 8));
       var maxOccupied = Math.max.apply(null, [0].concat(Object.keys(state.tableOrders).map(Number)));
-      if (want < maxOccupied) { toast('Table ' + maxOccupied + '-la order irukku, count korakka mudiyaadhu');
+      if (want < maxOccupied) { toast('Table ' + maxOccupied + ' has an order; the count cannot be reduced');
         this.value = state.settings.tableCount; return; }
       state.settings.tableCount = want;
       save(); renderTables(); };
     $('tableAddItem').onclick = function () {
-      if (!activeTable) { toast('Table select pannunga'); return; }
+      if (!activeTable) { toast('Select a table'); return; }
       var prod = state.products.filter(function (x) { return x.id === $('tableProduct').value; })[0];
       if (!prod) return;
       var qty = Number($('tableQty').value);
-      if (!(qty > 0)) { toast('Qty podunga'); return; }
+      if (!(qty > 0)) { toast('Enter quantity'); return; }
       var order = state.tableOrders[activeTable] = state.tableOrders[activeTable] || [];
       var hit = order.filter(function (i) { return i.id === prod.id; })[0];
       if (hit) hit.qty = C.round2(hit.qty + qty);
       else order.push({ id: prod.id, name: prod.name, price: prod.price, costPrice: prod.costPrice,
         qty: qty, unit: prod.unit || 'pc', offerPrice: prod.offerPrice, buyX: prod.buyX || 0, getY: prod.getY || 0 });
-      save(); renderTables(); toast('Table ' + activeTable + '-la item add aayiduchu');
+      save(); renderTables(); toast('Table ' + activeTable + '-la item added');
     };
     $('tableKot').onclick = function () {
       if (!activeTable || !tableOrder(activeTable).length) { toast('Table order empty'); return; }
@@ -2193,8 +2486,8 @@
     };
     $('tableSettle').onclick = async function () {
       if (!activeTable || !tableOrder(activeTable).length) { toast('Table order empty'); return; }
-      if (cart.length && activeTable == null) { toast('Cart-la items irukku'); return; }
-      if (cart.length && !(await appConfirm('Cart replace aagum. Continue?'))) return;
+      if (cart.length && activeTable == null) { toast('The cart has items'); return; }
+      if (cart.length && !(await appConfirm('The cart will be replaced. Continue?'))) return;
       var settleTable = activeTable;
       resetBillControls(); activeTable = settleTable;
       cart = C.estimateToCart({ items: tableOrder(activeTable) });
@@ -2203,28 +2496,28 @@
     };
     $('tableClear').onclick = async function () {
       if (!activeTable || !tableOrder(activeTable).length) { toast('Table empty'); return; }
-      if (!(await appConfirm('Table ' + activeTable + ' order clear pannava?'))) return;
-      delete state.tableOrders[activeTable]; save(); renderTables(); toast('Table clear aayiduchu'); };
+      if (!(await appConfirm('Table ' + activeTable + ' clear the order?'))) return;
+      delete state.tableOrders[activeTable]; save(); renderTables(); toast('Table cleared'); };
     $('tableTransfer').onclick = async function () {
       if (!activeTable || !tableOrder(activeTable).length) { toast('Table order empty'); return; }
       var toIn = await appPrompt('Endha table-ku transfer? (1-' + state.settings.tableCount + ')', '');
       if (toIn === null) return;
       var to = Math.floor(Number(toIn));
-      if (!(to >= 1 && to <= state.settings.tableCount) || to === activeTable) { toast('Table number sari illa'); return; }
-      if (tableOrder(to).length && !(await appConfirm('Table ' + to + '-la order irukku. Merge pannava?'))) return;
+      if (!(to >= 1 && to <= state.settings.tableCount) || to === activeTable) { toast('Table number is not valid'); return; }
+      if (tableOrder(to).length && !(await appConfirm('Table ' + to + ' has an order. Merge?'))) return;
       var merged = C.estimateToCart({ items: tableOrder(to).concat(tableOrder(activeTable)) });
       state.tableOrders[to] = merged; delete state.tableOrders[activeTable];
-      activeTable = to; save(); renderTables(); toast('Table ' + to + '-ku transfer aayiduchu'); };
+      activeTable = to; save(); renderTables(); toast('Table ' + to + ' transferred'); };
     $('staffForm').onsubmit = function (e) {
       e.preventDefault();
       var pin = e.target.pin.value.trim();
-      if (!/^\d{4,8}$/.test(pin)) { toast('PIN 4-8 digits irukkanum'); return; }
+      if (!/^\d{4,8}$/.test(pin)) { toast('PIN must be 4-8 digits'); return; }
       if (pin === state.settings.pin || state.staff.some(function (x) {
           return x.pin === pin && x.id !== field(e.target,'staffId').value; })) {
-        toast('Indha PIN already use-la irukku, vera PIN podunga'); return; }
+        toast('This PIN is already in use; enter a different PIN'); return; }
       var f = e.target, staffId = field(f,'staffId').value;
       var staffName = field(f,'name').value.trim();
-      if (!staffName) { toast('Staff name podunga'); return; }
+      if (!staffName) { toast('Enter the staff name'); return; }
       if (state.staff.some(function (x) { return x.id !== staffId && x.name.toLowerCase() === staffName.toLowerCase(); })) {
         toast('Indha peru-la staff already irukaanga'); return; }
       var stIdx = state.staff.findIndex(function (x) { return x.id === staffId; });
@@ -2233,26 +2526,26 @@
       audit(stIdx >= 0 ? 'staff-edit' : 'staff-add', staffName);
       save(); e.target.reset(); field(f,'staffId').value = '';
       $('staffFormTitle').textContent = 'Add Staff';
-      renderAll(); toast('Cashier save aayiduchu');
+      renderAll(); toast('Cashier saved');
     };
     $('staffEnabledToggle').onchange = function () {
       if (this.checked && !state.settings.pin) {
         this.checked = false;
-        toast('Mudhal-la Setup-la Owner PIN podunga, apram staff ON pannunga'); return; }
+        toast('First set an owner PIN in Setup, then turn staff login on'); return; }
       state.settings.staffEnabled = this.checked; save(); renderAll();
       toast(this.checked ? 'Staff login ON' : 'Staff login OFF');
     };
     $('switchUserBtn').onclick = function () {
-      if (!state.settings.pin) { toast('Owner PIN set pannala'); return; }
+      if (!state.settings.pin) { toast('Owner PIN is not set'); return; }
       $('lockScreen').classList.remove('hidden'); $('lockPin').focus(); };
     $('exportProductsCsv').onclick = function () {
       download('kadaibill-products.csv', '\uFEFF' + C.productsToCSV(state.products), 'text/csv'); };
     $('importProductsCsv').onchange = function (e) {
-      if (!ownerOnly()) { toast('Cashier CSV import panna mudiyaadhu'); e.target.value = ''; return; }
+      if (!ownerOnly()) { toast('Cashiers cannot import CSV'); e.target.value = ''; return; }
       var file = e.target.files[0]; if (!file) return;
       file.text().then(function (txt) {
         var parsed = C.parseProductsCSV(txt);
-        if (!parsed.products.length) { toast('CSV-la product illa'); return; }
+        if (!parsed.products.length) { toast('No products in the CSV'); return; }
         parsed.products.forEach(function (np) {
           var existing = state.products.filter(function (x) {
             return x.name.toLowerCase() === np.name.toLowerCase(); })[0];
@@ -2264,20 +2557,20 @@
         });
         audit('products-csv-import', parsed.products.length + ' products');
         save(); renderAll();
-        toast(parsed.products.length + ' products import aayiduchu' +
+        toast(parsed.products.length + ' products imported' +
           (parsed.errors.length ? ' · ' + parsed.errors.length + ' row skip' : ''));
       });
       e.target.value = '';
     };
     $('printLabels').onclick = function () {
-      if (!state.products.length) { toast('Products illa'); return; }
+      if (!state.products.length) { toast('No products'); return; }
       showTextReceipt(state.products.map(function (x) {
         return x.name + '\n' + money(C.effectivePrice(x)) + ' / ' + (x.unit || 'pc') +
           (x.code ? '\nCode: ' + x.code : '') + '\n----------------'; }).join('\n'));
       setTimeout(function () { window.print(); }, 250); };
     $('reorderShare').onclick = function () {
       var low = C.lowStock(state.products);
-      if (!low.length) { toast('Low stock onnum illa'); return; }
+      if (!low.length) { toast('No low-stock items'); return; }
       shareText(state.settings.shopName + ' — Reorder List\n' + low.map(function (x) {
         return x.name + ' — stock ' + x.stock + ' ' + (x.unit || 'pc'); }).join('\n'), 'Reorder List'); };
     $('auditSearch').oninput = renderAudit;
@@ -2299,14 +2592,14 @@
       if (panel) { panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         panel.classList.remove('flash'); void panel.offsetWidth; panel.classList.add('flash'); } };
     $('userChip').onclick = function () {
-      if (!state.settings.pin) { toast('Owner PIN set pannala'); return; }
+      if (!state.settings.pin) { toast('Owner PIN is not set'); return; }
       $('lockScreen').classList.remove('hidden'); $('lockPin').focus(); };
     $('unlockBtn').onclick = tryUnlock;
     $('lockPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
   }
   function tryUnlock() {
     if (Date.now() < lockUntil) {
-      $('lockError').textContent = 'Konjam wait pannunga (' +
+      $('lockError').textContent = 'Please wait (' +
         Math.ceil((lockUntil - Date.now()) / 1000) + ' sec)'; return; }
     var pin = $('lockPin').value;
     if (state.settings.pin && pin === state.settings.pin) {
@@ -2317,7 +2610,7 @@
       if (!staff) {
         lockAttempts++;
         if (lockAttempts >= 5) { lockUntil = Date.now() + 30000; lockAttempts = 0;
-          $('lockError').textContent = '5 wrong PIN — 30 sec wait pannunga'; }
+          $('lockError').textContent = '5 wrong PIN attempts — wait 30 seconds'; }
         else $('lockError').textContent = 'Wrong PIN';
         return; }
       currentUser = { name: staff.name, role: 'cashier' };
@@ -2325,7 +2618,7 @@
     lockAttempts = 0;
     $('lockScreen').classList.add('hidden'); $('lockPin').value = '';
     $('lockError').textContent = ''; renderAll();
-    toast('Vanakkam ' + currentUser.name);
+    toast('Hello ' + currentUser.name);
   }
 
   load();
@@ -2335,6 +2628,7 @@
   renderAll();
   if (loadWarning) setTimeout(function () { toast(loadWarning); }, 400);
   if (state.settings.pin) $('lockScreen').classList.remove('hidden');
+  if (!state.settings.langChosen) $('langChooser').classList.remove('hidden');
   (function hideSplash() {
     var sp = $('splash'); if (!sp) return;
     var seen = false;
