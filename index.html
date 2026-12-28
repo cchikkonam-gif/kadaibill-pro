@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KadaiBill Pro — Kadai billing, phone-laye easy</title>
-<meta name="theme-color" content="#F5F4FA">
+<meta name="theme-color" content="#EEF2FF">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/styles.css?v=5.0">
+<link rel="stylesheet" href="css/styles.css?v=6.0">
 </head>
 <body>
 <div id="splash" class="splash" aria-hidden="true">
@@ -114,7 +114,7 @@
         <button class="ghost-btn" data-goto="more" data-sub="history" data-i18n="viewAll">View all</button></div>
       <div id="homeRecent" class="mini-list"></div>
     </div>
-    <p class="credit">KadaiBill Pro v5.0 · Developed by <strong>Thulasidhas</strong></p>
+    <p class="credit">KadaiBill Pro v6.0 · Developed by <strong>Thulasidhas</strong></p>
   </section>
 
   <!-- ============ BILLING / POS ============ -->
@@ -410,6 +410,8 @@
         <label><span data-i18n="phone">Phone</span><input name="phone" inputmode="tel"></label>
         <label><span data-i18n="address">Address</span><input name="address"></label>
         <label><span data-i18n="upiId">UPI ID (for QR)</span><input name="upiId" placeholder="yourshop@okhdfcbank"></label>
+        <label><span>Payment Link (Razorpay / UPI link, optional)</span><input name="paymentLink" inputmode="url" placeholder="https://rzp.io/l/yourshop"></label>
+        <p class="muted">Payment link irundha bill payment screen-la "Payment Link Open" button varum. Link unga Razorpay/UPI account-la create pannanum; money vandhadha neenga paathu confirm pannanum (auto-check illa).</p>
         <label><span>GSTIN</span><input name="gstin" placeholder="33ABCDE1234F1Z5" maxlength="15"></label>
         <label><span data-i18n="gstPercent">GST % (optional)</span><input name="gstPercent" type="number" min="0" step="any"></label>
         <label><span data-i18n="footer">Bill Footer</span><input name="footer"></label>
@@ -446,7 +448,7 @@
         </div>
         <p class="muted" data-i18n="backupNote">Data stays on this device only. Export backup regularly.</p>
       </div>
-      <p class="credit">KadaiBill Pro v5.0 — Kadai billing, phone-laye easy.<br>Developed by <strong>Thulasidhas</strong></p>
+      <p class="credit">KadaiBill Pro v6.0 — Kadai billing, phone-laye easy.<br>Developed by <strong>Thulasidhas</strong></p>
     </div>
   </section>
 </main>
@@ -640,6 +642,13 @@
     <div class="pay-amount" id="payAmount">₹0.00</div>
     <div id="qrBox" class="qr-box hidden"></div>
     <p id="upiText" class="muted"></p>
+    <div id="gatewayBox" class="gateway-box hidden">
+      <div class="pay-status" id="payStatus"><span class="pay-ring" aria-hidden="true"></span><span id="payStatusText">Payment pending…</span></div>
+      <button type="button" id="payUpiApp" class="btn gateway-btn">Pay via UPI App (GPay / PhonePe / Paytm)</button>
+      <button type="button" id="payLinkBtn" class="btn gateway-link hidden">Payment Link Open</button>
+      <button type="button" id="payFailed" class="btn danger small">Payment Failed / Cancel</button>
+      <p class="muted gateway-note">Money vandhadha UPI app / bank-la paathu dhaan keezha "Payment Received" confirm pannunga. Auto-check illa.</p>
+    </div>
     <div id="cashBox">
       <label><span data-i18n="cashReceived">Cash Received ₹</span>
         <input id="cashReceived" type="number" min="0" step="any"></label>
@@ -730,7 +739,7 @@
 <div id="toast" class="toast hidden"></div>
 
 <script src="js/vendor/qrcode.js"></script>
-<script src="js/core.js?v=5.0"></script>
-<script src="js/app.js?v=5.0"></script>
+<script src="js/core.js?v=6.0"></script>
+<script src="js/app.js?v=6.0"></script>
 </body>
 </html>

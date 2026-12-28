@@ -1,4 +1,4 @@
-/* KadaiBill Pro v5.0 — app logic. Developed by Thulasidhas. Data: this device only (localStorage). */
+/* KadaiBill Pro v6.0 — app logic. Developed by Thulasidhas. Data: this device only (localStorage). */
 (function () {
   'use strict';
   var C = window.SBPCore;
@@ -70,6 +70,7 @@
     'Household':'#6D28D9', 'Services':'#DB2777', 'Other':'#5C5570' };
 
   var state, cart = [], activeCat = 'All', payMethod = 'cash', lastBill = null, khataCustomerId = null;
+  var gatewayUri = '', gatewayTimer = null, gatewayStartedAt = 0;
   var currentUser = { name: 'Owner', role: 'owner' }, activeTable = null, returnBillId = null;
   var pendingEstimateId = null, pendingHeld = null, submitBusy = {};
   var $ = function (id) { return document.getElementById(id); };
@@ -84,8 +85,20 @@
   function methodTag(b) {
     var m = ['cash','upi','credit','split','card'].indexOf(b.method) >= 0 ? b.method : 'cash';
     return '<span class="method-tag method-' + (b.status === 'void' ? 'void' : m === 'split' ? 'upi' : m) + '">' +
-      (b.status === 'void' ? 'void' : m) + '</span>';
+      (b.status === 'void' ? 'void' : m) + '</span> <span class="pay-tag pay-' +
+      C.paymentStatusOf(b) + '">' + C.paymentStatusOf(b) + '</span>';
   }
+  /* v6 unique loading states: each action has its own spinner/label. */
+  function btnLoading(btn, label) {
+    if (!btn) return function () {};
+    var old = btn.innerHTML; btn.disabled = true;
+    btn.classList.add('is-loading'); btn.setAttribute('aria-busy', 'true');
+    btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>' + esc(label || 'Loading…');
+    return function () { btn.disabled = false; btn.classList.remove('is-loading');
+      btn.removeAttribute('aria-busy'); btn.innerHTML = old; };
+  }
+  function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth;
+    el.classList.add('shake'); setTimeout(function () { el.classList.remove('shake'); }, 500); }
   var busy = false, receiptShare = null, lockAttempts = 0, lockUntil = 0;
   /* In-app dialog — professional replacement for browser confirm/prompt. */
   var dialogResolve = null, dialogQueue = [];
@@ -142,6 +155,7 @@
     return supBal(state.suppliers.filter(function (x) { return x.id === id; })[0]);
   }
   function toast(msg) { var el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
+    if (/illa|mudiyaadhu|kammi|full|error|sari illa/i.test(msg)) shake(el);
     clearTimeout(el._t); el._t = setTimeout(function () { el.classList.add('hidden'); }, 2600); }
 
   function audit(action, detail) {
@@ -312,10 +326,10 @@
         (p.offerPrice != null && p.offerPrice < p.price ? '<span class="offer-tag">OFFER</span>' : '') +
         '</span>' +
         '<span class="t-name">' + esc(p.name) + '</span>' +
-        '<span class="t-stock' + (low ? ' low' : '') + '">' +
-        (p.stock != null ? 'Stock: ' + esc(p.stock) + ' ' + esc(p.unit || 'pc')
-          : (p.buyX > 0 && p.getY > 0 ? 'Buy ' + esc(p.buyX) + ' Get ' + esc(p.getY) + ' Free'
-            : p.comboItems ? 'Combo' : esc(p.category || ''))) + '</span>' +
+        '<span class="t-stock' + (low ? ' low' : '') + '">' + esc(p.category || 'Other') +
+        (p.stock != null ? ' · Stock ' + esc(p.stock) + ' ' + esc(p.unit || 'pc')
+          : (p.buyX > 0 && p.getY > 0 ? ' · Buy ' + esc(p.buyX) + ' Get ' + esc(p.getY)
+            : p.comboItems ? ' · Combo' : ' · Available')) + '</span>' +
         '</button>' +
         '<div class="tile-foot"><span class="t-price">' + money(C.effectivePrice(p)) +
         (p.offerPrice != null && p.offerPrice < p.price ? ' <s>' + money(p.price) + '</s>' : '') +
@@ -440,6 +454,8 @@
     var r = cartCalc();
     $('payAmount').textContent = money2(r.total);
     $('qrBox').classList.add('hidden'); $('upiText').textContent = '';
+    $('gatewayBox').classList.add('hidden'); gatewayUri = '';
+    clearInterval(gatewayTimer);
     $('cashBox').classList.toggle('hidden', method !== 'cash');
     $('confirmPay').disabled = false;
     if (method === 'cash') {
@@ -453,10 +469,22 @@
       $('quickCash').innerHTML = opts.map(function (v) {
         return '<button data-quick="' + v + '">' + money(v) + '</button>'; }).join('');
     } else if (method === 'upi') {
-      $('payTitle').textContent = 'UPI QR';
       $('confirmPay').textContent = t('paymentReceived');
-      var uri = C.upiString(state.settings.upiId, state.settings.shopName, r.total,
+      $('payTitle').textContent = 'UPI Payment Gateway';
+      var uri = C.upiDeepLink(state.settings.upiId, state.settings.shopName, r.total,
         C.billNumber(state.settings.billSeq));
+      gatewayUri = uri || '';
+      $('gatewayBox').classList.remove('hidden');
+      $('payUpiApp').disabled = !uri;
+      $('payLinkBtn').classList.toggle('hidden', !C.validPaymentLink(state.settings.paymentLink));
+      gatewayStartedAt = Date.now();
+      var tickPay = function () {
+        var sec = Math.floor((Date.now() - gatewayStartedAt) / 1000);
+        $('payStatusText').textContent = 'Payment pending · ' + money2(r.total) + ' · ' +
+          Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0') +
+          ' — money vandha confirm pannunga';
+      };
+      tickPay(); clearInterval(gatewayTimer); gatewayTimer = setInterval(tickPay, 1000);
       if (uri && window.qrcode) {
         var qr = window.qrcode(0, 'M'); qr.addData(uri); qr.make();
         $('qrBox').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 8, scalable: true });
@@ -514,6 +542,10 @@
     if (oversell.length && !(await appConfirm('Stock vida adhigam bill: ' +
         oversell.map(function (i) { return i.name; }).join(', ') + '. Continue pannava?'))) { busy = false; return; } $('confirmPay').disabled = true; $('confirmSplit').disabled = true;
     $('confirmPay').classList.add('loading'); $('confirmSplit').classList.add('loading');
+    clearInterval(gatewayTimer);
+    var doneLoading = btnLoading(splitOverride ? $('confirmSplit') : $('confirmPay'),
+      splitOverride ? 'Split save aagudhu…' : payMethod === 'upi' ? 'Payment confirm aagudhu…' : 'Bill save aagudhu…');
+    setTimeout(doneLoading, 850);
     setTimeout(function () { busy = false; $('confirmPay').disabled = false; $('confirmSplit').disabled = false;
       $('confirmPay').classList.remove('loading'); $('confirmSplit').classList.remove('loading'); }, 800);
     var cust = state.customers.filter(function (c) { return c.id === $('billCustomer').value; })[0] || null;
@@ -526,6 +558,9 @@
       gstPercent: $('gstToggle').checked ? Number(state.settings.gstPercent) || 0 : 0,
       gstAmt: r.gstAmt, cgst: r.cgst, sgst: r.sgst, total: r.total,
       method: splitOverride ? 'split' : payMethod, split: splitOverride || null, status: 'paid',
+      paymentStatus: (splitOverride ? (splitOverride.credit >= r.total ? 'pending' : 'paid')
+        : payMethod === 'credit' ? 'pending' : 'paid'),
+      paymentRef: (!splitOverride && payMethod === 'upi') ? 'UPI-' + C.billNumber(state.settings.billSeq) : '',
       cashier: currentUser.name, tableNo: activeTable,
       orderType: $('orderType').value, deliveryCharge: r.deliveryCharge || 0, roundOffAmt: r.roundOffAmt || 0,
       loyaltyDiscount: r.loyaltyDiscount || 0,
@@ -963,7 +998,7 @@
   function fillSettings() {
     var f = $('settingsForm'), s = state.settings;
     ['shopName','phone','address','upiId','gstin','gstPercent','footer','printWidth','pin',
-     'loyaltyPer100','loyaltyPointValue','deliveryCharge','openingCash']
+     'loyaltyPer100','loyaltyPointValue','deliveryCharge','openingCash','paymentLink']
       .forEach(function (k) { if (f[k]) f[k].value = s[k] != null ? s[k] : ''; });
     f.darkMode.checked = !!s.darkMode; f.bigFont.checked = !!s.bigFont; f.roundOff.checked = !!s.roundOff;
     $('openingCash').value = s.openingCash || 0;
@@ -1535,7 +1570,13 @@
         save(); renderAll(); return; }
     });
 
-    $('searchInput').oninput = renderCatalog;
+    var searchT = null;
+    $('searchInput').oninput = function () {
+      $('productGrid').classList.add('searching');
+      clearTimeout(searchT);
+      searchT = setTimeout(function () { renderCatalog();
+        $('productGrid').classList.remove('searching'); }, 140);
+    };
     $('searchInput').addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
       var p = C.findByCode(state.products, this.value);
@@ -1913,6 +1954,9 @@
       if (s.pin && !/^\d{4,8}$/.test(s.pin)) { toast('Owner PIN 4-8 digits irukkanum'); return; }
       if (s.pin && state.staff.some(function (x) { return x.pin === s.pin; })) {
         toast('Indha PIN staff use panraanga, vera PIN podunga'); return; }
+      var plink = f.paymentLink.value.trim();
+      if (plink && !C.validPaymentLink(plink)) { toast('Payment link https:// la start aaganum'); shake(f.paymentLink); return; }
+      s.paymentLink = C.validPaymentLink(plink) || '';
       s.gstPercent = C.clamp(f.gstPercent.value, 0, 100);
       s.loyaltyPer100 = Math.max(0, Number(f.loyaltyPer100.value) || 0);
       s.loyaltyPointValue = Math.max(0, Number(f.loyaltyPointValue.value) || 0);
@@ -1933,6 +1977,7 @@
       save(); renderAll(); toast(type + ' sample products load aayiduchu');
     };
     $('exportBtn').onclick = function () {
+      var done = btnLoading($('exportBtn'), 'Backup ready aagudhu…'); setTimeout(done, 900);
       state.settings.lastBackupAt = new Date().toISOString(); save();
       var blob = new Blob([backupText()], { type: 'application/json' });
       var a = document.createElement('a');
@@ -1942,6 +1987,7 @@
     };
     $('importFile').onchange = function (e) {
       var file = e.target.files[0]; if (!file) return;
+      toast('Backup import aagudhu…');
       file.text().then(async function (txt) {
         var parsed;
         try { parsed = JSON.parse(txt); } catch (err) { toast('Backup file sari illa (JSON illa)'); return; }
@@ -1990,6 +2036,27 @@
     $('darkToggle').onclick = function () {
       state.settings.darkMode = !state.settings.darkMode; save();
       document.body.classList.toggle('dark', state.settings.darkMode); renderAll(); };
+    $('payUpiApp').onclick = function () {
+      if (!gatewayUri) { toast('UPI ID Setup-la podunga'); return; }
+      var done = btnLoading($('payUpiApp'), 'UPI app open aagudhu…');
+      setTimeout(done, 1200);
+      window.location.href = gatewayUri;
+    };
+    $('payLinkBtn').onclick = function () {
+      var link = C.validPaymentLink(state.settings.paymentLink);
+      if (!link) { toast('Payment link Setup-la podunga'); return; }
+      var done = btnLoading($('payLinkBtn'), 'Payment link open aagudhu…');
+      setTimeout(done, 1200);
+      window.open(link, '_blank', 'noopener');
+    };
+    $('payFailed').onclick = async function () {
+      if (!(await appConfirm('Payment failed/cancel-nu mark panni bill cancel pannava? Bill save aagadhu, cart apdiye irukkum.'))) return;
+      clearInterval(gatewayTimer);
+      $('payStatusText').textContent = 'Payment failed / cancelled';
+      $('payStatus').classList.add('failed');
+      setTimeout(function () { $('payModal').classList.add('hidden');
+        $('payStatus').classList.remove('failed'); toast('Payment cancel aayiduchu — cart safe'); }, 450);
+    };
     $('paySplit').onclick = openSplit;
     $('confirmSplit').onclick = function () {
       var r = cartCalc(), v = C.validateSplit(r.total, splitFromForm());

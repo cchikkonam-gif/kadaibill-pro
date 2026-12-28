@@ -74,7 +74,7 @@ test('v5.0: UI structure — splash, dialog, sticky bar, photo tile, version', (
   assert.ok(css.includes('prefers-reduced-motion'), 'reduced motion missing');
   assert.ok(css.includes('@keyframes shimmerSlide') && css.includes('.splash'), 'loading animation missing');
   assert.ok(app.includes('tile-stepper') && app.includes('tile-imgwrap'), 'photo card tile missing');
-  assert.strictEqual(C.VERSION, '5.0');
-  assert.ok(read('sw.js').includes('kadaibill-pro-v5.0'));
-  assert.ok(html.includes('v5.0') && !html.includes('v3.2'));
+  assert.ok(parseFloat(C.VERSION) >= 5.0);
+  assert.ok(read('sw.js').includes('kadaibill-pro-v'+C.VERSION));
+  assert.ok(html.includes('v'+C.VERSION) && !html.includes('v3.2'));
 });

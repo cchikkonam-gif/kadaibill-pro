@@ -1,4 +1,4 @@
-# KadaiBill Pro v5.0 — Kadai billing, phone-laye easy
+# KadaiBill Pro v6.0 — Kadai billing, phone-laye easy
 
 **Developed by Thulasidhas**
 
@@ -6,7 +6,15 @@ Professional shop billing software — Vyapar/Khatabook feel, phone-laye. Client
 
 **Live demo:** https://kadaibill-pro.onrender.com · https://cchikkonam-gif.github.io/kadaibill-pro/
 
-## Enna irukku (v5.0 — IT-team build: Violet Ink POS design + QA bug register fix)
+## Enna irukku (v6.0 — Indigo Ledger design + payment gateway + micro-detail fix)
+
+- **Micro-detail fix** — Tea card-la + button card-ku veliya/ulla poi clip aana problem fix: price keezha full-width stepper (− qty +, 44px), + button full width. Bill/Pay bar bottom nav mela overlap aagadhu (safe-area spacing), SAMPLE badge clip aagadhu, ella card-layum category + stock ore maari line, chips/header 320px-layum fit
+- **Full design change** — Indigo Ledger: clean white fintech (Razorpay/PhonePe clarity + Vyapar POS), light hero + indigo bar, full-width bottom bar + centre circle Billing, squared radius, dark + big-font
+- **Unique loading** — pudhu splash, skeleton shimmer, ovvoru action-kum thani loading: bill save, payment confirm (ring + amount + timer), UPI app open, backup ready, import, search, success tick, error shake. Reduced-motion respect, loading fake illa, work block pannaadhu
+- **Payment Gateway (UPI)** — bill total exact amount QR + **"Pay via UPI App"** button: customer phone-la GPay/PhonePe/Paytm open aagum, amount ready-a irukkum. Payment pending screen-la timer varum. Money vandhadha paathu owner **"Payment Received"** confirm pannanum — **auto-check illa, fake paid kaattadhu**. Payment failed/cancel button-um irukku, bill save aagadhu. History-la payment status: **paid / pending (khata) / failed / cancelled**
+- **Payment Link** — Setup-la unga Razorpay/UPI payment link (https://) paste panna, payment screen-la "Payment Link Open" button varum
+- **Honest limit — real Razorpay gateway:** Razorpay account + server (backend) + secret key verification irundha dhaan payment automatic-a confirm aagum. Indha app static/offline, server illa, adhanaala auto-verify panna mudiyaadhu, fake-um panna maattom. Ippo free-a work aaguradhu: UPI QR + UPI app deep-link + payment link + manual confirm. Server set panna future-la Razorpay auto-verify add pannalaam
+- IT team process, khata two-action, money reconciliation ellaame retain
 
 - **IT team process** — Product audit → design system → build → QA bug register → fix → regression → release. Details: `docs/IT-TEAM-BUILD-NOTES.md`, setup: `docs/IT-TEAM-SETUP.md`
 - **Full design change** — Violet Ink POS: glass topbar, floating dock nav, grouped lists, receipt cart, Cash/UPI primary pay, tabular money, 44px targets, dark + big-font
@@ -36,7 +44,7 @@ Professional shop billing software — Vyapar/Khatabook feel, phone-laye. Client
 - Shop type presets — Tea Kadai, Grocery, Hotel, Salon, Mobile Shop SAMPLE products
 - **Product photos** — ella SAMPLE product-kum real photo (img/ folder, offline, credits `img/CREDITS.md`). Owner product add/edit-la gallery/camera photo podalaam, remove-um pannalaam; photo illana colour + first letter varum
 - **Complete CRUD** — customer/supplier/staff/expense edit+delete, purchase delete (stock reverse), estimate edit/copy/validity, khata statement, supplier ledger, return receipt, report share/print + date presets, day-close date + opening cash + counted cash difference, price labels print, reorder list share, audit search + CSV, table transfer/clear, card payment, split-la card-um, order type + delivery charge, round-off total
-- v1..v4.0 data automatic-a v5.0-ku migrate aagum, data pogadhu. Corrupt data vandha app crash aagadhu, safe copy vechitu fresh load aagum; thappaana backup file import panna data wipe aagadhu
+- v1..v5.0 data automatic-a v6.0-ku migrate aagum, data pogadhu. Corrupt data vandha app crash aagadhu, safe copy vechitu fresh load aagum; thappaana backup file import panna data wipe aagadhu
 
 ## Eppadi use panna
 

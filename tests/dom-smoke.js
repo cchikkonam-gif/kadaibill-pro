@@ -33,7 +33,7 @@ const documentStub = {
   body: makeEl('body'),
 };
 const sandbox = {
-  console, setTimeout, clearTimeout, URL, Blob: class {}, File: class {},
+  console, setTimeout, clearTimeout, setInterval, clearInterval, URL, Blob: class {}, File: class {},
   document: documentStub, navigator: {}, location: { origin: 'http://localhost' },
   localStorage: { getItem: k => store.get(k) || null, setItem: (k, v) => store.set(k, v) },
   confirm: () => true, prompt: () => '0', alert: () => {},

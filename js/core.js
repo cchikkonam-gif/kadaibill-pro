@@ -1,4 +1,4 @@
-/* KadaiBill Pro v5.0 — pure billing logic (browser + Node tests). Developed by Thulasidhas. */
+/* KadaiBill Pro v6.0 — pure billing logic (browser + Node tests). Developed by Thulasidhas. */
 (function (root, factory) {
   const api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -6,7 +6,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = '5.0';
+  const VERSION = '6.0';
   const UNITS = ['pc','kg','g','litre','ml','packet','box','dozen'];
   const CATEGORIES = ['Tea & Snacks', 'Grocery', 'Drinks', 'Household', 'Services', 'Other'];
   const EXPENSE_CATEGORIES = ['Stock Purchase', 'Rent', 'EB / Electricity', 'Salary', 'Transport', 'Other'];
@@ -89,7 +89,7 @@
     pin: '', lang: 'en', billSeq: 1, shopType: '', printWidth: '80',
     darkMode: false, bigFont: false, loyaltyPer100: 1, loyaltyPointValue: 1,
     tableCount: 8, staffEnabled: false, lastBackupAt: '', estimateSeq: 1, purchaseSeq: 1,
-    roundOff: false, deliveryCharge: 0, openingCash: 0,
+    roundOff: false, deliveryCharge: 0, openingCash: 0, paymentLink: '',
   };
 
   function num(n) { const v = Number(n); return isFinite(v) ? v : 0; }
@@ -172,6 +172,31 @@
       am: round2(amount).toFixed(2), cu: 'INR', tn: 'Bill ' + (billNo || ''),
     });
     return 'upi://pay?' + p.toString();
+  }
+
+  // v6 payment gateway (honest static-app version): UPI deep link opens the
+  // customer's UPI app (GPay/PhonePe/Paytm) with exact amount. There is NO
+  // auto-verification without a server + gateway keys; owner confirms.
+  function upiDeepLink(upiId, shopName, amount, billNo) {
+    return upiString(upiId, shopName, amount, billNo);
+  }
+  // Owner-pasted payment link (Razorpay/UPI link): https only, no javascript:.
+  function validPaymentLink(link) {
+    const v = String(link || '').trim();
+    if (!v || v.length > 500) return null;
+    try { const u = new URL(v); return u.protocol === 'https:' ? u.href : null; }
+    catch (e) { return null; }
+  }
+  const PAYMENT_STATUSES = ['pending','paid','failed','cancelled'];
+  function paymentStatusOf(bill) {
+    if (!bill) return 'pending';
+    if (bill.status === 'void') return 'cancelled';
+    if (PAYMENT_STATUSES.indexOf(bill.paymentStatus) >= 0) return bill.paymentStatus;
+    // Old bills: khata = pending (pay later), everything else was confirmed paid.
+    if (bill.method === 'credit') return 'pending';
+    if (bill.method === 'split' && bill.split && num(bill.split.credit) > 0 &&
+        !(num(bill.split.cash) + num(bill.split.upi) + num(bill.split.card) > 0)) return 'pending';
+    return 'paid';
   }
 
   function billNumber(seq, date) {
@@ -531,13 +556,13 @@
     return null;
   }
 
-  // v1..v4.0 state -> v5.0: keep data, sanitise every field, add new fields.
+  // v1..v5.0 state -> v6.0: keep data, sanitise every field, add new fields.
   function migrate(state) {
     const s = state && typeof state === 'object' && !Array.isArray(state) ? state : {};
     const settings = Object.assign({}, DEFAULT_SETTINGS,
       s.settings && typeof s.settings === 'object' ? s.settings : {});
     settings.shopName = str(settings.shopName, 'Sample Kadai').trim() || 'Sample Kadai';
-    ['phone','address','upiId','gstin','footer','pin','shopType','lastBackupAt'].forEach(function (k) {
+    ['phone','address','upiId','gstin','footer','pin','shopType','lastBackupAt','paymentLink'].forEach(function (k) {
       settings[k] = str(settings[k]); });
     settings.gstPercent = clamp(settings.gstPercent, 0, 100);
     settings.gstEnabled = !!settings.gstEnabled;
@@ -551,6 +576,7 @@
     settings.openingCash = nonNeg(settings.openingCash);
     settings.tableCount = Math.max(1, Math.min(50, Math.floor(num(settings.tableCount)) || 8));
     settings.staffEnabled = !!settings.staffEnabled && !!settings.pin;
+    settings.paymentLink = validPaymentLink(settings.paymentLink) || '';
 
     const rawProducts = Array.isArray(s.products) ? s.products : SEED_PRODUCTS;
     const products = dedupeIds(rawProducts
@@ -582,6 +608,8 @@
           split: method === 'split' && b.split ? { cash: nonNeg(b.split.cash), upi: nonNeg(b.split.upi),
             credit: nonNeg(b.split.credit), card: nonNeg(b.split.card) } : null,
           status: b.status === 'void' ? 'void' : 'paid',
+          paymentStatus: PAYMENT_STATUSES.indexOf(b.paymentStatus) >= 0 ? b.paymentStatus : (b.status === 'void' ? 'cancelled' : (method === 'credit' ? 'pending' : 'paid')),
+          paymentRef: str(b.paymentRef),
           ...(method === 'split' && b.split ? { total: round2(nonNeg(b.split.cash) + nonNeg(b.split.upi) + nonNeg(b.split.credit) + nonNeg(b.split.card)) } : {}),
           cashier: str(b.cashier, 'Owner'), tableNo: b.tableNo == null ? null : Math.floor(num(b.tableNo)) || null,
           orderType: str(b.orderType), deliveryCharge: nonNeg(b.deliveryCharge), roundOffAmt: round2(b.roundOffAmt),
@@ -1030,7 +1058,8 @@
 
   return {
     VERSION, UNITS, CATEGORIES, EXPENSE_CATEGORIES, SEED_PRODUCTS, SHOP_PRESETS, DEFAULT_SETTINGS,
-    round2, calcBill, gstSplit, amountInWords, upiString, billNumber, sameDay, inRange,
+    round2, calcBill, gstSplit, amountInWords, upiString, upiDeepLink, validPaymentLink,
+    PAYMENT_STATUSES, paymentStatusOf, billNumber, sameDay, inRange,
     billProfit, report, expenseTotal, khataBalance, customerLedger, dayClose,
     last7Days, lowStock, adjustStock, searchBills, findByCode,
     validateProduct, applyStock, migrate,

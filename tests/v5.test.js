@@ -37,17 +37,17 @@ test('v5 csv header partial columns not misread', () => {
 });
 test('v5 UI/security structure: violet ink, dock, guards, sw offline', () => {
   const html = read('index.html'), app = read('js/app.js'), css = read('css/styles.css'), sw = read('sw.js');
-  assert.ok(html.includes('v5.0')); assert.equal(C.VERSION, '5.0');
+  assert.ok(html.includes('v'+C.VERSION)); assert.ok(parseFloat(C.VERSION) >= 5.0);
   assert.ok(css.includes('#1B1437') && css.includes('#C026D3') && css.includes('backdrop-filter'));
   assert.ok(css.includes('.bottom-nav{left:12px'));
   assert.ok(app.includes('backupText') && app.includes("copy.settings.pin = ''"));
   assert.ok(app.includes('dialogQueue'));
   assert.ok(app.includes('pendingEstimateId') && app.includes('pendingHeld'));
-  assert.ok(sw.includes('kadaibill-pro-v5.0') && sw.includes('ignoreSearch') && sw.includes('img/tea.jpg'));
+  assert.ok(sw.includes('kadaibill-pro-v') && sw.includes('ignoreSearch') && sw.includes('img/tea.jpg'));
   assert.ok(!app.includes('confirm(') || app.includes('appConfirm('));
 });
 test('v5 migration v4 data no loss', () => {
   const st = C.migrate({version:'4.0',settings:{shopName:'S'},products:[],
     bills:[],customers:[{id:'c1',name:'Cust',openingBalance:500}],payments:[],expenses:[]});
-  assert.equal(st.version,'5.0'); assert.equal(st.customers[0].openingBalance,500);
+  assert.ok(parseFloat(st.version) >= 5.0); assert.equal(st.customers[0].openingBalance,500);
 });

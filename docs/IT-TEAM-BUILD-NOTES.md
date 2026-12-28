@@ -38,3 +38,21 @@ Reference quality: Vyapar / Zoho / Petpooja discipline, copy illa.
 - Tests: `node --test tests/*.test.js` 55/55 (v5 pudhu 5), dom-smoke OK, dead-button scan (ella button id bound), duplicate id illa, native confirm/prompt illa.
 - Release: SW cache `kadaibill-pro-v5.0`, push main, Render live verify, zip/README update.
 - Honest limit: headless Chrome indha machine-la block ("Hatch WebGL domain policy") — phone render proof illa, Danger phone-la check pannanum.
+
+## v6.0 — Indigo Ledger + payment gateway + micro-detail audit
+- Screenshot bug: tile stepper + clipped at card edge -> stacked tile footer,
+  full-width grid stepper (44px), full-width add button.
+- Sticky Bill/Pay bar vs dock overlap -> full-width bottom bar, bar sits
+  dock-height + safe-area above it; body bottom padding reserves both.
+- SAMPLE badge, stock/category line unified, chips/header 320-430px,
+  big-font stepper 48px, dark token swap.
+- Design: Indigo Ledger (Razorpay/PhonePe fintech + Vyapar POS), light hero,
+  full-width nav, centre circle FAB. Distinct from v5 Violet Ink.
+- Loading unique per action: splash, skeleton, bill save, payment ring+timer,
+  UPI app open, backup, import, search, success tick, error shake.
+- Payment gateway honest static version: UPI QR + upi://pay deep link
+  (pa/pn/am/cu/tn exact amount), owner payment link (https only),
+  pending/paid/failed/cancelled status, manual confirm only.
+  Real Razorpay auto-verify needs owner account + server keys; not faked.
+- Tests: v6.test.js (deep link, link validation, status, stepper CSS,
+  gateway wiring). Full suite + dom-smoke in release report.
