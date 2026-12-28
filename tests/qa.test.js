@@ -47,7 +47,7 @@ test('QA migrate corrupt/partial data never crashes, seq no collision', () => {
     tableOrders: { 2: [{ id: 'a', name: 'Tea', price: 15, qty: 1 }], 99: [{ id: 'a', qty: 1 }] },
     heldBills: [{ items: [] }],
   });
-  assert.equal(st.version, '3.1');
+  assert.equal(st.version, '3.2');
   assert.equal(st.products.length, 3);
   assert.equal(new Set(st.products.map(p => p.id)).size, 3);
   assert.ok(st.settings.billSeq >= 10);
@@ -156,7 +156,7 @@ test('QA HTML: no duplicate ids, every JS $ id exists, no form.name/id trap', ()
   for (const id of used) assert.ok(ids.includes(id), 'missing id ' + id);
   assert.ok(!/\bf\.id\.value|\bf\.name\.value|e\.target\.name\.value|e\.target\.id\.value/.test(js),
     'form named-property trap present');
-  assert.ok(html.includes('v3.1'));
+  assert.ok(html.includes('v3.2'));
 });
 
 test('QA every preset product has image mapping file', () => {

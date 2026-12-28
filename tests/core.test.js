@@ -164,7 +164,7 @@ test('v1 migration keeps data, adds v2 fields', () => {
     bills: [{ billNo: 'B1', total: 15, method: 'cash', status: 'paid', items: [], createdAt: new Date().toISOString() }],
   };
   const v2 = C.migrate(v1);
-  assert.equal(v2.version, '3.1');
+  assert.equal(v2.version, '3.2');
   assert.equal(v2.settings.shopName, 'My Kadai');
   assert.equal(v2.settings.billSeq, 42);
   assert.equal(v2.settings.gstin, '');
@@ -291,7 +291,7 @@ test('v3 dashboard stats + migration v2 to v3 keeps data', () => {
     customers: [{ id: 'c1', name: 'Ravi', phone: '98765' }],
     payments: [], expenses: [], heldBills: [],
   });
-  assert.equal(state.version, '3.1');
+  assert.equal(state.version, '3.2');
   assert.equal(state.settings.shopName, 'My Kadai');
   assert.equal(state.settings.pin, '1234');
   assert.equal(state.settings.staffEnabled, false);

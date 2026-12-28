@@ -1,4 +1,4 @@
-/* KadaiBill Pro v3.1 — pure billing logic (browser + Node tests). Developed by Thulasidhas. */
+/* KadaiBill Pro v3.2 — pure billing logic (browser + Node tests). Developed by Thulasidhas. */
 (function (root, factory) {
   const api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -6,7 +6,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = '3.1';
+  const VERSION = '3.2';
   const UNITS = ['pc','kg','g','litre','ml','packet','box','dozen'];
   const CATEGORIES = ['Tea & Snacks', 'Grocery', 'Drinks', 'Household', 'Services', 'Other'];
   const EXPENSE_CATEGORIES = ['Stock Purchase', 'Rent', 'EB / Electricity', 'Salary', 'Transport', 'Other'];
@@ -68,6 +68,20 @@
       ['Earphones', 499, 'Other', 15, 240], ['Recharge Service', 10, 'Services', null, 0],
     ], 'preset-mobile'),
   };
+
+  // Every sample/preset product photo shipped in img/ (38 files).
+  const SAMPLE_IMAGE_SLUGS = {};
+  SEED_PRODUCTS.concat(Object.values(SHOP_PRESETS).flat()).forEach(function (p) {
+    SAMPLE_IMAGE_SLUGS[productSlug(p.name)] = 'img/' + productSlug(p.name) + '.jpg';
+  });
+  function knownProductImage(name) { return SAMPLE_IMAGE_SLUGS[productSlug(name)] || ''; }
+  // Balance semantics: >0 due (baaki), <0 advance (customer/supplier credit), 0 settled.
+  function balanceState(balance) {
+    const b = round2(balance);
+    if (b > 0) return { kind: 'due', amount: b, balance: b };
+    if (b < 0) return { kind: 'advance', amount: round2(-b), balance: b };
+    return { kind: 'settled', amount: 0, balance: 0 };
+  }
 
   const DEFAULT_SETTINGS = {
     shopName: 'Sample Kadai', phone: '', address: '', upiId: '',
@@ -285,7 +299,9 @@
     paid += (returns || []).filter(function (r) {
       return r.customerId === customerId && r.refundMethod === 'khata';
     }).reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
-    return { creditGiven: round2(given), collected: round2(paid), balance: round2(given - paid) };
+    const bal = round2(given - paid);
+    return { creditGiven: round2(given), collected: round2(paid), balance: bal,
+      due: Math.max(0, bal), advance: Math.max(0, round2(-bal)) };
   }
 
   function customerLedger(customerId, bills, payments, returns) {
@@ -428,7 +444,8 @@
           unit: UNITS.indexOf(i.unit) >= 0 ? i.unit : 'pc',
           offerPrice: optNonNeg(i.offerPrice),
           buyX: Math.max(0, Math.floor(num(i.buyX))), getY: Math.max(0, Math.floor(num(i.getY))),
-          purchasePrice: optNonNeg(i.purchasePrice) };
+          purchasePrice: optNonNeg(i.purchasePrice),
+          image: /^(img\/[a-z0-9-]+\.jpg|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/.test(str(i.image)) ? str(i.image) : knownProductImage(i.name) };
       });
   }
   function dedupeIds(rows, prefix) {
@@ -458,7 +475,7 @@
     return null;
   }
 
-  // v1/v2/v3 state -> v3.1: keep data, sanitise every field, add new fields.
+  // v1/v2/v3 state -> v3.2: keep data, sanitise every field, add new fields.
   function migrate(state) {
     const s = state && typeof state === 'object' && !Array.isArray(state) ? state : {};
     const settings = Object.assign({}, DEFAULT_SETTINGS,
@@ -492,7 +509,9 @@
           buyX: Math.max(0, Math.floor(num(x.buyX))), getY: Math.max(0, Math.floor(num(x.getY))),
           expiryDate: parseDate(x.expiryDate) ? str(x.expiryDate) : '', batch: str(x.batch),
           favourite: !!x.favourite, comboItems: str(x.comboItems), hsn: str(x.hsn),
-          image: /^(img\/[a-z0-9-]+\.jpg|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/.test(str(x.image)) ? str(x.image) : '' };
+          // v3.2 backfill: pre-v3.1 saved products have no image field;
+          // assign the shipped photo by exact sample product name.
+          image: /^(img\/[a-z0-9-]+\.jpg|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/.test(str(x.image)) ? str(x.image) : knownProductImage(x.name) };
       }), 'p');
 
     const bills = dedupeIds((Array.isArray(s.bills) ? s.bills : [])
@@ -648,8 +667,9 @@
       .reduce(function (s, x) { return s + (Number(x.paid) || 0); }, 0);
     const paidLater = (supplierPayments || []).filter(function (x) { return x.supplierId === supplierId; })
       .reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
+    const bal = round2(total - paidAtPurchase - paidLater);
     return { purchased: round2(total), paid: round2(paidAtPurchase + paidLater),
-      balance: round2(total - paidAtPurchase - paidLater) };
+      balance: bal, due: Math.max(0, bal), advance: Math.max(0, round2(-bal)) };
   }
 
   // Return amount: item value scaled by bill discount+GST ratio so refund matches paid.
@@ -692,7 +712,8 @@
         costPrice: i.costPrice != null && i.costPrice !== '' ? Math.max(0, num(i.costPrice)) : null,
         qty: round2(i.qty), unit: UNITS.indexOf(i.unit) >= 0 ? i.unit : 'pc',
         offerPrice: i.offerPrice != null ? i.offerPrice : null,
-        buyX: Math.max(0, Math.floor(num(i.buyX))), getY: Math.max(0, Math.floor(num(i.getY))) });
+        buyX: Math.max(0, Math.floor(num(i.buyX))), getY: Math.max(0, Math.floor(num(i.getY))),
+        image: i.image || knownProductImage(i.name) });
     });
     return out;
   }
@@ -815,7 +836,7 @@
         unit: UNITS.indexOf(String(r[c.unit] || 'pc').trim()) >= 0 ? String(r[c.unit]).trim() : 'pc',
         code: String(r[c.code] || '').trim(), offerPrice: offerV,
         expiryDate: String(r[c.expiry] || '').trim(), batch: String(r[c.batch] || '').trim(),
-        lowStockAt: 5, buyX: 0, getY: 0, favourite: false, comboItems: '' });
+        lowStockAt: 5, buyX: 0, getY: 0, favourite: false, comboItems: '', image: knownProductImage(name) });
     });
     return { products: products, errors: errors };
   }
@@ -869,8 +890,13 @@
       return s + Math.max(0, khataBalance(c.id, state.bills, state.payments, state.returns).balance); }, 0));
     const payable = round2((state.suppliers || []).reduce(function (s, sup) {
       return s + Math.max(0, supplierBalance(sup.id, state.purchases, state.supplierPayments).balance); }, 0));
+    const customerAdvance = round2((state.customers || []).reduce(function (s, c) {
+      return s + khataBalance(c.id, state.bills, state.payments, state.returns).advance; }, 0));
+    const supplierAdvance = round2((state.suppliers || []).reduce(function (s, sup) {
+      return s + supplierBalance(sup.id, state.purchases, state.supplierPayments).advance; }, 0));
     return { today: todayRep, yesterday: yestRep, month: monthRep, growth: growth,
       topCustomer: topCustomer, receivable: receivable, payable: payable,
+      customerAdvance: customerAdvance, supplierAdvance: supplierAdvance,
       lowStock: lowStock(state.products), expiry: expiryAlerts(state.products, 30, now) };
   }
 
@@ -886,6 +912,6 @@
     estimateNumber, estimateToCart, pointsEarned, loyaltyRedeem, expiryAlerts,
     canAccess, auditEntry, formatINR, toCSV, parseCSV, productsToCSV,
     parseProductsCSV, salesToCSV, gstr1CSV, dashboardStats, num, clamp, parseDate, localISODate,
-    returnedQty, remainingReturnQty, validateBackup, productSlug,
+    returnedQty, remainingReturnQty, validateBackup, productSlug, knownProductImage, balanceState, SAMPLE_IMAGE_SLUGS,
   };
 });

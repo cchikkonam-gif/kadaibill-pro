@@ -1,4 +1,4 @@
-# KadaiBill Pro v3.1 — Kadai billing, phone-laye easy
+# KadaiBill Pro v3.2 — Kadai billing, phone-laye easy
 
 **Developed by Thulasidhas**
 
@@ -6,7 +6,7 @@ Professional shop billing software — Vyapar/Khatabook feel, phone-laye. Client
 
 **Live demo:** https://kadaibill-pro.onrender.com · https://cchikkonam-gif.github.io/kadaibill-pro/
 
-## Enna irukku (v3.1 — ella function-um, QA fix pass)
+## Enna irukku (v3.2 — UI/UX redesign + screenshot fix + loading animation)
 
 - **Dashboard Pro** — inniki sales, month sales, yesterday growth %, top customer, receivable (khata) / payable (supplier), Cash/UPI/Khata split, low-stock + expiry alerts, 7-day chart, recent bills, **global search** (product/customer/bill), backup reminder
 - **Billing (POS)** — product tap, favourite/recent row, category chips, search, barcode/code search (camera scan browser support irundha mattum), discount ₹/%, GST, customer select, hold/resume, repeat last bill
@@ -31,7 +31,7 @@ Professional shop billing software — Vyapar/Khatabook feel, phone-laye. Client
 - Shop type presets — Tea Kadai, Grocery, Hotel, Salon, Mobile Shop SAMPLE products
 - **Product photos** — ella SAMPLE product-kum real photo (img/ folder, offline, credits `img/CREDITS.md`). Owner product add/edit-la gallery/camera photo podalaam, remove-um pannalaam; photo illana colour + first letter varum
 - **Complete CRUD** — customer/supplier/staff/expense edit+delete, purchase delete (stock reverse), estimate edit/copy/validity, khata statement, supplier ledger, return receipt, report share/print + date presets, day-close date + opening cash + counted cash difference, price labels print, reorder list share, audit search + CSV, table transfer/clear, card payment, split-la card-um, order type + delivery charge, round-off total
-- v1/v2/v3 data automatic-a v3.1-ku migrate aagum, data pogadhu. Corrupt data vandha app crash aagadhu, safe copy vechitu fresh load aagum; thappaana backup file import panna data wipe aagadhu
+- v1/v2/v3 data automatic-a v3.2-ku migrate aagum, data pogadhu. Corrupt data vandha app crash aagadhu, safe copy vechitu fresh load aagum; thappaana backup file import panna data wipe aagadhu
 
 ## Eppadi use panna
 
@@ -56,5 +56,13 @@ Professional shop billing software — Vyapar/Khatabook feel, phone-laye. Client
 Static HTML/CSS/JS, no CDN, offline PWA (service worker), localStorage, MIT QR library vendored.
 Tests: `node --test tests/core.test.js tests/qa.test.js` + `node tests/dom-smoke.js` (bill math, GST, khata, split+card, purchase, returns cap, estimate, loyalty, CSV injection, staff permission, expiry, dashboard, migration/corrupt data, backup validation, duplicate-id/form-trap check, product image mapping, DOM smoke bill flow).
 
-## v3.1 QA fix list (Tanglish)
+## v3.2 QA fix list (Tanglish)
 - Split payment id clash fix (split total match aagama irundhadhu), product/customer/supplier/staff form save bug fix, double-tap double bill block, cash kammi/UPI ID illama bill block, return adhigam qty block, khata/supplier overpay block, cashier void/return/delete/settings/profit block, day-close cash-in-hand correct (UPI cash-la count aagadhu), report date local (IST) correct, CSV formula injection block, corrupt/import data safe, service worker network-first (update udane varum), dark mode receipt readable, big-font overflow fix.
+
+## v3.2 fix + redesign (Tanglish)
+- **Product photo fix** — pazhaya data-la save aana SAMPLE products-kum photo automatic-a varum (name vachu backfill), tile-la periya photo card, + / qty stepper card-laye.
+- **Header fix** — phone-la Tamil/Dark button cut aagadhu, horizontal scroll illa (320px-layum fit).
+- **Bill options** — Discount/Loyalty/GST/Order/Delivery clean 2-column grid, periya input; sticky Bill/Pay bar phone-la.
+- **Khata advance** — baaki vida adhigam pay panna "Advance balance" green-la varum, negative ₹ varadhu; adutha khata bill-la advance adjust aagum. Supplier-kum "Advance paid".
+- **UI/UX redesign** — Vyapar/Zoho feel, dashboard hierarchy, khata/supplier colour coding, app-oda own confirm dialog (browser dialog illa).
+- **Loading animation** — splash logo (receipt draw + rupee coin bounce + shimmer), skeleton cards, screen/modal transition, success tick draw, button spinner. Reduced-motion ON-na animation off.
