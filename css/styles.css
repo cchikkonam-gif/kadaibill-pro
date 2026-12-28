@@ -1,4 +1,4 @@
-/* KadaiBill Pro v2 — professional light theme, navy + orange. Developed by Thulasidhas. */
+/* KadaiBill Pro v4.0 — teal/emerald + amber fintech theme. Developed by Thulasidhas. */
 :root{
   --navy:#0f2b46; --navy2:#16406a; --orange:#f97316; --orange-d:#ea580c;
   --bg:#f3f5f8; --card:#fff; --ink:#16222e; --muted:#6b7a89; --line:#e3e9f0;
@@ -506,3 +506,133 @@ body.big-font .two-col{grid-template-columns:1fr}
   .splash{display:none!important}
 }
 @media print{.splash,.sticky-bill,#appDialog{display:none!important}}
+
+/* ================= KadaiBill Pro v4.0 — full UI/UX change =================
+   Premium fintech: deep teal/emerald + amber on warm off-white.
+   Reference feel: Khatabook + Vyapar + modern POS. */
+:root{
+  --navy:#064e4a; --navy2:#0b6e63; --orange:#f59e0b; --orange-d:#b45309;
+  --bg:#f7f4ec; --card:#fffdf8; --ink:#14201d; --muted:#68766f; --line:#e7e0cf;
+  --green:#0e7c4a; --green-bg:#e2f4e8; --red:#c2410c; --red-bg:#fdeadd;
+  --amber:#b45309; --amber-bg:#fef0d7; --blue:#0f766e; --blue-bg:#dff3ef;
+  --radius:18px; --shadow:0 3px 14px rgba(6,78,74,.09);
+}
+body{background:radial-gradient(900px 420px at 85% -80px,#d9efe4 0,transparent 60%),var(--bg)}
+.topbar{background:linear-gradient(120deg,#043f3c,#0b6e63 72%,#12836f);box-shadow:0 6px 20px rgba(4,63,60,.32);
+  border-bottom:3px solid var(--orange)}
+.shop-avatar{background:linear-gradient(145deg,#fbbf24,#f59e0b);color:#3a2403;border-radius:15px;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+.brand-tag strong{color:#fcd34d}
+.chip-btn{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.38);min-height:40px}
+.chip-btn.light{background:var(--card);color:var(--navy)}
+input,select{background:#fff;border-color:var(--line);border-radius:13px;min-height:48px}
+input:focus,select:focus{outline:2px solid #14b8a6}
+.card,.form-card{border:1px solid var(--line)}
+.hero-card{background:linear-gradient(135deg,#043f3c 0%,#0b6e63 58%,#0e9f7a 100%);
+  border-radius:26px;padding:22px;box-shadow:0 16px 34px rgba(4,63,60,.34);position:relative;overflow:hidden}
+.hero-card::after{content:"";position:absolute;right:-54px;top:-54px;width:190px;height:190px;border-radius:50%;
+  background:radial-gradient(circle,rgba(251,191,36,.5),rgba(251,191,36,0) 68%)}
+.hero-amount{font-size:46px;letter-spacing:-.5px}
+.hero-chips{display:flex;gap:10px;margin:16px 0 10px;position:relative;z-index:1}
+.hero-chip{flex:1;text-align:left;border-radius:16px;padding:12px 14px;border:1px solid rgba(255,255,255,.35);
+  color:#fff;min-height:62px}
+.hero-chip span{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;opacity:.9}
+.hero-chip strong{font-size:21px}
+.hero-chip.collect{background:rgba(245,158,11,.92);color:#2c1a02}
+.hero-chip.payable{background:rgba(255,255,255,.14)}
+.hero-split{position:relative;z-index:1}
+.quick{border:1px solid var(--line);border-radius:18px;color:var(--navy)}
+.quick svg{stroke:var(--navy2)}
+.btn{background:#e9f0e8;color:var(--navy);border-radius:14px;min-height:48px}
+.btn.primary{background:linear-gradient(145deg,#0e9f7a,#0b6e63);color:#fff;box-shadow:0 6px 16px rgba(11,110,99,.3)}
+.btn.baaki-submit{background:linear-gradient(145deg,#f59e0b,#d97706);color:#fff;box-shadow:0 6px 16px rgba(217,119,6,.3)}
+.ghost-btn{color:var(--orange-d)}
+.cat-chip.active{background:var(--navy);border-color:var(--navy)}
+.tile{border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.tile-add{background:var(--navy2)}
+.tile-stepper{background:var(--green-bg);color:var(--green)}
+.t-price{color:var(--navy)}
+.cart-panel{border:1px solid var(--line);border-radius:22px}
+.count-pill{background:var(--orange);color:#2c1a02}
+.pay-row .btn{border-radius:15px}
+.btn.cash{background:#0e7c4a}.btn.upi{background:#0f766e}.btn.khata-pay{background:#d97706}
+.btn.card-pay{background:#155e75}.btn.split-pay{background:#6d28d9}.btn.estimate-btn{background:#334155}
+.list .item{border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.avatar{background:#dff3ef;color:var(--navy)}
+.i-amt.due{color:var(--red)}
+.stat{border:1px solid var(--line);border-radius:17px;background:var(--card)}
+.stat.highlight{background:var(--green-bg)}
+.chart .bar{background:linear-gradient(180deg,#14b8a6,#0b6e63)}
+.chart .bar.today-bar{background:linear-gradient(180deg,#fbbf24,#d97706)}
+.subnav button.active{background:var(--navy);color:#fff}
+.modal-card{border-radius:24px 24px 0 0;border-top:4px solid var(--orange)}
+@media(min-width:640px){.modal-card{border-radius:24px}}
+.toast{background:#043f3c}
+.splash{background:linear-gradient(160deg,#043f3c,#0b6e63 70%,#0e9f7a)}
+.splash-name span{color:#fbbf24}
+.sp-coin{fill:#f59e0b}.sp-rupee{fill:#3a2403}
+.splash-bar-fill{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+.logo-badge{background:linear-gradient(145deg,#fbbf24,#f59e0b);color:#3a2403}
+.lock-card h1 span{color:var(--orange-d)}
+/* Bottom nav with centre Billing FAB */
+.bottom-nav{background:rgba(255,253,248,.97);border-top:1px solid var(--line);
+  box-shadow:0 -8px 24px rgba(6,78,74,.13);overflow:visible}
+.bottom-nav button{color:var(--muted);border-radius:14px}
+.bottom-nav button.active{background:#dff3ef;color:var(--navy)}
+.bottom-nav button.nav-fab{position:relative;color:var(--navy);font-weight:800}
+.bottom-nav button.nav-fab svg{width:30px;height:30px;background:linear-gradient(145deg,#0e9f7a,#064e4a);
+  stroke:#fff;border-radius:50%;padding:13px;margin-top:-30px;box-sizing:content-box;
+  box-shadow:0 10px 22px rgba(6,78,74,.42);border:4px solid var(--bg)}
+.bottom-nav button.nav-fab.active{background:transparent}
+.bottom-nav button.nav-fab.active svg{background:linear-gradient(145deg,#fbbf24,#d97706)}
+/* Khata two-action sheet */
+.khata-sheet{max-height:94dvh;overflow-y:auto}
+.khata-hero{display:flex;align-items:center;gap:13px;margin-bottom:14px}
+.big-avatar{width:56px;height:56px;border-radius:18px;font-size:24px;flex:none;
+  display:flex;align-items:center;justify-content:center;font-weight:800}
+.khata-hero h3{font-size:21px}
+.khata-balance{border-radius:18px;padding:16px;font-size:15px}
+.khata-balance strong{font-size:28px}
+.khata-balance.due{background:var(--amber-bg);color:#7c2d12}
+.khata-balance.due strong{color:var(--red)}
+.khata-actions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:14px 0}
+.khata-action{min-height:92px;border-radius:19px;border:2.5px solid transparent;padding:12px 8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:16.5px;font-weight:800;transition:transform .12s,box-shadow .12s}
+.khata-action small{font-size:11.5px;font-weight:600;opacity:.85;text-align:center}
+.khata-action .ka-sign{font-size:25px;line-height:1;font-weight:900}
+.baaki-action{background:#fef0d7;color:#92400e}
+.payment-action{background:#e2f4e8;color:#065f46}
+.baaki-action.selected{border-color:#d97706;box-shadow:0 8px 20px rgba(217,119,6,.28);transform:translateY(-2px)}
+.payment-action.selected{border-color:#0e7c4a;box-shadow:0 8px 20px rgba(14,124,74,.28);transform:translateY(-2px)}
+.khata-entry-form{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+.khata-entry-form input[name="amount"]{font-size:24px;font-weight:800;min-height:58px;text-align:center}
+.khata-preview{background:var(--blue-bg);color:var(--navy);border-radius:13px;padding:11px 13px;
+  font-weight:700;font-size:14.5px;text-align:center;margin:4px 0 12px;overflow-wrap:anywhere}
+.ledger-title{margin:8px 0 6px;font-size:15px}
+.ledger-title small{color:var(--muted);font-weight:600}
+.ledger-row{align-items:center;gap:8px}
+.ledger-row .plus{color:var(--red);font-weight:900;white-space:nowrap}
+.ledger-row .minus{color:var(--green);font-weight:900;white-space:nowrap}
+.ledger-actions{display:flex;gap:5px;flex:none}
+.ledger-actions .mini-btn{min-width:40px;min-height:40px;font-size:15px}
+.row .plus{color:var(--red);font-weight:800}.row .minus{color:var(--green);font-weight:800}
+/* Dark theme v4 */
+body.dark{--bg:#0c1714;--card:#15241f;--ink:#e9f2ec;--muted:#9db3a8;--line:#274036;
+  --green-bg:#123524;--red-bg:#3a2115;--amber-bg:#3a2a10;--blue-bg:#123330}
+body.dark{background:var(--bg)}
+body.dark input,body.dark select{background:#0f1e19;color:var(--ink)}
+body.dark .quick,body.dark .tile,body.dark .list .item,body.dark .stat,body.dark .khata-entry-form{background:var(--card)}
+body.dark .bottom-nav{background:rgba(18,32,27,.97)}
+body.dark .bottom-nav button.active{background:#1d3a30;color:#7ee2c0}
+body.dark .bottom-nav button.nav-fab svg{border-color:var(--bg)}
+body.dark .baaki-action{background:#3a2a10;color:#fcd34d}
+body.dark .payment-action{background:#123524;color:#7ee2a8}
+body.dark .khata-preview{background:#123330;color:#a7f3d0}
+body.dark .btn{background:#1d332b;color:#cdeadd}
+body.dark .btn.primary{background:linear-gradient(145deg,#0e9f7a,#0b6e63);color:#fff}
+body.dark .btn.baaki-submit{background:linear-gradient(145deg,#d97706,#b45309);color:#fff}
+body.big-font .khata-actions{grid-template-columns:1fr}
+@media(max-width:360px){.hero-amount{font-size:36px}.khata-action{font-size:15px;min-height:84px}
+  .hero-chip strong{font-size:18px}}
+@media print{.bottom-nav,.khata-actions{display:none!important}}

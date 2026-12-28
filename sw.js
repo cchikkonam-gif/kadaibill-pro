@@ -1,5 +1,5 @@
-/* KadaiBill Pro offline cache v3.2 — network-first so updates arrive, cache fallback offline */
-const CACHE = 'kadaibill-pro-v3.2';
+/* KadaiBill Pro offline cache v4.0 — network-first so updates arrive, cache fallback offline */
+const CACHE = 'kadaibill-pro-v4.0';
 const FILES = ['index.html', 'css/styles.css', 'js/core.js', 'js/app.js', 'js/vendor/qrcode.js', 'manifest.webmanifest', 'icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

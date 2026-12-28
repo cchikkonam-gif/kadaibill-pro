@@ -1,4 +1,4 @@
-# KadaiBill Pro v3.2 — Kadai billing, phone-laye easy
+# KadaiBill Pro v4.0 — Kadai billing, phone-laye easy
 
 **Developed by Thulasidhas**
 
@@ -6,7 +6,7 @@ Professional shop billing software — Vyapar/Khatabook feel, phone-laye. Client
 
 **Live demo:** https://kadaibill-pro.onrender.com · https://cchikkonam-gif.github.io/kadaibill-pro/
 
-## Enna irukku (v3.2 — UI/UX redesign + screenshot fix + loading animation)
+## Enna irukku (v4.0 — khata two-action + full UI/UX change + money reconciliation)
 
 - **Dashboard Pro** — inniki sales, month sales, yesterday growth %, top customer, receivable (khata) / payable (supplier), Cash/UPI/Khata split, low-stock + expiry alerts, 7-day chart, recent bills, **global search** (product/customer/bill), backup reminder
 - **Billing (POS)** — product tap, favourite/recent row, category chips, search, barcode/code search (camera scan browser support irundha mattum), discount ₹/%, GST, customer select, hold/resume, repeat last bill
@@ -31,7 +31,7 @@ Professional shop billing software — Vyapar/Khatabook feel, phone-laye. Client
 - Shop type presets — Tea Kadai, Grocery, Hotel, Salon, Mobile Shop SAMPLE products
 - **Product photos** — ella SAMPLE product-kum real photo (img/ folder, offline, credits `img/CREDITS.md`). Owner product add/edit-la gallery/camera photo podalaam, remove-um pannalaam; photo illana colour + first letter varum
 - **Complete CRUD** — customer/supplier/staff/expense edit+delete, purchase delete (stock reverse), estimate edit/copy/validity, khata statement, supplier ledger, return receipt, report share/print + date presets, day-close date + opening cash + counted cash difference, price labels print, reorder list share, audit search + CSV, table transfer/clear, card payment, split-la card-um, order type + delivery charge, round-off total
-- v1/v2/v3 data automatic-a v3.2-ku migrate aagum, data pogadhu. Corrupt data vandha app crash aagadhu, safe copy vechitu fresh load aagum; thappaana backup file import panna data wipe aagadhu
+- v1..v3.2 data automatic-a v4.0-ku migrate aagum, data pogadhu. Corrupt data vandha app crash aagadhu, safe copy vechitu fresh load aagum; thappaana backup file import panna data wipe aagadhu
 
 ## Eppadi use panna
 
@@ -66,3 +66,32 @@ Tests: `node --test tests/core.test.js tests/qa.test.js` + `node tests/dom-smoke
 - **Khata advance** — baaki vida adhigam pay panna "Advance balance" green-la varum, negative ₹ varadhu; adutha khata bill-la advance adjust aagum. Supplier-kum "Advance paid".
 - **UI/UX redesign** — Vyapar/Zoho feel, dashboard hierarchy, khata/supplier colour coding, app-oda own confirm dialog (browser dialog illa).
 - **Loading animation** — splash logo (receipt draw + rupee coin bounce + shimmer), skeleton cards, screen/modal transition, success tick draw, button spinner. Reduced-motion ON-na animation off.
+
+## v4.0 — Khata eppadi use panna (Khatabook style, romba easy)
+
+Customer page-la **rendu periya button** irukku:
+
+- **+ Baaki Add (கடன் சேர்)** — customer kadan vaangina amount podunga. Baaki **add (+)** aagum.
+  Example: Baaki ₹500 irukku, ₹200 kadan add panna → pudhu baaki **₹700**.
+- **− Payment Received (பணம் வந்தது)** — customer amount kudutha podunga. Baaki-la irundhu **minus (−)** aagum.
+  Example: Baaki ₹500, customer ₹200 kudutha → pudhu baaki **₹300**.
+  Baaki vida adhigam kudutha (₹500 baaki, ₹600 kudutha) → baaki settle + **₹100 Advance balance** green-la varum, adutha bill-la adjust aagum.
+
+Amount type pannum bodhe **live preview** varum: "Baaki ₹500 − ₹200 payment = Baaki ₹300".
+Customer add pannum bodhu **Opening Baaki** (pazhaya kadan) podalaam. Ledger-la ovvoru entry-um
+**+ red (baaki)** / **− green (payment)**, running baaki oda varum. Thappaana entry-a **✎ edit / 🗑 delete**
+pannalaam, balance automatic-a recalc aagum (mismatch fix).
+Supplier-kum adhe: **+ Purchase Baaki** / **− Payment Paid**, opening payable, ledger edit/delete.
+
+## v4.0 mismatch fix list
+
+- 7-day chart returns subtract pannama irundhadhu — ippo dashboard/report/day-close chart ellame ore total.
+- Day-close cash-in-hand-la UPI/card expense + UPI supplier payment-um cash-la count aachu — ippo **cash mattum** drawer-la count aagum.
+- Day-close khata given return subtract panni net-a vandhadhu — ippo bill khata + baaki add **gross**, collected thaniya.
+- Staff sales / top customer returns adjust aagala — ippo subtract aagum.
+- Return refund-la delivery charge-um serndhu vandhadhu — ippo porul amount mattum refund.
+- Profit-la delivery charge / round-off varala — ippo serndhu varum.
+- Dashboard collect = positive baaki mattum, advance thaniya; payable-um adhe. Hand-calculated day scenario test-la
+  dashboard = report = day-close = khata = supplier ella total-um match (tests/v4.test.js).
+- **UI/UX full change** — deep teal/emerald + amber, warm off-white, dashboard hero-la Collect/Payable chips,
+  bottom nav naduvula periya Billing button, khata customer page hero balance + rendu periya action button.

@@ -1,4 +1,4 @@
-/* KadaiBill Pro v3.2 — app logic. Developed by Thulasidhas. Data: this device only (localStorage). */
+/* KadaiBill Pro v4.0 — app logic. Developed by Thulasidhas. Data: this device only (localStorage). */
 (function () {
   'use strict';
   var C = window.SBPCore;
@@ -33,7 +33,9 @@
       tables:'Tables / KOT', staff:'Staff', audit:'Audit Log', monthSales:'Month Sales',
       vsYesterday:'Vs Yesterday', topCustomer:'Top Customer', receivable:'Receivable (Khata)',
       payable:'Payable (Supplier)', expiryAlert:'Expiry Alert', splitPay:'Split Pay',
-      estimate:'Estimate', loyaltyUse:'Loyalty points use', orderType:'Order Type' },
+      estimate:'Estimate', loyaltyUse:'Loyalty points use', orderType:'Order Type',
+      baakiAdd:'Baaki Add', baakiAddSub:'Credit add / கடன் சேர்', paymentReceivedBtn:'Payment Received',
+      paymentReceivedSub:'Amount given, minus from baaki', openingBaaki:'Opening Baaki ₹ (old due, else 0)' },
     ta: { today:'இன்று', todaySales:'இன்றைய விற்பனை', bills:'பில்கள்', profit:'லாபம்', cash:'ரொக்கம்', khata:'கடன்',
       newBill:'புது பில்', addProduct:'பொருள் சேர்', reports:'அறிக்கை', khataDue:'கடன் வசூலிக்க வேண்டியது',
       view:'பார்', lowStock:'ஸ்டாக் குறைவு', last7:'கடந்த 7 நாள் விற்பனை', recentBills:'சமீப பில்கள்', viewAll:'எல்லாம் பார்',
@@ -60,7 +62,9 @@
       tables:'மேசை / KOT', staff:'ஊழியர்', audit:'பதிவு', monthSales:'மாத விற்பனை',
       vsYesterday:'நேற்றை விட', topCustomer:'முதன்மை வாடிக்கையாளர்', receivable:'வசூலிக்க வேண்டியது',
       payable:'கொடுக்க வேண்டியது', expiryAlert:'காலாவதி எச்சரிக்கை', splitPay:'பிரித்து கட்டு',
-      estimate:'மதிப்பீடு', loyaltyUse:'புள்ளிகள் பயன்படுத்து', orderType:'ஆர்டர் வகை' }
+      estimate:'மதிப்பீடு', loyaltyUse:'புள்ளிகள் பயன்படுத்து', orderType:'ஆர்டர் வகை',
+      baakiAdd:'கடன் சேர்', baakiAddSub:'Baaki add aagum (+)', paymentReceivedBtn:'பணம் வந்தது',
+      paymentReceivedSub:'கொடுத்த பணம், பாக்கியில் minus ஆகும்', openingBaaki:'பழைய பாக்கி ₹ (இல்லனா 0)' }
   };
   var CAT_COLORS = { 'Tea & Snacks':'#f97316', 'Grocery':'#159947', 'Drinks':'#175cd3',
     'Household':'#9333ea', 'Services':'#db2777', 'Other':'#64748b' };
@@ -116,6 +120,22 @@
   function balShort(balance) {
     var st = C.balanceState(balance);
     return st.kind === 'settled' ? 'settled' : st.kind === 'advance' ? 'advance' : 'baaki';
+  }
+  function custBal(c) {
+    if (!c) return { balance: 0, due: 0, advance: 0 };
+    return C.khataBalance(c.id, state.bills, state.payments, state.returns,
+      { openingBalance: c.openingBalance, openingAt: c.createdAt, adjustments: state.khataAdjustments });
+  }
+  function custBalById(id) {
+    return custBal(state.customers.filter(function (c) { return c.id === id; })[0]);
+  }
+  function supBal(x) {
+    if (!x) return { balance: 0, due: 0, advance: 0 };
+    return C.supplierBalance(x.id, state.purchases, state.supplierPayments,
+      { openingBalance: x.openingBalance, openingAt: x.createdAt, adjustments: state.supplierAdjustments });
+  }
+  function supBalById(id) {
+    return supBal(state.suppliers.filter(function (x) { return x.id === id; })[0]);
   }
   function toast(msg) { var el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
     clearTimeout(el._t); el._t = setTimeout(function () { el.classList.add('hidden'); }, 2600); }
@@ -193,7 +213,7 @@
   }
   function totalKhataDue() {
     return C.round2(state.customers.reduce(function (s, c) {
-      return s + Math.max(0, C.khataBalance(c.id, state.bills, state.payments, state.returns).balance); }, 0));
+      return s + Math.max(0, custBal(c).balance); }, 0));
   }
   function renderDashboard() {
     var today = new Date();
@@ -208,6 +228,7 @@
     $('dashUpi').textContent = money(rep.upi);
     $('dashCredit').textContent = money(rep.credit);
     $('dashKhataDue').textContent = money(totalKhataDue());
+    $('dashCollectChip').textContent = money(totalKhataDue());
     var dsAdv = C.dashboardStats(state);
     $('dashAdvance').classList.toggle('hidden', !dsAdv.customerAdvance);
     $('dashAdvance').textContent = dsAdv.customerAdvance ? 'Customer advance: ' + money(dsAdv.customerAdvance) : '';
@@ -217,7 +238,7 @@
     $('lowStockList').innerHTML = low.slice(0, 6).map(function (p) {
       return '<div class="row"><span>' + esc(p.name) + '</span><span class="stock-low">' +
         esc(p.stock) + ' left</span></div>'; }).join('');
-    $('homeChart').innerHTML = chartHTML(C.last7Days(state.bills));
+    $('homeChart').innerHTML = chartHTML(C.last7Days(state.bills, null, state.returns));
     var recent = state.bills.slice(-5).reverse();
     var ds = C.dashboardStats(state);
     $('dashMonth').textContent = money(ds.month.total);
@@ -226,6 +247,7 @@
     $('dashTopCustomer').textContent = ds.topCustomer ? ds.topCustomer.name + ' ' + money(ds.topCustomer.total) : '—';
     $('dashReceivable').textContent = money(ds.receivable);
     $('dashPayable').textContent = money(ds.payable);
+    $('dashPayableChip').textContent = money(ds.payable);
     $('expiryCard').classList.toggle('hidden', !ds.expiry.length);
     $('expiryCount').textContent = ds.expiry.length;
     $('expiryList').innerHTML = ds.expiry.slice(0, 6).map(function (x) {
@@ -447,7 +469,7 @@
       var cust = state.customers.filter(function (c) { return c.id === $('billCustomer').value; })[0];
       $('payTitle').textContent = 'Khata — ' + (cust ? cust.name : '');
       $('confirmPay').textContent = 'Add to Khata';
-      var bal = cust ? C.khataBalance(cust.id, state.bills, state.payments, state.returns).balance : 0;
+      var bal = cust ? custBal(cust).balance : 0;
       $('payNote').textContent = 'Ippo pay panna thevai illa. ' + (cust ? cust.name : '') +
         ' khata-la ' + money(r.total) + ' add aagum. ' +
         (bal < 0 ? 'Advance ' + money(-bal) + ' irukku, indha bill-la adjust aagum.'
@@ -667,15 +689,18 @@
   function renderCustomers() {
     var prevCust = $('billCustomer').value;
     $('billCustomer').innerHTML = '<option value="">Walk-in customer</option>' + state.customers.map(function (c) {
-      var bal = C.khataBalance(c.id, state.bills, state.payments, state.returns).balance;
+      var bal = custBal(c).balance;
       return '<option value="' + esc(c.id) + '">' + esc(c.name) + (bal !== 0 ? ' (' + balText(bal).toLowerCase() + ')' : '') + '</option>';
     }).join('');
     if (prevCust && state.customers.some(function (c) { return c.id === prevCust; })) $('billCustomer').value = prevCust;
     $('khataTotalDue').textContent = money(totalKhataDue());
+    var advTotal = C.round2(state.customers.reduce(function (sum, c) { return sum + custBal(c).advance; }, 0));
+    $('khataAdvanceTotal').classList.toggle('hidden', !advTotal);
+    $('khataAdvanceTotal').textContent = advTotal ? 'Customer advance (separate): ' + money(advTotal) : '';
     var q = ($('customerSearch').value || '').trim().toLowerCase();
     var rows = state.customers.filter(function (c) {
       return !q || c.name.toLowerCase().includes(q) || String(c.phone || '').includes(q); })
-      .map(function (c) { return { c: c, bal: C.khataBalance(c.id, state.bills, state.payments, state.returns) }; })
+      .map(function (c) { return { c: c, bal: custBal(c) }; })
       .sort(function (a, b) { return b.bal.balance - a.bal.balance; });
     $('customerList').innerHTML = rows.length ? rows.map(function (r) {
       return '<div class="item" data-khata="' + esc(r.c.id) + '"><div class="avatar">' +
@@ -688,27 +713,107 @@
         '</div></div>';
     }).join('') : '<p class="empty">No customers yet. Add a customer, then bill on Khata.</p>';
   }
+  var khataMode = 'payment', supplierMode = 'payment', supplierId = null;
+  function ledgerRowsHTML(ledger, scope) {
+    return ledger.length ? ledger.map(function (r) {
+      var editBtns = r.editable
+        ? '<span class="ledger-actions"><button class="mini-btn" data-ledger-edit="' + scope + ':' + esc(r.kind) + ':' + esc(r.id) + '" title="Edit entry">✎</button>' +
+          '<button class="mini-btn danger" data-ledger-del="' + scope + ':' + esc(r.kind) + ':' + esc(r.id) + '" title="Delete entry">🗑</button></span>'
+        : '';
+      return '<div class="row ledger-row"><span class="grow">' + esc(r.label) + '<small>' +
+        new Date(r.at).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }) +
+        ' · ' + balText(r.balanceAfter, scope === 'supplier' ? 'supplier' : '') + '</small></span>' +
+        '<span class="' + (r.type === 'credit' ? 'plus' : 'minus') + '">' +
+        (r.type === 'credit' ? '+' : '−') + money(r.amount) + '</span>' + editBtns + '</div>';
+    }).join('') : '<p class="empty">Entries illa. Mela Baaki Add illa Payment podunga.</p>';
+  }
+  function previewText(balance, mode, amount, kind) {
+    var amt = Math.max(0, Number(amount) || 0);
+    if (!(amt > 0)) return 'Amount podunga, pudhu baaki inga theriyum.';
+    var pv = C.khataPreview(balance, mode, amt);
+    var before = balText(pv.before, kind), after = balText(pv.after, kind);
+    if (mode === 'baaki') return before + ' + ' + money(amt) + ' baaki = ' + after;
+    var extra = pv.advancePart > 0
+      ? ' (' + money(pv.settles) + ' baaki settle + ' + money(pv.advancePart) + ' advance)' : '';
+    return before + ' − ' + money(amt) + ' payment = ' + after + extra;
+  }
+  function setKhataMode(mode, keepAmount) {
+    khataMode = mode;
+    var f = $('khataPayForm');
+    field(f, 'mode').value = mode;
+    $('khataModeBaaki').classList.toggle('selected', mode === 'baaki');
+    $('khataModePayment').classList.toggle('selected', mode === 'payment');
+    $('khataAmountLabel').textContent = mode === 'baaki' ? 'Baaki amount ₹ (+ add aagum)' : 'Amount received ₹ (− minus aagum)';
+    $('khataMethodWrap').style.display = mode === 'baaki' ? 'none' : '';
+    $('khataSubmit').textContent = mode === 'baaki' ? '+ Baaki Add' : '− Payment Received (Minus)';
+    $('khataSubmit').className = 'btn big ' + (mode === 'baaki' ? 'baaki-submit' : 'primary');
+    if (!keepAmount) { $('khataAmount').value = ''; $('khataNote').value = '';
+      field(f, 'entryId').value = ''; field(f, 'entryKind').value = '';
+      $('khataCancelEdit').classList.add('hidden'); }
+    updateKhataPreview();
+  }
+  function updateKhataPreview() {
+    if (!khataCustomerId) return;
+    $('khataPreview').textContent = previewText(custBalById(khataCustomerId).balance,
+      khataMode, $('khataAmount').value, '');
+  }
   function openKhata(id) {
     khataCustomerId = id;
     var c = state.customers.filter(function (x) { return x.id === id; })[0];
     if (!c) return;
-    var bal = C.khataBalance(id, state.bills, state.payments, state.returns);
+    var bal = custBal(c);
     $('khataName').textContent = c.name;
-    $('khataPhone').textContent = c.phone || '';
+    $('khataAvatar').textContent = c.name.charAt(0).toUpperCase();
+    $('khataPhone').textContent = (c.phone || '') + (c.points ? ' · ' + c.points + ' loyalty pts' : '');
     var bst = C.balanceState(bal.balance);
-    $('khataBalanceLabel').textContent = bst.kind === 'advance' ? 'Advance balance' :
-      bst.kind === 'settled' ? 'Settled' : t('balanceDue');
+    $('khataBalanceLabel').textContent = bst.kind === 'advance' ? 'Advance balance (customer panam namma kitta)' :
+      bst.kind === 'settled' ? 'Settled — baaki illa' : 'Baaki (collect pannanum)';
     $('khataBalance').textContent = money(bst.amount);
     $('khataBalanceBox').className = 'khata-balance ' + bst.kind;
-    var ledger = C.customerLedger(id, state.bills, state.payments, state.returns).slice().reverse();
-    $('khataLedger').innerHTML = ledger.length ? ledger.map(function (r) {
-      return '<div class="row"><span>' + esc(r.label) + '<small>' +
-        new Date(r.at).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit' }) +
-        ' · ' + balText(r.balanceAfter) + '</small></span>' +
-        '<span class="' + (r.type === 'credit' ? 'plus' : 'minus') + '">' +
-        (r.type === 'credit' ? '+' : '−') + money(r.amount) + '</span></div>';
-    }).join('') : '<p class="empty">No khata entries yet.</p>';
+    var ledger = C.customerLedger(id, state.bills, state.payments, state.returns,
+      { openingBalance: c.openingBalance, openingAt: c.createdAt, adjustments: state.khataAdjustments }).slice().reverse();
+    $('khataLedger').innerHTML = ledgerRowsHTML(ledger, 'customer');
+    setKhataMode(bal.balance > 0 ? 'payment' : 'baaki');
     $('khataModal').classList.remove('hidden');
+  }
+  function setSupplierMode(mode, keepAmount) {
+    supplierMode = mode;
+    var f = $('supplierPayForm');
+    field(f, 'mode').value = mode;
+    $('supplierModeBaaki').classList.toggle('selected', mode === 'baaki');
+    $('supplierModePayment').classList.toggle('selected', mode === 'payment');
+    $('supplierAmountLabel').textContent = mode === 'baaki' ? 'Purchase baaki ₹ (+ payable add)' : 'Amount paid ₹ (− minus aagum)';
+    $('supplierMethodWrap').style.display = mode === 'baaki' ? 'none' : '';
+    $('supplierSubmit').textContent = mode === 'baaki' ? '+ Purchase Baaki Add' : '− Payment Paid (Minus)';
+    $('supplierSubmit').className = 'btn big ' + (mode === 'baaki' ? 'baaki-submit' : 'primary');
+    if (!keepAmount) { $('supplierAmount').value = ''; $('supplierNote').value = '';
+      field(f, 'entryId').value = ''; field(f, 'entryKind').value = '';
+      $('supplierCancelEdit').classList.add('hidden'); }
+    updateSupplierPreview();
+  }
+  function updateSupplierPreview() {
+    if (!supplierId) return;
+    $('supplierPreview').textContent = previewText(supBalById(supplierId).balance,
+      supplierMode, $('supplierAmount').value, 'supplier');
+  }
+  function openSupplier(id) {
+    supplierId = id;
+    var x = state.suppliers.filter(function (v) { return v.id === id; })[0];
+    if (!x) return;
+    var bal = supBal(x);
+    $('supplierName').textContent = x.name;
+    $('supplierAvatar').textContent = x.name.charAt(0).toUpperCase();
+    $('supplierPhone').textContent = x.phone || '';
+    var bst = C.balanceState(bal.balance);
+    $('supplierBalanceLabel').textContent = bst.kind === 'advance' ? 'Advance paid (supplier kitta namma panam)' :
+      bst.kind === 'settled' ? 'Settled — payable illa' : 'Payable baaki (kudukkanum)';
+    $('supplierBalance').textContent = money(bst.amount);
+    $('supplierBalanceBox').className = 'khata-balance ' + bst.kind;
+    var ledger = C.supplierLedger(id, state.purchases, state.supplierPayments,
+      { openingBalance: x.openingBalance, openingAt: x.createdAt, adjustments: state.supplierAdjustments }).slice().reverse();
+    $('supplierLedger').innerHTML = ledgerRowsHTML(ledger, 'supplier');
+    setSupplierMode(bal.balance > 0 ? 'payment' : 'baaki');
+    $('supplierModal').classList.remove('hidden');
   }
 
   /* ---------- History / reports / expenses / day close ---------- */
@@ -759,6 +864,9 @@
       .forEach(function (b) { var k = b.cashier || 'Owner';
         byStaff[k] = byStaff[k] || { bills: 0, total: 0 }; byStaff[k].bills++;
         byStaff[k].total = C.round2(byStaff[k].total + (Number(b.total) || 0)); });
+    state.returns.filter(function (r) { return C.inRange(r.createdAt, from, to); })
+      .forEach(function (r) { var k = r.cashier || 'Owner';
+        if (byStaff[k]) byStaff[k].total = C.round2(byStaff[k].total - (Number(r.amount) || 0)); });
     $('staffSales').innerHTML = Object.keys(byStaff).length ? Object.keys(byStaff).map(function (k) {
       return '<div class="item"><div class="grow"><div class="i-name">' + esc(k) + '</div><div class="i-sub">' +
         byStaff[k].bills + ' bills</div></div><div class="i-amt">' + money(byStaff[k].total) + '</div></div>';
@@ -770,7 +878,7 @@
     $('splitUpiBar').style.width = pct(rep.upi);
     $('splitCreditBar').style.width = pct(rep.credit);
     $('splitCardBar').style.width = pct(rep.card || 0);
-    $('reportChart').innerHTML = chartHTML(C.last7Days(state.bills));
+    $('reportChart').innerHTML = chartHTML(C.last7Days(state.bills, null, state.returns));
     $('topProducts').innerHTML = rep.topProducts.length ? rep.topProducts.map(function (p) {
       return '<div class="item"><div class="grow"><div class="i-name">' + esc(p.name) +
         '</div><div class="i-sub">' + p.qty + ' sold</div></div><div class="i-amt">' + money(p.amount) + '</div></div>';
@@ -796,7 +904,8 @@
       dc.date.toLocaleDateString('en-IN'), '----------------',
       'Bills: ' + dc.billCount + (dc.voidCount ? ' (void ' + dc.voidCount + ')' : ''),
       'Total Sales: ' + money(dc.totalSales), 'Cash: ' + money(dc.cash), 'UPI: ' + money(dc.upi),
-      'Khata given: ' + money(dc.creditGiven), 'Khata collected: ' + money(dc.creditCollected),
+      'Khata given: ' + money(dc.creditGiven) + ' (bill ' + money(dc.billKhataGiven) + ' + baaki add ' + money(dc.manualBaakiGiven) + ')',
+      'Khata collected (minus): ' + money(dc.creditCollected),
       'Expenses: ' + money(dc.expenses),
       'Profit: ' + (dc.profit != null ? money(dc.profit) : '—'),
       'Net Profit: ' + (dc.netProfit != null ? money(dc.netProfit) : '—'),
@@ -810,7 +919,8 @@
     var date = C.parseDate($('dayCloseDate').value) || new Date();
     return C.dayClose(state.bills, state.payments, state.expenses, date, state.returns, {
       openingCash: Number($('openingCash').value) || 0,
-      supplierPayments: state.supplierPayments, purchases: state.purchases });
+      supplierPayments: state.supplierPayments, purchases: state.purchases,
+      khataAdjustments: state.khataAdjustments });
   }
   function renderDayClose() {
     var dc = currentDayClose();
@@ -826,8 +936,8 @@
       kv('Bills', dc.billCount + (dc.voidCount ? ' (void ' + dc.voidCount + ')' : '')) +
       kv('Total Sales', money(dc.totalSales), true) +
       kv('Cash', money(dc.cash)) + kv('UPI', money(dc.upi)) +
-      kv('Khata given today', money(dc.creditGiven)) +
-      kv('Khata collected today', money(dc.creditCollected)) +
+      kv('Khata given today (bill + baaki add)', money(dc.creditGiven)) +
+      kv('Khata collected today (minus)', money(dc.creditCollected)) +
       kv('Expenses', money(dc.expenses)) +
       kv('Profit', dc.profit != null ? money(dc.profit) : '—') +
       kv('Net Profit', dc.netProfit != null ? money(dc.netProfit) : '—', true) +
@@ -919,13 +1029,13 @@
     $('purchaseRows').innerHTML = existingRows.length
       ? existingRows.map(function (r) { return purchaseRowHTML(r); }).join('') : purchaseRowHTML();
     $('supplierList').innerHTML = state.suppliers.length ? state.suppliers.map(function (x) {
-      var bal = C.supplierBalance(x.id, state.purchases, state.supplierPayments);
+      var bal = supBal(x);
       return '<div class="item"><div class="avatar">' + esc(x.name.charAt(0).toUpperCase()) + '</div>' +
         '<div class="grow"><div class="i-name">' + esc(x.name) + '</div><div class="i-sub">' +
         esc(x.phone || 'No phone') + ' · Purchased ' + money(bal.purchased) + ' · Paid ' + money(bal.paid) + '</div></div>' +
         '<div class="i-amt ' + (bal.balance > 0 ? 'due' : 'settled') + '">' + money(Math.abs(bal.balance)) +
         '<small>' + (bal.balance > 0 ? 'payable baaki' : bal.balance < 0 ? 'advance paid' : 'settled') + '</small></div>' +
-        '<div class="item-actions"><button class="mini-btn" data-sup-pay="' + esc(x.id) + '">Pay</button>' +
+        '<div class="item-actions"><button class="mini-btn" data-sup-open="' + esc(x.id) + '">Baaki / Pay</button>' +
         '<button class="mini-btn" data-sup-ledger="' + esc(x.id) + '">Ledger</button>' +
         '<button class="mini-btn" data-sup-edit="' + esc(x.id) + '">Edit</button>' +
         '<button class="mini-btn danger" data-sup-del="' + esc(x.id) + '">Del</button></div>' +
@@ -1121,7 +1231,7 @@
       .slice(0, 4).forEach(function (c) {
         out.push('<div class="item" data-khata="' + esc(c.id) + '"><div class="grow"><div class="i-name">' + esc(c.name) +
           '</div><div class="i-sub">Customer · baaki ' +
-          balText(C.khataBalance(c.id, state.bills, state.payments, state.returns).balance) + '</div></div></div>'); });
+          balText(custBal(c).balance) + '</div></div></div>'); });
     C.searchBills(state.bills.slice().reverse(), q).slice(0, 4).forEach(function (b) {
       out.push('<div class="item" data-receipt="' + esc(b.id) + '"><div class="grow"><div class="i-name">' +
         esc(b.billNo) + '</div><div class="i-sub">Bill · ' + money(b.total) + '</div></div></div>'); });
@@ -1218,6 +1328,52 @@
           $('stockTitle').textContent = sp.name + ' — Stock';
           $('stockCurrent').textContent = sp.stock != null ? sp.stock : 'not tracked';
           $('stockModal').classList.remove('hidden'); } return; }
+      if ((el = e.target.closest('[data-ledger-edit]')) || (el = e.target.closest('[data-ledger-del]'))) {
+        var isDel = !!e.target.closest('[data-ledger-del]');
+        var parts = (isDel ? el.dataset.ledgerDel : el.dataset.ledgerEdit).split(':');
+        var scope = parts[0], kind = parts[1], entryId = parts.slice(2).join(':');
+        var isCust = scope === 'customer';
+        var rows = isCust
+          ? (kind === 'baaki' ? state.khataAdjustments : state.payments)
+          : (kind === 'baaki' ? state.supplierAdjustments : state.supplierPayments);
+        var entry = rows.filter(function (x) { return x.id === entryId; })[0];
+        if (!entry) return;
+        if (isDel) {
+          if (!(await appConfirm('Indha entry delete pannava? ' +
+              (kind === 'baaki' ? 'Baaki ' : 'Payment ') + money(entry.amount) +
+              ' — balance automatic-a recalc aagum.'))) return;
+          if (isCust && kind === 'baaki') state.khataAdjustments = state.khataAdjustments.filter(function (x) { return x.id !== entryId; });
+          else if (isCust) state.payments = state.payments.filter(function (x) { return x.id !== entryId; });
+          else if (kind === 'baaki') state.supplierAdjustments = state.supplierAdjustments.filter(function (x) { return x.id !== entryId; });
+          else state.supplierPayments = state.supplierPayments.filter(function (x) { return x.id !== entryId; });
+          audit('ledger-delete', scope + ' ' + kind + ' ' + money(entry.amount));
+          save(); renderAll();
+          if (isCust) openKhata(khataCustomerId); else openSupplier(supplierId);
+          toast('Entry delete aayiduchu, balance recalc aayiduchu');
+          return;
+        }
+        // Edit: load into the two-action form, save updates same entry.
+        if (isCust) {
+          setKhataMode(kind === 'baaki' ? 'baaki' : 'payment', true);
+          var kf = $('khataPayForm');
+          field(kf, 'entryId').value = entry.id; field(kf, 'entryKind').value = kind;
+          $('khataAmount').value = entry.amount; $('khataNote').value = entry.note || '';
+          if (kind === 'payment') $('khataMethod').value = entry.method || 'cash';
+          $('khataCancelEdit').classList.remove('hidden');
+          $('khataSubmit').textContent = 'Entry Update Save';
+          updateKhataPreview(); $('khataAmount').focus();
+        } else {
+          setSupplierMode(kind === 'baaki' ? 'baaki' : 'payment', true);
+          var sf2 = $('supplierPayForm');
+          field(sf2, 'entryId').value = entry.id; field(sf2, 'entryKind').value = kind;
+          $('supplierAmount').value = entry.amount; $('supplierNote').value = entry.note || '';
+          if (kind === 'payment') $('supplierMethod').value = entry.method || 'cash';
+          $('supplierCancelEdit').classList.remove('hidden');
+          $('supplierSubmit').textContent = 'Entry Update Save';
+          updateSupplierPreview(); $('supplierAmount').focus();
+        }
+        return; }
+      if ((el = e.target.closest('[data-sup-open]'))) { openSupplier(el.dataset.supOpen); return; }
       if ((el = e.target.closest('[data-khata]'))) { openKhata(el.dataset.khata); return; }
       if ((el = e.target.closest('[data-receipt]'))) {
         var b = state.bills.filter(function (x) { return x.id === el.dataset.receipt; })[0];
@@ -1258,7 +1414,7 @@
       if ((el = e.target.closest('[data-cust-del]'))) {
         var cd = state.customers.filter(function (x) { return x.id === el.dataset.custDel; })[0];
         if (!cd) return;
-        var cbal = C.khataBalance(cd.id, state.bills, state.payments, state.returns).balance;
+        var cbal = custBal(cd).balance;
         if (cbal !== 0) { toast(balText(cbal) + ' irukku — settle pannina dhaan delete'); return; }
         if (await appConfirm(cd.name + ' delete pannava? Pazhaya bills safe.')) {
           state.customers = state.customers.filter(function (x) { return x.id !== cd.id; });
@@ -1276,33 +1432,20 @@
         if (se) { var sf = $('supplierForm'); field(sf,'supplierId').value = se.id;
           field(sf,'name').value = se.name; sf.phone.value = se.phone || '';
           sf.gstin.value = se.gstin || ''; sf.address.value = se.address || '';
+          sf.openingBalance.value = se.openingBalance || 0;
           $('supplierFormTitle').textContent = 'Edit Supplier';
           sf.scrollIntoView({ behavior: 'smooth' }); }
         return; }
       if ((el = e.target.closest('[data-sup-del]'))) {
         var sd = state.suppliers.filter(function (x) { return x.id === el.dataset.supDel; })[0];
         if (!sd) return;
-        var sbal = C.supplierBalance(sd.id, state.purchases, state.supplierPayments).balance;
+        var sbal = supBal(sd).balance;
         if (sbal !== 0) { toast(balText(sbal, 'supplier') + ' irukku — settle pannina dhaan delete'); return; }
         if (await appConfirm(sd.name + ' delete pannava? Purchase history safe.')) {
           state.suppliers = state.suppliers.filter(function (x) { return x.id !== sd.id; });
           audit('supplier-delete', sd.name); save(); renderAll(); }
         return; }
-      if ((el = e.target.closest('[data-sup-ledger]'))) {
-        var sl = state.suppliers.filter(function (x) { return x.id === el.dataset.supLedger; })[0];
-        if (sl) {
-          var lb = C.supplierBalance(sl.id, state.purchases, state.supplierPayments);
-          var lines = [state.settings.shopName, 'Supplier Ledger — ' + sl.name, '----------------'];
-          state.purchases.filter(function (x) { return x.supplierId === sl.id; }).forEach(function (x) {
-            lines.push(x.purchaseNo + ' ' + new Date(x.createdAt).toLocaleDateString('en-IN') +
-              ' Purchase ' + money(x.total) + ' Paid ' + money(x.paid)); });
-          state.supplierPayments.filter(function (x) { return x.supplierId === sl.id; }).forEach(function (x) {
-            lines.push(new Date(x.createdAt).toLocaleDateString('en-IN') + ' Payment ' + money(x.amount)); });
-          lines.push('----------------', 'Purchased: ' + money(lb.purchased),
-            'Paid: ' + money(lb.paid), balText(lb.balance, 'supplier'));
-          showTextReceipt(lines.join('\n'));
-        }
-        return; }
+      if ((el = e.target.closest('[data-sup-ledger]'))) { openSupplier(el.dataset.supLedger); return; }
       if ((el = e.target.closest('[data-pur-del]'))) {
         var pd = state.purchases.filter(function (x) { return x.id === el.dataset.purDel; })[0];
         if (pd && await appConfirm(pd.purchaseNo + ' delete pannava? Stock-la irundhu purchase qty koraiyum.')) {
@@ -1318,19 +1461,7 @@
           $('staffFormTitle').textContent = 'Edit Staff (pudhu PIN podunga)';
           stf.scrollIntoView({ behavior: 'smooth' }); }
         return; }
-      if ((el = e.target.closest('[data-sup-pay]'))) {
-        var sup = state.suppliers.filter(function (x) { return x.id === el.dataset.supPay; })[0];
-        var bal = C.supplierBalance(sup.id, state.purchases, state.supplierPayments).balance;
-        var amtIn = await appPrompt(sup.name + ' — ' + balText(bal, 'supplier') + '. Evlo pay panreenga ₹?', Math.max(0, bal));
-        if (amtIn === null) return;
-        var amt = C.round2(Number(amtIn));
-        if (amt > Math.max(0, bal) && !(await appConfirm(
-            (bal > 0 ? 'Baaki ' + money(bal) + ' dhaan. Adhigam ' + money(amt - bal) + ' advance-a record pannava?'
-                     : 'Baaki illa. ' + money(amt) + ' advance-a record pannava?')))) return;
-        if (amt > 0) { state.supplierPayments.push({ id: uid('suppay'), supplierId: sup.id,
-          amount: amt, method: 'cash', createdAt: new Date().toISOString() });
-          audit('supplier-payment', sup.name + ' ' + money(amt)); save(); renderAll(); toast('Supplier payment record aayiduchu'); }
-        return; }
+      if ((el = e.target.closest('[data-sup-pay]'))) { openSupplier(el.dataset.supPay); return; }
       if ((el = e.target.closest('[data-est-share]'))) {
         var e1 = state.estimates.filter(function (x) { return x.id === el.dataset.estShare; })[0];
         if (e1) shareText(estimateText(e1), 'Estimate ' + e1.estimateNo); return; }
@@ -1499,7 +1630,8 @@
       field(f,'customerId').value = existing ? existing.id : '';
       if (existing) { field(f,'name').value = existing.name; f.phone.value = existing.phone || '';
         f.gstin.value = existing.gstin || ''; f.dueDate.value = existing.dueDate || '';
-        f.address.value = existing.address || ''; }
+        f.address.value = existing.address || '';
+        f.openingBalance.value = existing.openingBalance || 0; }
       $('customerModal').classList.remove('hidden');
     }
     window.__openCustomer = openCustomer;
@@ -1514,6 +1646,7 @@
       var c = { id: existingId || uid('cust'), name: field(f,'name').value.trim(),
         phone: f.phone.value.trim(), gstin: f.gstin.value.trim().toUpperCase(),
         dueDate: f.dueDate.value, address: f.address.value.trim(),
+        openingBalance: C.round2(Number(f.openingBalance.value) || 0),
         createdAt: new Date().toISOString() };
       if (!c.name) return;
       if (c.gstin && !/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(c.gstin)) {
@@ -1529,26 +1662,126 @@
       $('customerModal').classList.add('hidden'); renderAll();
       $('billCustomer').value = c.id; renderCart(); toast(c.name + ' save aayiduchu');
     };
+    $('khataModeBaaki').onclick = function () { setKhataMode('baaki'); $('khataAmount').focus(); };
+    $('khataModePayment').onclick = function () { setKhataMode('payment'); $('khataAmount').focus(); };
+    $('khataAmount').oninput = updateKhataPreview;
+    $('khataCancelEdit').onclick = function () { setKhataMode(khataMode); };
+    $('supplierModeBaaki').onclick = function () { setSupplierMode('baaki'); $('supplierAmount').focus(); };
+    $('supplierModePayment').onclick = function () { setSupplierMode('payment'); $('supplierAmount').focus(); };
+    $('supplierAmount').oninput = updateSupplierPreview;
+    $('supplierCancelEdit').onclick = function () { setSupplierMode(supplierMode); };
     $('khataPayForm').onsubmit = async function (e) {
       e.preventDefault();
+      if (busy) return;
       var amt = C.round2(Number(e.target.amount.value));
-      if (!(amt > 0) || !khataCustomerId) return;
-      var balNow = C.khataBalance(khataCustomerId, state.bills, state.payments, state.returns).balance;
-      if (amt > Math.max(0, balNow) && !(await appConfirm(
-          balNow > 0 ? 'Baaki ' + money(balNow) + ' dhaan. Adhigam ' + money(amt - balNow) + ' advance-a record pannava?'
-                     : 'Baaki illa. ' + money(amt) + ' advance-a record pannava?'))) return;
-      state.payments.push({ id: uid('pay'), customerId: khataCustomerId, amount: amt,
-        method: e.target.method.value, createdAt: new Date().toISOString() });
-      save(); e.target.reset(); renderAll(); openKhata(khataCustomerId);
-      toast('Payment record aayiduchu');
+      if (!(amt > 0) || !khataCustomerId) { toast('Amount podunga'); return; }
+      var mode = field(e.target, 'mode').value;
+      var editId = field(e.target, 'entryId').value;
+      var editKind = field(e.target, 'entryKind').value;
+      var note = e.target.note.value.trim();
+      if (editId) {
+        var rows = editKind === 'baaki' ? state.khataAdjustments : state.payments;
+        var entry = rows.filter(function (x) { return x.id === editId; })[0];
+        if (!entry) { toast('Entry kedaikkala'); return; }
+        entry.amount = amt; entry.note = note;
+        if (editKind === 'payment') entry.method = e.target.method.value;
+        audit('ledger-edit', 'customer ' + editKind + ' ' + money(amt));
+        busy = true; setTimeout(function () { busy = false; }, 500);
+        save(); renderAll(); openKhata(khataCustomerId);
+        toast('Entry update aayiduchu, balance recalc aayiduchu');
+        return;
+      }
+      if (mode === 'payment') {
+        var balNow = custBalById(khataCustomerId).balance;
+        if (amt > Math.max(0, balNow) && !(await appConfirm(
+            balNow > 0 ? 'Baaki ' + money(balNow) + ' settle aagum. Adhigam ' + money(amt - balNow) + ' advance-a record pannava?'
+                       : 'Baaki illa. ' + money(amt) + ' advance-a record pannava?'))) return;
+      }
+      busy = true; setTimeout(function () { busy = false; }, 500);
+      if (mode === 'baaki') {
+        state.khataAdjustments.push({ id: uid('kadj'), customerId: khataCustomerId,
+          amount: amt, note: note, createdAt: new Date().toISOString() });
+        audit('khata-baaki-add', money(amt));
+      } else {
+        state.payments.push({ id: uid('pay'), customerId: khataCustomerId, amount: amt,
+          method: e.target.method.value, note: note, createdAt: new Date().toISOString() });
+        audit('khata-payment', money(amt) + ' minus');
+      }
+      save(); renderAll(); openKhata(khataCustomerId);
+      toast(mode === 'baaki' ? 'Baaki add aayiduchu (+)' : 'Payment minus aayiduchu (−)');
+    };
+    $('supplierPayForm').onsubmit = async function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var amt = C.round2(Number(e.target.amount.value));
+      if (!(amt > 0) || !supplierId) { toast('Amount podunga'); return; }
+      var mode = field(e.target, 'mode').value;
+      var editId = field(e.target, 'entryId').value;
+      var editKind = field(e.target, 'entryKind').value;
+      var note = e.target.note.value.trim();
+      if (editId) {
+        var rows = editKind === 'baaki' ? state.supplierAdjustments : state.supplierPayments;
+        var entry = rows.filter(function (x) { return x.id === editId; })[0];
+        if (!entry) { toast('Entry kedaikkala'); return; }
+        entry.amount = amt; entry.note = note;
+        if (editKind === 'payment') entry.method = e.target.method.value;
+        audit('ledger-edit', 'supplier ' + editKind + ' ' + money(amt));
+        busy = true; setTimeout(function () { busy = false; }, 500);
+        save(); renderAll(); openSupplier(supplierId);
+        toast('Entry update aayiduchu, balance recalc aayiduchu');
+        return;
+      }
+      if (mode === 'payment') {
+        var balNow = supBalById(supplierId).balance;
+        if (amt > Math.max(0, balNow) && !(await appConfirm(
+            balNow > 0 ? 'Payable ' + money(balNow) + ' settle aagum. Adhigam ' + money(amt - balNow) + ' advance-a record pannava?'
+                       : 'Payable illa. ' + money(amt) + ' advance-a record pannava?'))) return;
+      }
+      busy = true; setTimeout(function () { busy = false; }, 500);
+      if (mode === 'baaki') {
+        state.supplierAdjustments.push({ id: uid('sadj'), supplierId: supplierId,
+          amount: amt, note: note, createdAt: new Date().toISOString() });
+        audit('supplier-baaki-add', money(amt));
+      } else {
+        state.supplierPayments.push({ id: uid('suppay'), supplierId: supplierId, amount: amt,
+          method: e.target.method.value, note: note, createdAt: new Date().toISOString() });
+        audit('supplier-payment', money(amt) + ' minus');
+      }
+      save(); renderAll(); openSupplier(supplierId);
+      toast(mode === 'baaki' ? 'Purchase baaki add aayiduchu (+)' : 'Payment minus aayiduchu (−)');
+    };
+    $('supplierStatement').onclick = function () {
+      var x = state.suppliers.filter(function (v) { return v.id === supplierId; })[0];
+      if (!x) return;
+      var bal = supBal(x);
+      var lines = [state.settings.shopName, 'Supplier Statement — ' + x.name, '----------------'];
+      C.supplierLedger(x.id, state.purchases, state.supplierPayments,
+        { openingBalance: x.openingBalance, openingAt: x.createdAt, adjustments: state.supplierAdjustments })
+        .forEach(function (r) {
+          lines.push(new Date(r.at).toLocaleDateString('en-IN') + ' ' + r.label + ' ' +
+            (r.type === 'credit' ? '+' : '−') + money(r.amount) + ' · ' + balText(r.balanceAfter, 'supplier')); });
+      lines.push('----------------', balText(bal.balance, 'supplier'), 'Nandri!');
+      showTextReceipt(lines.join('\n'));
+    };
+    $('supplierEdit').onclick = function () {
+      var x = state.suppliers.filter(function (v) { return v.id === supplierId; })[0];
+      if (!x) return;
+      $('supplierModal').classList.add('hidden'); goto('more', 'purchases');
+      var sf = $('supplierForm'); field(sf,'supplierId').value = x.id;
+      field(sf,'name').value = x.name; sf.phone.value = x.phone || '';
+      sf.gstin.value = x.gstin || ''; sf.address.value = x.address || '';
+      sf.openingBalance.value = x.openingBalance || 0;
+      $('supplierFormTitle').textContent = 'Edit Supplier';
+      sf.scrollIntoView({ behavior: 'smooth' });
     };
     $('khataStatement').onclick = function () {
       var c = state.customers.filter(function (x) { return x.id === khataCustomerId; })[0];
       if (!c) return;
-      var bal = C.khataBalance(c.id, state.bills, state.payments, state.returns);
+      var bal = custBal(c);
       var lines = [state.settings.shopName, 'Khata Statement — ' + c.name,
         c.phone || '', '----------------'];
-      C.customerLedger(c.id, state.bills, state.payments, state.returns).forEach(function (r) {
+      C.customerLedger(c.id, state.bills, state.payments, state.returns,
+        { openingBalance: c.openingBalance, openingAt: c.createdAt, adjustments: state.khataAdjustments }).forEach(function (r) {
         lines.push(new Date(r.at).toLocaleDateString('en-IN') + ' ' + r.label + ' ' +
           (r.type === 'credit' ? '+' : '−') + money(r.amount) + ' · ' + balText(r.balanceAfter)); });
       lines.push('----------------', balText(bal.balance) + (bal.balance < 0 ? ' (adutha bill-la adjust aagum)' : ''),
@@ -1558,7 +1791,7 @@
     $('khataRemind').onclick = function () {
       var c = state.customers.filter(function (x) { return x.id === khataCustomerId; })[0];
       if (!c) return;
-      var bal = C.khataBalance(c.id, state.bills, state.payments, state.returns).balance;
+      var bal = custBal(c).balance;
       if (bal <= 0) { toast(bal < 0 ? 'Advance ' + money(-bal) + ' irukku — reminder thevai illa' : 'Baaki illa, settled'); return; }
       shareText('Vanakkam ' + c.name + ', ' + state.settings.shopName + '-la unga khata baaki ' +
         money(bal) + '. Mudinja seekiram settle pannunga. Nandri!', 'Khata reminder');
@@ -1778,7 +2011,9 @@
       var f = e.target, sid = field(f,'supplierId').value;
       var sup = { id: sid || uid('sup'), name: field(f,'name').value.trim(),
         phone: f.phone.value.trim(), gstin: f.gstin.value.trim().toUpperCase(),
-        address: f.address.value.trim(), createdAt: new Date().toISOString() };
+        address: f.address.value.trim(),
+        openingBalance: C.round2(Number(f.openingBalance.value) || 0),
+        createdAt: new Date().toISOString() };
       if (!sup.name) return;
       var sidx = state.suppliers.findIndex(function (x) { return x.id === sup.id; });
       if (sidx >= 0) { sup.createdAt = state.suppliers[sidx].createdAt; state.suppliers[sidx] = sup;
@@ -1799,10 +2034,13 @@
       if (items.some(function (i) { return !(i.qty > 0) || i.purchasePrice < 0; })) {
         toast('Purchase qty / price sari illa'); return; }
       var total = C.purchaseTotal(items);
-      var paid = Math.max(0, Math.min(Number(e.target.paid.value) || 0, total));
+      var paidRaw = Math.max(0, Number(e.target.paid.value) || 0);
+      if (paidRaw > total) { toast('Paid amount purchase total vida adhigam — advance-na supplier page-la Payment Paid podunga'); return; }
+      var paid = paidRaw;
       state.purchases.push({ id: uid('pur'),
         purchaseNo: 'PUR' + String(state.settings.purchaseSeq++).padStart(4, '0'),
         supplierId: sup.id, supplierName: sup.name, items: items, total: total, paid: paid,
+        paidMethod: e.target.paidMethod.value,
         note: e.target.note.value.trim(), createdAt: new Date().toISOString() });
       state.products = C.applyPurchase(state.products, items);
       audit('purchase', sup.name + ' ' + money(total));

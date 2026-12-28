@@ -1,4 +1,4 @@
-/* KadaiBill Pro v3.2 — pure billing logic (browser + Node tests). Developed by Thulasidhas. */
+/* KadaiBill Pro v4.0 — pure billing logic (browser + Node tests). Developed by Thulasidhas. */
 (function (root, factory) {
   const api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -6,7 +6,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = '3.2';
+  const VERSION = '4.0';
   const UNITS = ['pc','kg','g','litre','ml','packet','box','dozen'];
   const CATEGORIES = ['Tea & Snacks', 'Grocery', 'Drinks', 'Household', 'Services', 'Other'];
   const EXPENSE_CATEGORIES = ['Stock Purchase', 'Rent', 'EB / Electricity', 'Salary', 'Transport', 'Other'];
@@ -220,7 +220,7 @@
       }
     });
     if (!known) return null;
-    return round2(p - (Number(bill.discountAmt) || 0));
+    return round2(p - (Number(bill.discountAmt) || 0) + (Number(bill.deliveryCharge) || 0) + (Number(bill.roundOffAmt) || 0));
   }
 
   function billPayments(b) {
@@ -283,88 +283,141 @@
     };
   }
 
-  function expenseTotal(expenses, fromDate, toDate) {
+  function expenseTotal(expenses, fromDate, toDate, method) {
     return round2((expenses || [])
-      .filter(function (e) { return inRange(e.createdAt, fromDate, toDate); })
+      .filter(function (e) { return inRange(e.createdAt, fromDate, toDate) &&
+        (!method || (e.method || 'cash') === method); })
       .reduce(function (s, e) { return s + (Number(e.amount) || 0); }, 0));
   }
 
-  // Khata: credit bills add dues, payments reduce. Void bills excluded.
-  function khataBalance(customerId, bills, payments, returns) {
-    const given = (bills || []).filter(function (b) {
+  // Khata (Khatabook flow): baaki ADD (+) increases due, payment received MINUS.
+  // Balance = opening baaki + credit bills + manual baaki entries
+  //           - payments received - khata returns.  >0 due, <0 advance.
+  function khataBalance(customerId, bills, payments, returns, extras) {
+    const ex = extras || {};
+    const opening = round2(ex.openingBalance);
+    const manual = (ex.adjustments || []).filter(function (a) { return a.customerId === customerId; })
+      .reduce(function (sum, a) { return sum + Math.max(0, num(a.amount)); }, 0);
+    const billCredit = (bills || []).filter(function (b) {
       return b.customerId === customerId && b.status !== 'void';
-    }).reduce(function (s, b) { return s + billPayments(b).credit; }, 0);
-    let paid = (payments || []).filter(function (p) { return p.customerId === customerId; })
-      .reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0);
-    paid += (returns || []).filter(function (r) {
+    }).reduce(function (sum, b) { return sum + billPayments(b).credit; }, 0);
+    let paid = (payments || []).filter(function (x) { return x.customerId === customerId; })
+      .reduce(function (sum, x) { return sum + Math.max(0, num(x.amount)); }, 0);
+    const retAdj = (returns || []).filter(function (r) {
       return r.customerId === customerId && r.refundMethod === 'khata';
-    }).reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0);
+    }).reduce(function (sum, r) { return sum + Math.max(0, num(r.amount)); }, 0);
+    paid += retAdj;
+    const given = round2(opening + manual + billCredit);
     const bal = round2(given - paid);
-    return { creditGiven: round2(given), collected: round2(paid), balance: bal,
+    return { openingBalance: opening, manualBaaki: round2(manual), billCredit: round2(billCredit),
+      creditGiven: given, collected: round2(paid), balance: bal,
       due: Math.max(0, bal), advance: Math.max(0, round2(-bal)) };
   }
+  // Live preview for the two big khata actions.
+  function khataPreview(balance, type, amount) {
+    const amt = Math.max(0, round2(amount));
+    const before = round2(balance);
+    const after = type === 'baaki' ? round2(before + amt) : round2(before - amt);
+    return { before: before, amount: amt, after: after,
+      beforeState: balanceState(before), afterState: balanceState(after),
+      settles: type === 'payment' && before > 0 ? Math.min(amt, before) : 0,
+      advancePart: type === 'payment' ? Math.max(0, round2(amt - Math.max(0, before))) : 0 };
+  }
 
-  function customerLedger(customerId, bills, payments, returns) {
+  function customerLedger(customerId, bills, payments, returns, extras) {
+    const ex = extras || {};
     const rows = [];
+    if (round2(ex.openingBalance) !== 0) {
+      rows.push({ id: 'opening-' + customerId, at: ex.openingAt || '1970-01-01T00:00:00.000Z',
+        type: 'credit', kind: 'opening', editable: false, label: 'Opening baaki',
+        amount: Math.abs(round2(ex.openingBalance)), signed: round2(ex.openingBalance) });
+    }
+    (ex.adjustments || []).forEach(function (a) {
+      if (a.customerId === customerId) rows.push({ id: a.id, at: a.createdAt, type: 'credit',
+        kind: 'baaki', editable: true, label: 'Baaki add' + (a.note ? ' — ' + a.note : ''),
+        amount: round2(a.amount), note: a.note || '' });
+    });
     (bills || []).forEach(function (b) {
       if (b.customerId === customerId && b.status !== 'void' && billPayments(b).credit > 0) {
-        rows.push({ at: b.createdAt, type: 'credit', label: 'Bill ' + b.billNo, amount: billPayments(b).credit });
+        rows.push({ id: b.id, at: b.createdAt, type: 'credit', kind: 'bill', editable: false,
+          label: 'Bill ' + b.billNo, amount: billPayments(b).credit });
       }
     });
-    (payments || []).forEach(function (p) {
-      if (p.customerId === customerId) {
-        rows.push({ at: p.createdAt, type: 'payment', label: 'Payment (' + (p.method || 'cash') + ')', amount: round2(p.amount) });
-      }
+    (payments || []).forEach(function (x) {
+      if (x.customerId === customerId) rows.push({ id: x.id, at: x.createdAt, type: 'payment',
+        kind: 'payment', editable: true, method: x.method || 'cash',
+        label: 'Payment received (' + (x.method || 'cash') + ')' + (x.note ? ' — ' + x.note : ''),
+        amount: round2(x.amount), note: x.note || '' });
     });
     (returns || []).forEach(function (r) {
       if (r.customerId === customerId && r.refundMethod === 'khata') {
-        rows.push({ at: r.createdAt, type: 'payment', label: 'Return ' + (r.billNo || ''), amount: round2(r.amount) });
+        rows.push({ id: r.id, at: r.createdAt, type: 'payment', kind: 'return', editable: false,
+          label: 'Return ' + (r.billNo || ''), amount: round2(r.amount) });
       }
     });
     rows.sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
     let run = 0;
     rows.forEach(function (r) {
-      run = round2(run + (r.type === 'credit' ? r.amount : -r.amount));
+      run = round2(run + (r.signed != null ? r.signed : r.type === 'credit' ? r.amount : -r.amount));
       r.balanceAfter = run;
     });
     return rows;
   }
 
-  // Day close / Z report for one date.
+  // Day close / Z report for one date. Cash-in-hand counts CASH only:
+  // opening + cash sales (net cash returns) + cash khata collected
+  // - cash expenses - cash supplier paid. UPI/card never touch the drawer.
   function dayClose(bills, payments, expenses, date, returns, extras) {
     const d = parseDate(date) || new Date();
     const rep = report(bills, d, d, returns);
-    const dayPays = (payments || []).filter(function (p) { return sameDay(p.createdAt, d); });
-    const collected = round2(dayPays.reduce(function (s, p) { return s + Math.max(0, num(p.amount)); }, 0));
-    const collectedCash = round2(dayPays.filter(function (p) { return (p.method || 'cash') === 'cash'; })
-      .reduce(function (s, p) { return s + Math.max(0, num(p.amount)); }, 0));
-    const exp = expenseTotal(expenses, d, d);
     const ex = extras || {};
-    const supplierPaidToday = round2(
-      (ex.supplierPayments || []).filter(function (p) { return sameDay(p.createdAt, d); })
-        .reduce(function (s, p) { return s + Math.max(0, num(p.amount)); }, 0) +
-      (ex.purchases || []).filter(function (p) { return sameDay(p.createdAt, d); })
-        .reduce(function (s, p) { return s + Math.max(0, num(p.paid)); }, 0));
+    const dayPays = (payments || []).filter(function (x) { return sameDay(x.createdAt, d); });
+    const collected = round2(dayPays.reduce(function (sum, x) { return sum + Math.max(0, num(x.amount)); }, 0));
+    const collectedCash = round2(dayPays.filter(function (x) { return (x.method || 'cash') === 'cash'; })
+      .reduce(function (sum, x) { return sum + Math.max(0, num(x.amount)); }, 0));
+    const billKhataGross = round2((bills || []).filter(function (b) {
+      return b.status !== 'void' && sameDay(b.createdAt, d);
+    }).reduce(function (sum, b) { return sum + billPayments(b).credit; }, 0));
+    const manualBaakiToday = round2((ex.khataAdjustments || [])
+      .filter(function (a) { return sameDay(a.createdAt, d); })
+      .reduce(function (sum, a) { return sum + Math.max(0, num(a.amount)); }, 0));
+    const exp = expenseTotal(expenses, d, d);
+    const expCash = expenseTotal(expenses, d, d, 'cash');
+    function paidSum(rows, cashOnly) {
+      return round2((rows || []).filter(function (x) {
+        return sameDay(x.createdAt, d) && (!cashOnly || (x.method || 'cash') === 'cash');
+      }).reduce(function (sum, x) { return sum + Math.max(0, num(x.amount)); }, 0));
+    }
+    function purchasePaidSum(cashOnly) {
+      return round2((ex.purchases || []).filter(function (x) {
+        return sameDay(x.createdAt, d) && (!cashOnly || (x.paidMethod || 'cash') === 'cash');
+      }).reduce(function (sum, x) { return sum + Math.max(0, num(x.paid)); }, 0));
+    }
+    const supplierPaidToday = round2(paidSum(ex.supplierPayments, false) + purchasePaidSum(false));
+    const supplierPaidCash = round2(paidSum(ex.supplierPayments, true) + purchasePaidSum(true));
     const openingCash = Math.max(0, num(ex.openingCash));
     return {
       date: d, billCount: rep.billCount, voidCount: rep.voidCount,
       totalSales: rep.total, cash: rep.cash, upi: rep.upi,
-      creditGiven: rep.credit, creditCollected: collected,
-      expenses: exp, profit: rep.profit,
+      creditGiven: round2(billKhataGross + manualBaakiToday),
+      billKhataGiven: billKhataGross, manualBaakiGiven: manualBaakiToday,
+      creditCollected: collected, collectedCash: collectedCash,
+      expenses: exp, expensesCash: expCash, profit: rep.profit,
       netProfit: rep.profit != null ? round2(rep.profit - exp) : null,
-      returnsTotal: rep.returnsTotal, collectedCash: collectedCash, supplierPaid: supplierPaidToday,
+      returnsTotal: rep.returnsTotal, supplierPaid: supplierPaidToday,
+      supplierPaidCash: supplierPaidCash,
       openingCash: openingCash, card: rep.card || 0,
-      cashInHand: round2(openingCash + rep.cash + collectedCash - exp - supplierPaidToday),
+      cashInHand: round2(openingCash + rep.cash + collectedCash - expCash - supplierPaidCash),
       gst: rep.gst, cgst: rep.cgst, sgst: rep.sgst,
     };
   }
 
-  function last7Days(bills, today) {
+  function last7Days(bills, today, returns) {
     const out = [];
     const base = today ? new Date(today) : new Date();
     for (let i = 6; i >= 0; i--) {
       const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
-      const r = report(bills, d, d);
+      const r = report(bills, d, d, returns);
       out.push({ date: d, total: r.total, billCount: r.billCount });
     }
     return out;
@@ -475,7 +528,7 @@
     return null;
   }
 
-  // v1/v2/v3 state -> v3.2: keep data, sanitise every field, add new fields.
+  // v1..v3.2 state -> v4.0: keep data, sanitise every field, add new fields.
   function migrate(state) {
     const s = state && typeof state === 'object' && !Array.isArray(state) ? state : {};
     const settings = Object.assign({}, DEFAULT_SETTINGS,
@@ -544,12 +597,13 @@
       .map(function (c) {
         return { id: str(c.id), name: str(c.name).trim(), phone: str(c.phone),
           gstin: str(c.gstin), address: str(c.address), dueDate: parseDate(c.dueDate) ? str(c.dueDate) : '',
-          points: Math.max(0, Math.floor(num(c.points))), createdAt: isoOrNow(c.createdAt) };
+          points: Math.max(0, Math.floor(num(c.points))), openingBalance: round2(c.openingBalance),
+          createdAt: isoOrNow(c.createdAt) };
       }), 'cust');
     const payments = dedupeIds((Array.isArray(s.payments) ? s.payments : [])
       .filter(function (x) { return x && typeof x === 'object' && num(x.amount) > 0; })
       .map(function (x) { return { id: str(x.id), customerId: str(x.customerId),
-        amount: nonNeg(x.amount), method: x.method === 'upi' ? 'upi' : 'cash',
+        amount: nonNeg(x.amount), method: ['cash','upi','card'].indexOf(x.method) >= 0 ? x.method : 'cash',
         note: str(x.note), createdAt: isoOrNow(x.createdAt) }; }), 'pay');
     const expenses = dedupeIds((Array.isArray(s.expenses) ? s.expenses : [])
       .filter(function (x) { return x && typeof x === 'object' && num(x.amount) > 0; })
@@ -568,13 +622,15 @@
     const suppliers = dedupeIds((Array.isArray(s.suppliers) ? s.suppliers : [])
       .filter(function (x) { return x && typeof x === 'object' && str(x.name).trim(); })
       .map(function (x) { return { id: str(x.id), name: str(x.name).trim(), phone: str(x.phone),
-        gstin: str(x.gstin), address: str(x.address), createdAt: isoOrNow(x.createdAt) }; }), 'sup');
+        gstin: str(x.gstin), address: str(x.address), openingBalance: round2(x.openingBalance),
+        createdAt: isoOrNow(x.createdAt) }; }), 'sup');
     const purchases = dedupeIds((Array.isArray(s.purchases) ? s.purchases : [])
       .filter(function (x) { return x && typeof x === 'object'; })
       .map(function (x) { return { id: str(x.id), purchaseNo: str(x.purchaseNo, 'PUR-OLD'),
         supplierId: str(x.supplierId), supplierName: str(x.supplierName),
         items: cleanItems(x.items), total: nonNeg(x.total),
-        paid: Math.min(nonNeg(x.paid), nonNeg(x.total)), note: str(x.note),
+        paid: Math.min(nonNeg(x.paid), nonNeg(x.total)),
+        paidMethod: ['cash','upi','card'].indexOf(x.paidMethod) >= 0 ? x.paidMethod : 'cash', note: str(x.note),
         createdAt: isoOrNow(x.createdAt) }; }), 'pur');
     const supplierPayments = dedupeIds((Array.isArray(s.supplierPayments) ? s.supplierPayments : [])
       .filter(function (x) { return x && typeof x === 'object' && num(x.amount) > 0; })
@@ -616,6 +672,15 @@
         if (n >= 1 && n <= 50 && items.length) tableOrders[n] = items;
       });
     }
+    function cleanAdjustments(rows, idKey, prefix) {
+      return dedupeIds((Array.isArray(rows) ? rows : [])
+        .filter(function (x) { return x && typeof x === 'object' && num(x.amount) > 0; })
+        .map(function (x) { const o = { id: str(x.id), amount: nonNeg(x.amount),
+          note: str(x.note), createdAt: isoOrNow(x.createdAt) };
+          o[idKey] = str(x[idKey]); return o; }), prefix);
+    }
+    const khataAdjustments = cleanAdjustments(s.khataAdjustments, 'customerId', 'kadj');
+    const supplierAdjustments = cleanAdjustments(s.supplierAdjustments, 'supplierId', 'sadj');
     settings.billSeq = seqAfter(bills, 'billNo', settings.billSeq);
     settings.estimateSeq = seqAfter(estimates, 'estimateNo', settings.estimateSeq);
     const purMax = purchases.reduce(function (m, x) {
@@ -626,7 +691,8 @@
     return { version: VERSION, settings: settings, products: products, bills: bills,
       customers: customers, payments: payments, expenses: expenses, heldBills: heldBills,
       suppliers: suppliers, purchases: purchases, supplierPayments: supplierPayments,
-      returns: returns, estimates: estimates, staff: staff, audit: audit, tableOrders: tableOrders };
+      returns: returns, estimates: estimates, staff: staff, audit: audit, tableOrders: tableOrders,
+      khataAdjustments: khataAdjustments, supplierAdjustments: supplierAdjustments };
   }
 
   /* ---------- v3: split, purchase, returns, estimates, loyalty ---------- */
@@ -660,25 +726,66 @@
       return out;
     });
   }
-  function supplierBalance(supplierId, purchases, supplierPayments) {
+  function supplierBalance(supplierId, purchases, supplierPayments, extras) {
+    const ex = extras || {};
+    const opening = round2(ex.openingBalance);
+    const manual = (ex.adjustments || []).filter(function (a) { return a.supplierId === supplierId; })
+      .reduce(function (sum, a) { return sum + Math.max(0, num(a.amount)); }, 0);
     const total = (purchases || []).filter(function (x) { return x.supplierId === supplierId; })
-      .reduce(function (s, x) { return s + (Number(x.total) || 0); }, 0);
+      .reduce(function (sum, x) { return sum + Math.max(0, num(x.total)); }, 0);
     const paidAtPurchase = (purchases || []).filter(function (x) { return x.supplierId === supplierId; })
-      .reduce(function (s, x) { return s + (Number(x.paid) || 0); }, 0);
+      .reduce(function (sum, x) { return sum + Math.max(0, num(x.paid)); }, 0);
     const paidLater = (supplierPayments || []).filter(function (x) { return x.supplierId === supplierId; })
-      .reduce(function (s, x) { return s + (Number(x.amount) || 0); }, 0);
-    const bal = round2(total - paidAtPurchase - paidLater);
-    return { purchased: round2(total), paid: round2(paidAtPurchase + paidLater),
+      .reduce(function (sum, x) { return sum + Math.max(0, num(x.amount)); }, 0);
+    const bal = round2(opening + manual + total - paidAtPurchase - paidLater);
+    return { openingBalance: opening, manualBaaki: round2(manual),
+      purchased: round2(opening + manual + total), purchaseTotal: round2(total),
+      paid: round2(paidAtPurchase + paidLater),
       balance: bal, due: Math.max(0, bal), advance: Math.max(0, round2(-bal)) };
+  }
+  function supplierLedger(supplierId, purchases, supplierPayments, extras) {
+    const ex = extras || {};
+    const rows = [];
+    if (round2(ex.openingBalance) !== 0) rows.push({ id: 'opening-' + supplierId,
+      at: ex.openingAt || '1970-01-01T00:00:00.000Z', type: 'credit', kind: 'opening',
+      editable: false, label: 'Opening baaki', amount: Math.abs(round2(ex.openingBalance)),
+      signed: round2(ex.openingBalance) });
+    (ex.adjustments || []).forEach(function (a) {
+      if (a.supplierId === supplierId) rows.push({ id: a.id, at: a.createdAt, type: 'credit',
+        kind: 'baaki', editable: true, label: 'Purchase baaki add' + (a.note ? ' — ' + a.note : ''),
+        amount: round2(a.amount), note: a.note || '' });
+    });
+    (purchases || []).forEach(function (x) {
+      if (x.supplierId !== supplierId) return;
+      rows.push({ id: x.id, at: x.createdAt, type: 'credit', kind: 'purchase', editable: false,
+        label: 'Purchase ' + (x.purchaseNo || ''), amount: round2(x.total) });
+      if (num(x.paid) > 0) rows.push({ id: x.id + '-paid', at: x.createdAt, type: 'payment',
+        kind: 'purchase-paid', editable: false, method: x.paidMethod || 'cash',
+        label: 'Paid at purchase (' + (x.paidMethod || 'cash') + ')', amount: round2(x.paid) });
+    });
+    (supplierPayments || []).forEach(function (x) {
+      if (x.supplierId === supplierId) rows.push({ id: x.id, at: x.createdAt, type: 'payment',
+        kind: 'payment', editable: true, method: x.method || 'cash',
+        label: 'Payment paid (' + (x.method || 'cash') + ')' + (x.note ? ' — ' + x.note : ''),
+        amount: round2(x.amount), note: x.note || '' });
+    });
+    rows.sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
+    let run = 0;
+    rows.forEach(function (r) {
+      run = round2(run + (r.signed != null ? r.signed : r.type === 'credit' ? r.amount : -r.amount));
+      r.balanceAfter = run;
+    });
+    return rows;
   }
 
   // Return amount: item value scaled by bill discount+GST ratio so refund matches paid.
   function calcReturn(bill, returnItems) {
     const items = (returnItems || []).filter(function (it) { return Number(it.qty) > 0; });
     const itemValue = round2(items.reduce(function (s, it) { return s + lineAmount(it); }, 0));
-    const ratio = bill && Number(bill.subtotal) > 0 ? Number(bill.total) / Number(bill.subtotal) : 1;
-    const amount = Math.min(round2(itemValue * ratio), round2(bill ? bill.total : itemValue));
-    const gstRatio = bill && Number(bill.total) > 0 ? (Number(bill.gstAmt) || 0) / Number(bill.total) : 0;
+    const goodsTotal = bill ? Math.max(0, num(bill.total) - num(bill.deliveryCharge) - num(bill.roundOffAmt)) : 0;
+    const ratio = bill && Number(bill.subtotal) > 0 ? goodsTotal / Number(bill.subtotal) : 1;
+    const amount = Math.min(round2(itemValue * ratio), round2(bill ? goodsTotal : itemValue));
+    const gstRatio = goodsTotal > 0 ? (Number(bill.gstAmt) || 0) / goodsTotal : 0;
     let profitAmt = 0;
     items.forEach(function (it) {
       if (it.costPrice != null) profitAmt += lineAmount(it) - Number(it.costPrice) * (Number(it.qty) || 0);
@@ -885,15 +992,20 @@
         byCustomer[b.customerId].total = round2(byCustomer[b.customerId].total + (Number(b.total) || 0));
         byCustomer[b.customerId].bills++;
       });
+    (state.returns || []).forEach(function (r) {
+      if (r.customerId && byCustomer[r.customerId]) {
+        byCustomer[r.customerId].total = round2(byCustomer[r.customerId].total - (Number(r.amount) || 0));
+      }
+    });
     const topCustomer = Object.values(byCustomer).sort(function (a, b) { return b.total - a.total; })[0] || null;
     const receivable = round2((state.customers || []).reduce(function (s, c) {
-      return s + Math.max(0, khataBalance(c.id, state.bills, state.payments, state.returns).balance); }, 0));
+      return s + Math.max(0, khataBalance(c.id, state.bills, state.payments, state.returns, { openingBalance: c.openingBalance, openingAt: c.createdAt, adjustments: state.khataAdjustments }).balance); }, 0));
     const payable = round2((state.suppliers || []).reduce(function (s, sup) {
-      return s + Math.max(0, supplierBalance(sup.id, state.purchases, state.supplierPayments).balance); }, 0));
+      return s + Math.max(0, supplierBalance(sup.id, state.purchases, state.supplierPayments, { openingBalance: sup.openingBalance, openingAt: sup.createdAt, adjustments: state.supplierAdjustments }).balance); }, 0));
     const customerAdvance = round2((state.customers || []).reduce(function (s, c) {
-      return s + khataBalance(c.id, state.bills, state.payments, state.returns).advance; }, 0));
+      return s + khataBalance(c.id, state.bills, state.payments, state.returns, { openingBalance: c.openingBalance, openingAt: c.createdAt, adjustments: state.khataAdjustments }).advance; }, 0));
     const supplierAdvance = round2((state.suppliers || []).reduce(function (s, sup) {
-      return s + supplierBalance(sup.id, state.purchases, state.supplierPayments).advance; }, 0));
+      return s + supplierBalance(sup.id, state.purchases, state.supplierPayments, { openingBalance: sup.openingBalance, openingAt: sup.createdAt, adjustments: state.supplierAdjustments }).advance; }, 0));
     return { today: todayRep, yesterday: yestRep, month: monthRep, growth: growth,
       topCustomer: topCustomer, receivable: receivable, payable: payable,
       customerAdvance: customerAdvance, supplierAdvance: supplierAdvance,
@@ -913,5 +1025,6 @@
     canAccess, auditEntry, formatINR, toCSV, parseCSV, productsToCSV,
     parseProductsCSV, salesToCSV, gstr1CSV, dashboardStats, num, clamp, parseDate, localISODate,
     returnedQty, remainingReturnQty, validateBackup, productSlug, knownProductImage, balanceState, SAMPLE_IMAGE_SLUGS,
+    khataPreview, supplierLedger,
   };
 });
