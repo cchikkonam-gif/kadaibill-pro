@@ -1,5 +1,5 @@
 /* KadaiBill Pro offline cache */
-const CACHE = 'kadaibill-pro-v1';
+const CACHE = 'kadaibill-pro-v2';
 const FILES = ['index.html', 'css/styles.css', 'js/core.js', 'js/app.js', 'js/vendor/qrcode.js', 'manifest.webmanifest'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

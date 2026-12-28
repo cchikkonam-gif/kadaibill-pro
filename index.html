@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>KadaiBill Pro — Kadai billing, phone-laye easy</title>
-<meta name="theme-color" content="#0b0e14">
+<meta name="theme-color" content="#0f2b46">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -22,37 +22,91 @@
 
 <header class="topbar">
   <div class="brand">
-    <div class="logo-badge">KB</div>
-    <div>
-      <div class="brand-name">KadaiBill <span>Pro</span></div>
-      <div class="brand-tag" id="shopNameLabel">Sample Kadai</div>
+    <div class="shop-avatar" id="shopAvatar">S</div>
+    <div class="brand-text">
+      <div class="brand-name" id="shopNameLabel">Sample Kadai</div>
+      <div class="brand-tag">KadaiBill Pro · <span data-i18n="today">Today</span> <strong id="todayTotal">₹0</strong></div>
     </div>
   </div>
-  <div class="top-actions">
-    <button id="langToggle" class="chip-btn" title="Language">தமிழ்</button>
-    <div class="today-pill"><span data-i18n="today">Today</span><strong id="todayTotal">₹0</strong></div>
-  </div>
+  <button id="langToggle" class="chip-btn" title="Language">தமிழ்</button>
 </header>
 
 <main>
-  <section id="tab-billing" class="tab active">
+  <!-- ============ HOME / DASHBOARD ============ -->
+  <section id="tab-home" class="tab active">
+    <div class="hero-card">
+      <div class="hero-label" data-i18n="todaySales">Today's Sales</div>
+      <div class="hero-amount" id="dashSales">₹0</div>
+      <div class="hero-sub"><span id="dashBills">0</span> <span data-i18n="bills">Bills</span>
+        · <span data-i18n="profit">Profit</span> <strong id="dashProfit">—</strong></div>
+      <div class="hero-split">
+        <div><span data-i18n="cash">Cash</span><strong id="dashCash">₹0</strong></div>
+        <div><span>UPI</span><strong id="dashUpi">₹0</strong></div>
+        <div><span data-i18n="khata">Khata</span><strong id="dashCredit">₹0</strong></div>
+      </div>
+    </div>
+
+    <div class="quick-grid">
+      <button class="quick" data-goto="billing"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="newBill">New Bill</span></button>
+      <button class="quick" id="quickAddProduct"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg><span data-i18n="addProduct">Add Product</span></button>
+      <button class="quick" data-goto="khata"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg><span data-i18n="khata">Khata</span></button>
+      <button class="quick" data-goto="more" data-sub="reports"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-i18n="reports">Reports</span></button>
+    </div>
+
+    <div class="card khata-due-card" id="khataDueCard">
+      <div>
+        <div class="card-label" data-i18n="khataDue">Khata amount to collect</div>
+        <div class="card-big" id="dashKhataDue">₹0</div>
+      </div>
+      <button class="btn small" data-goto="khata" data-i18n="view">View</button>
+    </div>
+
+    <div class="card hidden" id="lowStockCard">
+      <div class="card-head"><h3 data-i18n="lowStock">Low Stock Alert</h3><span class="badge warn" id="lowStockCount">0</span></div>
+      <div id="lowStockList" class="mini-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3 data-i18n="last7">Last 7 Days Sales</h3></div>
+      <div id="homeChart" class="chart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3 data-i18n="recentBills">Recent Bills</h3>
+        <button class="ghost-btn" data-goto="more" data-sub="history" data-i18n="viewAll">View all</button></div>
+      <div id="homeRecent" class="mini-list"></div>
+    </div>
+    <p class="credit">KadaiBill Pro v2 · Developed by <strong>Thulasidhas</strong></p>
+  </section>
+
+  <!-- ============ BILLING / POS ============ -->
+  <section id="tab-billing" class="tab">
     <div class="pos-grid">
       <div class="catalog">
         <div class="search-row">
-          <input id="searchInput" type="search" data-i18n-ph="searchProduct" placeholder="Search product...">
+          <input id="searchInput" type="search" data-i18n-ph="searchProduct" placeholder="Search product / code...">
+          <button id="scanBtn" class="icon-btn" title="Scan barcode">
+            <svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 011-1h2M17 4h2a1 1 0 011 1v2M20 17v2a1 1 0 01-1 1h-2M7 20H5a1 1 0 01-1-1v-2M7 8v8M11 8v8M15 8v8M18 8v8"/></svg>
+          </button>
         </div>
+        <div id="heldRow" class="held-row hidden"></div>
         <div id="categoryRow" class="category-row"></div>
         <div id="productGrid" class="product-grid"></div>
-        <p id="noProducts" class="muted hidden" data-i18n="noProducts">No products. Add in Products tab.</p>
+        <p id="noProducts" class="empty hidden" data-i18n="noProducts">No products. Add in Products tab.</p>
       </div>
       <aside class="cart-panel">
         <div class="cart-head">
           <h2 data-i18n="bill">Bill</h2>
           <span id="cartCount" class="count-pill">0</span>
+          <button id="holdBtn" class="ghost-btn" data-i18n="hold">Hold</button>
           <button id="clearCart" class="ghost-btn" data-i18n="clear">Clear</button>
         </div>
+        <div class="customer-row">
+          <select id="billCustomer"><option value="">Walk-in customer</option></select>
+          <button id="addCustomerQuick" class="icon-btn small" title="Add customer">+</button>
+        </div>
         <div id="cartItems" class="cart-items">
-          <p class="muted center" data-i18n="tapProduct">Tap a product to add</p>
+          <p class="empty" data-i18n="tapProduct">Tap a product to add</p>
         </div>
         <div class="bill-controls">
           <label><span data-i18n="discount">Discount</span>
@@ -66,90 +120,183 @@
         <div class="totals">
           <div><span data-i18n="subtotal">Subtotal</span><strong id="subTotal">₹0.00</strong></div>
           <div id="discountRow" class="hidden"><span data-i18n="discount">Discount</span><strong id="discountAmt">−₹0.00</strong></div>
-          <div id="gstRow" class="hidden"><span id="gstAmtLabel">GST</span><strong id="gstAmt">₹0.00</strong></div>
+          <div id="cgstRow" class="hidden"><span id="cgstLabel">CGST</span><strong id="cgstAmt">₹0.00</strong></div>
+          <div id="sgstRow" class="hidden"><span id="sgstLabel">SGST</span><strong id="sgstAmt">₹0.00</strong></div>
           <div class="grand"><span data-i18n="total">Total</span><strong id="grandTotal">₹0.00</strong></div>
         </div>
         <div class="pay-row">
-          <button id="payCash" class="btn cash" data-i18n="cash">💵 Cash</button>
-          <button id="payUpi" class="btn upi" data-i18n="upi">📱 UPI QR</button>
+          <button id="payCash" class="btn cash" data-i18n="cash">Cash</button>
+          <button id="payUpi" class="btn upi">UPI QR</button>
+          <button id="payKhata" class="btn khata-pay" data-i18n="khata">Khata</button>
         </div>
       </aside>
     </div>
   </section>
 
+  <!-- ============ KHATA ============ -->
+  <section id="tab-khata" class="tab">
+    <div class="section-head">
+      <h2 data-i18n="khataBook">Khata Book</h2>
+      <button id="addCustomerBtn" class="btn primary" data-i18n="addCustomer">+ Customer</button>
+    </div>
+    <div class="card khata-due-card">
+      <div><div class="card-label" data-i18n="totalDue">Total amount to collect</div>
+      <div class="card-big" id="khataTotalDue">₹0</div></div>
+    </div>
+    <input id="customerSearch" type="search" data-i18n-ph="searchCustomer" placeholder="Search customer / phone..." class="full-search">
+    <div id="customerList" class="list"></div>
+  </section>
+
+  <!-- ============ PRODUCTS ============ -->
   <section id="tab-products" class="tab">
     <div class="section-head">
       <h2 data-i18n="products">Products</h2>
       <button id="addProductBtn" class="btn primary" data-i18n="addProduct">+ Add Product</button>
     </div>
-    <input id="productSearch" type="search" data-i18n-ph="searchProduct" placeholder="Search product..." class="full-search">
+    <input id="productSearch" type="search" data-i18n-ph="searchProduct" placeholder="Search product / code..." class="full-search">
     <div id="productList" class="list"></div>
   </section>
 
-  <section id="tab-history" class="tab">
-    <div class="section-head"><h2 data-i18n="history">Bill History</h2></div>
-    <div id="historyList" class="list"></div>
-  </section>
-
-  <section id="tab-reports" class="tab">
-    <div class="section-head"><h2 data-i18n="reports">Reports</h2></div>
-    <div class="date-row">
-      <label><span data-i18n="from">From</span><input id="reportFrom" type="date"></label>
-      <label><span data-i18n="to">To</span><input id="reportTo" type="date"></label>
-      <button id="reportToday" class="chip-btn" data-i18n="today">Today</button>
+  <!-- ============ MORE ============ -->
+  <section id="tab-more" class="tab">
+    <div class="subnav" id="moreSubnav">
+      <button data-sub="history" class="active" data-i18n="history">History</button>
+      <button data-sub="reports" data-i18n="reports">Reports</button>
+      <button data-sub="expenses" data-i18n="expenses">Expenses</button>
+      <button data-sub="dayclose" data-i18n="dayClose">Day Close</button>
+      <button data-sub="settings" data-i18n="settings">Setup</button>
     </div>
-    <div class="stat-grid">
-      <div class="stat"><span data-i18n="totalSales">Total Sales</span><strong id="repTotal">₹0</strong></div>
-      <div class="stat"><span data-i18n="bills">Bills</span><strong id="repBills">0</strong></div>
-      <div class="stat"><span data-i18n="cash">Cash</span><strong id="repCash">₹0</strong></div>
-      <div class="stat"><span data-i18n="upi">UPI</span><strong id="repUpi">₹0</strong></div>
-    </div>
-    <h3 data-i18n="topProducts">Top Products</h3>
-    <div id="topProducts" class="list"></div>
-  </section>
 
-  <section id="tab-settings" class="tab">
-    <div class="section-head"><h2 data-i18n="settings">Shop Setup</h2></div>
-    <form id="settingsForm" class="form-card">
-      <label><span data-i18n="shopName">Shop Name</span><input name="shopName" required></label>
-      <label><span data-i18n="phone">Phone</span><input name="phone" inputmode="tel"></label>
-      <label><span data-i18n="address">Address</span><input name="address"></label>
-      <label><span data-i18n="upiId">UPI ID (for QR)</span><input name="upiId" placeholder="yourshop@okhdfcbank"></label>
-      <label><span data-i18n="gstPercent">GST % (optional)</span><input name="gstPercent" type="number" min="0" step="any"></label>
-      <label><span data-i18n="footer">Bill Footer</span><input name="footer"></label>
-      <label><span data-i18n="pin">PIN Lock (empty = off)</span><input name="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
-      <button class="btn primary big" type="submit" data-i18n="save">Save</button>
-      <p id="settingsMsg" class="success"></p>
-    </form>
-    <div class="form-card">
-      <h3 data-i18n="backup">Backup</h3>
-      <div class="btn-row">
-        <button id="exportBtn" class="btn" data-i18n="export">Export Backup</button>
-        <label class="btn file-btn"><span data-i18n="import">Import Backup</span><input id="importFile" type="file" accept=".json,application/json" hidden></label>
-        <button id="resetBtn" class="btn danger" data-i18n="resetDemo">Reset Demo Data</button>
+    <div id="sub-history" class="sub active">
+      <div class="search-row">
+        <input id="historySearch" type="search" data-i18n-ph="searchBill" placeholder="Search bill no / customer / phone...">
+        <button id="duplicateLast" class="btn small" data-i18n="duplicateLast">Repeat Last Bill</button>
       </div>
-      <p class="muted" data-i18n="backupNote">Data stays on this device only. Export backup regularly.</p>
+      <div id="historyList" class="list"></div>
     </div>
-    <p class="credit">KadaiBill Pro — Kadai billing, phone-laye easy.<br>Developed by <strong>Thulasidhas</strong></p>
+
+    <div id="sub-reports" class="sub">
+      <div class="date-row">
+        <label><span data-i18n="from">From</span><input id="reportFrom" type="date"></label>
+        <label><span data-i18n="to">To</span><input id="reportTo" type="date"></label>
+        <button id="reportToday" class="chip-btn light" data-i18n="today">Today</button>
+      </div>
+      <div class="stat-grid">
+        <div class="stat"><span data-i18n="totalSales">Total Sales</span><strong id="repTotal">₹0</strong></div>
+        <div class="stat"><span data-i18n="bills">Bills</span><strong id="repBills">0</strong></div>
+        <div class="stat"><span data-i18n="cash">Cash</span><strong id="repCash">₹0</strong></div>
+        <div class="stat"><span>UPI</span><strong id="repUpi">₹0</strong></div>
+        <div class="stat"><span data-i18n="khataGiven">Khata Given</span><strong id="repCredit">₹0</strong></div>
+        <div class="stat"><span data-i18n="profit">Profit</span><strong id="repProfit">—</strong></div>
+        <div class="stat"><span data-i18n="expenses">Expenses</span><strong id="repExpenses">₹0</strong></div>
+        <div class="stat highlight"><span data-i18n="netProfit">Net Profit</span><strong id="repNet">—</strong></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3 data-i18n="paymentSplit">Payment Split</h3></div>
+        <div class="split-bar"><div id="splitCash" class="seg cash-seg"></div><div id="splitUpi" class="seg upi-seg"></div><div id="splitCredit" class="seg credit-seg"></div></div>
+        <div class="split-legend"><span class="dot cash-seg"></span><span data-i18n="cash">Cash</span>
+          <span class="dot upi-seg"></span>UPI <span class="dot credit-seg"></span><span data-i18n="khata">Khata</span></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3 data-i18n="last7">Last 7 Days Sales</h3></div>
+        <div id="reportChart" class="chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>GST Summary</h3></div>
+        <div class="kv"><span>CGST</span><strong id="repCgst">₹0</strong></div>
+        <div class="kv"><span>SGST</span><strong id="repSgst">₹0</strong></div>
+        <div class="kv"><span data-i18n="totalGst">Total GST</span><strong id="repGst">₹0</strong></div>
+      </div>
+      <h3 class="sub-title" data-i18n="topProducts">Top Products</h3>
+      <div id="topProducts" class="list"></div>
+    </div>
+
+    <div id="sub-expenses" class="sub">
+      <form id="expenseForm" class="form-card">
+        <h3 data-i18n="addExpense">Add Expense</h3>
+        <label><span data-i18n="expenseFor">Expense for</span>
+          <select name="category" id="expenseCategory"></select></label>
+        <label><span data-i18n="amount">Amount ₹</span><input name="amount" type="number" min="0" step="any" required></label>
+        <label><span data-i18n="note">Note (optional)</span><input name="note"></label>
+        <button class="btn primary big" type="submit" data-i18n="addExpense">Add Expense</button>
+      </form>
+      <div class="stat-grid">
+        <div class="stat"><span data-i18n="todayExpense">Today Expense</span><strong id="expToday">₹0</strong></div>
+        <div class="stat"><span data-i18n="monthExpense">This Month</span><strong id="expMonth">₹0</strong></div>
+      </div>
+      <div id="expenseList" class="list"></div>
+    </div>
+
+    <div id="sub-dayclose" class="sub">
+      <div class="card" id="dayCloseCard"></div>
+      <div class="btn-row">
+        <button id="shareDayClose" class="btn" data-i18n="share">Share</button>
+        <button id="printDayClose" class="btn primary" data-i18n="print">Print</button>
+      </div>
+    </div>
+
+    <div id="sub-settings" class="sub">
+      <form id="settingsForm" class="form-card">
+        <h3 data-i18n="shopDetails">Shop Details</h3>
+        <label><span data-i18n="shopName">Shop Name</span><input name="shopName" required></label>
+        <label><span data-i18n="phone">Phone</span><input name="phone" inputmode="tel"></label>
+        <label><span data-i18n="address">Address</span><input name="address"></label>
+        <label><span data-i18n="upiId">UPI ID (for QR)</span><input name="upiId" placeholder="yourshop@okhdfcbank"></label>
+        <label><span>GSTIN</span><input name="gstin" placeholder="33ABCDE1234F1Z5" maxlength="15"></label>
+        <label><span data-i18n="gstPercent">GST % (optional)</span><input name="gstPercent" type="number" min="0" step="any"></label>
+        <label><span data-i18n="footer">Bill Footer</span><input name="footer"></label>
+        <label><span data-i18n="printWidth">Receipt Width</span>
+          <select name="printWidth"><option value="58">58mm thermal</option><option value="80">80mm thermal</option></select></label>
+        <label><span data-i18n="pin">PIN Lock (empty = off)</span><input name="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label>
+        <button class="btn primary big" type="submit" data-i18n="save">Save</button>
+        <p id="settingsMsg" class="success"></p>
+      </form>
+      <div class="form-card">
+        <h3 data-i18n="shopType">Shop Type Sample Products</h3>
+        <p class="muted" data-i18n="shopTypeNote">Loads SAMPLE products for your shop type. Your bills and khata stay safe.</p>
+        <div class="btn-row">
+          <select id="presetSelect"></select>
+          <button id="loadPreset" class="btn" data-i18n="loadSample">Load Sample</button>
+        </div>
+      </div>
+      <div class="form-card">
+        <h3 data-i18n="backup">Backup</h3>
+        <div class="btn-row">
+          <button id="exportBtn" class="btn" data-i18n="export">Export Backup</button>
+          <label class="btn file-btn"><span data-i18n="import">Import Backup</span><input id="importFile" type="file" accept=".json,application/json" hidden></label>
+          <button id="resetBtn" class="btn danger" data-i18n="resetDemo">Reset Demo Data</button>
+        </div>
+        <p class="muted" data-i18n="backupNote">Data stays on this device only. Export backup regularly.</p>
+      </div>
+      <p class="credit">KadaiBill Pro v2 — Kadai billing, phone-laye easy.<br>Developed by <strong>Thulasidhas</strong></p>
+    </div>
   </section>
 </main>
 
 <nav class="bottom-nav">
-  <button data-tab="billing" class="active"><span>🧾</span><small data-i18n="billing">Billing</small></button>
-  <button data-tab="products"><span>📦</span><small data-i18n="products">Products</small></button>
-  <button data-tab="history"><span>🕘</span><small data-i18n="history">History</small></button>
-  <button data-tab="reports"><span>📊</span><small data-i18n="reports">Reports</small></button>
-  <button data-tab="settings"><span>⚙️</span><small data-i18n="settings">Setup</small></button>
+  <button data-tab="home" class="active"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V21h-6v-6H9v6H3z"/></svg><small data-i18n="home">Home</small></button>
+  <button data-tab="billing"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22zM9 7h6M9 11h6M9 15h4"/></svg><small data-i18n="billing">Billing</small></button>
+  <button data-tab="khata"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13zM4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg><small data-i18n="khata">Khata</small></button>
+  <button data-tab="products"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zM3 8l9 5 9-5M12 13v8"/></svg><small data-i18n="products">Products</small></button>
+  <button data-tab="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><small data-i18n="more">More</small></button>
 </nav>
 
+<!-- Product modal -->
 <div id="productModal" class="modal hidden">
   <form id="productForm" class="modal-card">
     <h3 id="productModalTitle">Add Product</h3>
     <input type="hidden" name="id">
     <label><span data-i18n="name">Name</span><input name="name" required></label>
-    <label><span data-i18n="price">Price ₹</span><input name="price" type="number" min="0" step="any" required></label>
+    <div class="two-col">
+      <label><span data-i18n="price">Selling Price ₹</span><input name="price" type="number" min="0" step="any" required></label>
+      <label><span data-i18n="costPrice">Purchase Price ₹</span><input name="costPrice" type="number" min="0" step="any"></label>
+    </div>
     <label><span data-i18n="category">Category</span><input name="category" list="categoryList"><datalist id="categoryList"></datalist></label>
-    <label><span data-i18n="stock">Stock (optional)</span><input name="stock" type="number" min="0" step="any"></label>
+    <div class="two-col">
+      <label><span data-i18n="stock">Stock (optional)</span><input name="stock" type="number" min="0" step="any"></label>
+      <label><span data-i18n="lowStockAt">Low stock alert at</span><input name="lowStockAt" type="number" min="0" step="any" value="5"></label>
+    </div>
+    <label><span data-i18n="code">Barcode / Code (optional)</span><input name="code"></label>
     <p id="productError" class="error"></p>
     <div class="btn-row">
       <button type="button" class="btn" data-close="productModal" data-i18n="cancel">Cancel</button>
@@ -158,6 +305,54 @@
   </form>
 </div>
 
+<!-- Customer modal -->
+<div id="customerModal" class="modal hidden">
+  <form id="customerForm" class="modal-card">
+    <h3 data-i18n="addCustomer">Add Customer</h3>
+    <label><span data-i18n="name">Name</span><input name="name" required></label>
+    <label><span data-i18n="phone">Phone</span><input name="phone" inputmode="tel"></label>
+    <div class="btn-row">
+      <button type="button" class="btn" data-close="customerModal" data-i18n="cancel">Cancel</button>
+      <button type="submit" class="btn primary" data-i18n="save">Save</button>
+    </div>
+  </form>
+</div>
+
+<!-- Khata detail modal -->
+<div id="khataModal" class="modal hidden">
+  <div class="modal-card">
+    <h3 id="khataName">Customer</h3>
+    <p class="muted" id="khataPhone"></p>
+    <div class="khata-balance"><span data-i18n="balanceDue">Balance due</span><strong id="khataBalance">₹0</strong></div>
+    <div id="khataLedger" class="ledger"></div>
+    <form id="khataPayForm" class="khata-pay-form">
+      <input name="amount" type="number" min="0" step="any" data-i18n-ph="amountReceived" placeholder="Amount received ₹" required>
+      <select name="method"><option value="cash">Cash</option><option value="upi">UPI</option></select>
+      <button class="btn primary" type="submit" data-i18n="recordPayment">Record Payment</button>
+    </form>
+    <div class="btn-row">
+      <button class="btn" data-close="khataModal" data-i18n="close">Close</button>
+      <button id="khataRemind" class="btn" data-i18n="shareReminder">Share Reminder</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stock adjust modal -->
+<div id="stockModal" class="modal hidden">
+  <form id="stockForm" class="modal-card">
+    <h3 id="stockTitle">Stock</h3>
+    <input type="hidden" name="id">
+    <p class="muted"><span data-i18n="currentStock">Current stock</span>: <strong id="stockCurrent">0</strong></p>
+    <label><span data-i18n="stockChange">Add (+) / Remove (−) qty</span>
+      <input name="delta" type="number" step="any" required placeholder="e.g. 50 or -5"></label>
+    <div class="btn-row">
+      <button type="button" class="btn" data-close="stockModal" data-i18n="cancel">Cancel</button>
+      <button type="submit" class="btn primary" data-i18n="save">Save</button>
+    </div>
+  </form>
+</div>
+
+<!-- Payment modal -->
 <div id="payModal" class="modal hidden">
   <div class="modal-card center">
     <h3 id="payTitle">Payment</h3>
@@ -173,11 +368,27 @@
     <p class="muted" id="payNote"></p>
     <div class="btn-row">
       <button class="btn" data-close="payModal" data-i18n="cancel">Cancel</button>
-      <button id="confirmPay" class="btn primary" data-i18n="paymentReceived">Payment Received ✓</button>
+      <button id="confirmPay" class="btn primary" data-i18n="paymentReceived">Payment Received</button>
     </div>
   </div>
 </div>
 
+<!-- Success modal -->
+<div id="successModal" class="modal hidden">
+  <div class="modal-card center success-card">
+    <div class="success-tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+    <h3 id="successTitle" data-i18n="billDone">Bill Done!</h3>
+    <div class="pay-amount" id="successAmount">₹0</div>
+    <p class="muted" id="successMeta"></p>
+    <div class="btn-row">
+      <button id="successShare" class="btn" data-i18n="share">Share</button>
+      <button id="successPrint" class="btn" data-i18n="print">Print</button>
+      <button id="successNew" class="btn primary" data-i18n="newBill">New Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- Receipt modal -->
 <div id="receiptModal" class="modal hidden">
   <div class="modal-card">
     <div id="receipt" class="receipt"></div>

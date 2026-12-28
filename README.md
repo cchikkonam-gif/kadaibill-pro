@@ -1,53 +1,45 @@
-# KadaiBill Pro — Kadai billing, phone-laye easy
+# KadaiBill Pro v2 — Kadai billing, phone-laye easy
 
 **Developed by Thulasidhas**
 
-Shop billing software demo — client-ku kaatta ready. Premium dark theme, orange accent, phone-la super fast billing.
+Professional shop billing software — Vyapar/Khatabook feel, phone-laye. Client-ku kaatta ready demo, real shop-layum use pannalaam.
 
-## Phone-la eppadi open pannanum
+**Live demo:** https://cchikkonam-gif.github.io/kadaibill-pro/
 
-1. `kadaibill-pro.zip` download panni phone-la unzip pannu.
-2. Folder open panni `index.html` tap pannu — browser-la open aagum.
-3. Internet thevai illa. Ellame offline work aagum (QR-um ulla dhaan generate aagum, CDN illa).
-4. Browser menu-la "Add to Home screen" kudutha app maari icon varum (hosting-la vecha innum nalla work aagum).
+## Enna irukku (v2)
 
-Computer-la: folder-la `python3 -m http.server 8080` run panni `http://localhost:8080` open pannu. Illa `index.html` double-click pannalum work aagum.
+- **Dashboard Home** — inniki sales, bills, profit, Cash/UPI/Khata split, khata baaki, low-stock alert, 7-day sales chart, recent bills, quick actions
+- **Billing (POS)** — product tap, category chips, search, barcode/code search (camera scan browser support irundha mattum, illana code type pannalaam), discount ₹/%, GST, customer select
+- **Payment** — Cash (quick cash + balance), UPI QR (exact total), **Khata** (pay later)
+- **Khata Book** — customer add, baaki list, ledger history, payment record, WhatsApp reminder share
+- **GST Invoice** — GSTIN setup, CGST/SGST split, TAX INVOICE receipt, amount in words
+- **Products + Inventory** — selling price, purchase price, profit/pc, stock, low-stock alert, stock in/out, barcode code
+- **Expenses** — rent, EB, stock purchase, salary... inniki/maadha selavu
+- **Reports** — sales, profit, expenses, **net profit**, payment split, 7-day chart, GST summary, top products
+- **Day Close (Z Report)** — inniki bills, cash, UPI, khata given/collected, expenses, net profit, cash in hand — print/share
+- **Hold bill / resume**, repeat last bill, bill search (number/customer/phone), void bill
+- **Receipt** — shop logo initial, GSTIN, customer, items, CGST/SGST, amount in words, 58mm/80mm thermal width, print + WhatsApp share, success screen
+- **Shop type presets** — Tea Kadai, Grocery, Hotel, Salon, Mobile Shop SAMPLE products
+- Tamil/English toggle, PIN lock optional, full offline, backup export/import
 
-## Client demo flow (2 minutes)
+## Eppadi use panna
 
-1. **Billing tab** — Tea, Vadai, Rice tap pannu. Qty +/− kaattu. Discount ₹ / % kaattu. GST toggle kaattu.
-2. **Cash** — ₹200 tap panna balance automatic. "Payment Received" → receipt varum. Print / Share kaattu.
-3. **UPI QR** — Setup-la UPI ID potta, exact total-ku QR varum. Customer scan panni pay pannuvaan.
-4. **Products** — pudhu product add panni kaattu (sample products ellame delete/edit pannalaam).
-5. **Reports** — inniki total, cash vs UPI, top products.
-6. **Setup** — kadai peru "Sample Kadai"-la irundhu client kadai peruku maathu. Tamil/English toggle top-la irukku.
+1. Live link open pannunga, illa zip unzip panni `index.html` tap pannunga. Internet thevai illa.
+2. Browser menu "Add to Home screen" — app icon varum.
+3. **Setup**-la shop name, phone, UPI ID, GSTIN podunga.
+4. Products-la unga real products + purchase price podunga (SAMPLE products delete/edit pannunga).
+5. Billing-la tap panni bill podunga — Cash / UPI QR / Khata.
 
-## Ovvoru kadai-kum customise panna
+## Honest limits
 
-- Setup tab: shop name, phone, address, UPI ID, GST %, bill footer, PIN lock (optional).
-- Products tab: andha kadai products + price podu, sample products delete pannidu.
-- Backup: Setup → Export Backup (JSON file). Pudhu phone-ku maara Import Backup use pannu.
+- Data **andha phone/device-laye dhaan** (localStorage). Cloud sync, multi-user, multi-device illa.
+- UPI payment **manual confirm** — owner UPI app-la money vandhadha paathu confirm pannanum, auto verification illa.
+- Browser data clear panna data pogum — **Export Backup** regular-a edunga.
+- Thermal print browser print vazhi dhaan (58/80mm width select pannalaam), direct Bluetooth printer illa.
+- Camera barcode scan ella browser-layum varadhu — varalana code type panni search pannalaam.
+- PIN marandha backup import dhaan vazhi.
 
-## Honest limits (client kitta sollidu)
+## Tech
 
-- **Single device dhaan.** Data andha phone/browser-la dhaan save aagum (localStorage). Cloud sync / login / multi-device ippo illa — adhu next version-la varum-nu sollu, ippo irukku-nu sollaadha.
-- **UPI payment manual confirm.** QR exact amount-ku varum, aana payment vandhucha-nu owner UPI app-la paathu dhaan confirm pannanum. Auto verification illa.
-- Phone maathina / browser data clear panna data pogum — adhanala **Export Backup** regular-a edukka sollu.
-- Print: browser print vazhi dhaan (thermal printer direct connect ippo illa). Receipt Share panni WhatsApp-la anuppalaam.
-- PIN lock optional, default OFF. PIN marandha backup import dhaan vazhi — PIN vecha note panni vekka sollu.
-
-## Price pitch (nee fix pannadhu)
-
-- Billing software: ₹4,999
-- Website: ₹4,999
-- Website + Billing combo: ₹7,999
-
-## Files
-
-- `index.html` — app
-- `css/styles.css` — premium theme
-- `js/core.js` — bill math / reports logic (tests oda)
-- `js/app.js` — app logic
-- `js/vendor/qrcode.js` — QR generator (MIT, Kazuhiko Arase)
-- `manifest.webmanifest`, `sw.js` — home-screen + offline cache
-- `tests/core.test.js` — `node --test tests/core.test.js`
+Static HTML/CSS/JS, no CDN, offline PWA (service worker), localStorage, MIT QR library vendored.
+Tests: `node --test tests/core.test.js` (14 tests — bill math, GST split, amount-in-words, khata, profit/expense/net, day close, migration).

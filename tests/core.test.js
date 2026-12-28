@@ -74,3 +74,110 @@ test('seed products are sample-labelled, default shop is Sample Kadai', () => {
   assert.equal(C.DEFAULT_SETTINGS.shopName, 'Sample Kadai');
   assert.equal(C.DEFAULT_SETTINGS.pin, '');
 });
+
+test('GST split CGST/SGST halves, odd paisa preserved', () => {
+  assert.deepEqual(C.gstSplit(4), { cgst: 2, sgst: 2 });
+  const s = C.gstSplit(4.01);
+  assert.equal(C.round2(s.cgst + s.sgst), 4.01);
+  const r = C.calcBill([{ price: 100, qty: 1 }], null, 18, true, 0);
+  assert.equal(r.cgst, 9); assert.equal(r.sgst, 9); assert.equal(r.total, 118);
+});
+
+test('amount in words Indian numbering', () => {
+  assert.equal(C.amountInWords(0), 'Zero Rupees Only');
+  assert.equal(C.amountInWords(84), 'Eighty Four Rupees Only');
+  assert.equal(C.amountInWords(1250), 'One Thousand Two Hundred Fifty Rupees Only');
+  assert.equal(C.amountInWords(100000), 'One Lakh Rupees Only');
+  assert.equal(C.amountInWords(12345678),
+    'One Crore Twenty Three Lakh Forty Five Thousand Six Hundred Seventy Eight Rupees Only');
+});
+
+test('khata balance + ledger running balance, void excluded', () => {
+  const now = new Date().toISOString();
+  const bills = [
+    { billNo: 'B1', customerId: 'c1', method: 'credit', status: 'paid', total: 500, createdAt: now, items: [] },
+    { billNo: 'B2', customerId: 'c1', method: 'credit', status: 'paid', total: 300, createdAt: now, items: [] },
+    { billNo: 'B3', customerId: 'c1', method: 'credit', status: 'void', total: 999, createdAt: now, items: [] },
+    { billNo: 'B4', customerId: 'c2', method: 'credit', status: 'paid', total: 100, createdAt: now, items: [] },
+  ];
+  const payments = [{ customerId: 'c1', amount: 450, method: 'cash', createdAt: now }];
+  const bal = C.khataBalance('c1', bills, payments);
+  assert.equal(bal.creditGiven, 800);
+  assert.equal(bal.collected, 450);
+  assert.equal(bal.balance, 350);
+  const ledger = C.customerLedger('c1', bills, payments);
+  assert.equal(ledger.length, 3);
+  assert.equal(ledger[ledger.length - 1].balanceAfter, 350);
+});
+
+test('profit, expenses, net + day close totals', () => {
+  const now = new Date();
+  const iso = now.toISOString();
+  const bills = [
+    { total: 150, method: 'cash', status: 'paid', createdAt: iso, discountAmt: 0, gstAmt: 0,
+      items: [{ name: 'Tea', price: 15, costPrice: 6, qty: 10 }] },
+    { total: 200, method: 'credit', status: 'paid', createdAt: iso, discountAmt: 10, gstAmt: 0,
+      customerId: 'c1', items: [{ name: 'Rice', price: 62, costPrice: 52, qty: 3 }] },
+    { total: 118, method: 'upi', status: 'paid', createdAt: iso, discountAmt: 0, gstAmt: 18,
+      items: [{ name: 'Soap', price: 100, costPrice: 70, qty: 1 }] },
+  ];
+  const payments = [{ customerId: 'c1', amount: 100, method: 'cash', createdAt: iso }];
+  const expenses = [{ category: 'Rent', amount: 50, createdAt: iso }];
+  // profit: tea 90 + rice (30-10) + soap 30 = 140
+  const rep = C.report(bills, now, now);
+  assert.equal(rep.profit, 140);
+  assert.equal(rep.credit, 200);
+  assert.equal(rep.gst, 18); assert.equal(rep.cgst, 9); assert.equal(rep.sgst, 9);
+  const dc = C.dayClose(bills, payments, expenses, now);
+  assert.equal(dc.totalSales, 468);
+  assert.equal(dc.creditGiven, 200);
+  assert.equal(dc.creditCollected, 100);
+  assert.equal(dc.expenses, 50);
+  assert.equal(dc.netProfit, 90);
+  assert.equal(dc.cashInHand, 150 + 100 - 50);
+  assert.equal(C.expenseTotal(expenses, now, now), 50);
+});
+
+test('low stock, stock adjust, code lookup, bill search, 7-day', () => {
+  const products = [
+    { id: 'a', name: 'Tea', price: 15, stock: 3, lowStockAt: 5, code: '8901' },
+    { id: 'b', name: 'Rice', price: 62, stock: 50, lowStockAt: 5, code: '8902' },
+    { id: 'c', name: 'Milk', price: 30, stock: null, lowStockAt: 5, code: '' },
+  ];
+  assert.deepEqual(C.lowStock(products).map(p => p.id), ['a']);
+  assert.equal(C.adjustStock(products, 'a', 20)[0].stock, 23);
+  assert.equal(C.adjustStock(products, 'a', -99)[0].stock, 0);
+  assert.equal(C.findByCode(products, '8902').name, 'Rice');
+  assert.equal(C.findByCode(products, '0000'), null);
+  const bills = [{ billNo: 'B261228-0001', customerName: 'Ravi', customerPhone: '98765' },
+                 { billNo: 'B261228-0002', customerName: 'Meena', customerPhone: '91234' }];
+  assert.equal(C.searchBills(bills, 'ravi').length, 1);
+  assert.equal(C.searchBills(bills, '91234').length, 1);
+  assert.equal(C.searchBills(bills, '0002').length, 1);
+  assert.equal(C.last7Days([], new Date()).length, 7);
+});
+
+test('v1 migration keeps data, adds v2 fields', () => {
+  const v1 = {
+    settings: { shopName: 'My Kadai', upiId: 'my@okhdfc', billSeq: 42, lang: 'ta' },
+    products: [{ id: 'x', name: 'Tea', price: 15, category: 'Tea & Snacks', stock: 10 }],
+    bills: [{ billNo: 'B1', total: 15, method: 'cash', status: 'paid', items: [], createdAt: new Date().toISOString() }],
+  };
+  const v2 = C.migrate(v1);
+  assert.equal(v2.version, 2);
+  assert.equal(v2.settings.shopName, 'My Kadai');
+  assert.equal(v2.settings.billSeq, 42);
+  assert.equal(v2.settings.gstin, '');
+  assert.equal(v2.settings.printWidth, '80');
+  assert.equal(v2.products[0].name, 'Tea');
+  assert.equal(v2.products[0].code, '');
+  assert.equal(v2.products[0].costPrice, null);
+  assert.equal(v2.bills.length, 1);
+  assert.deepEqual(v2.customers, []);
+  assert.deepEqual(v2.expenses, []);
+  assert.deepEqual(v2.heldBills, []);
+  const fresh = C.migrate(null);
+  assert.ok(fresh.products.length >= 10);
+  assert.ok(Object.keys(C.SHOP_PRESETS).length >= 5);
+  assert.ok(Object.values(C.SHOP_PRESETS).every(list => list.every(p => p.sample === true)));
+});
