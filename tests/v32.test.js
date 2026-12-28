@@ -64,7 +64,7 @@ test('v3.2: no native confirm/prompt, advance wording in app', () => {
   assert.ok(!app.includes("' · Baaki ' + money(r.balanceAfter)"), 'negative baaki wording remains');
 });
 
-test('v4.0: UI structure — splash, dialog, sticky bar, photo tile, version', () => {
+test('v5.0: UI structure — splash, dialog, sticky bar, photo tile, version', () => {
   const html = read('index.html'), css = read('css/styles.css'), app = read('js/app.js');
   for (const id of ['splash', 'appDialog', 'stickyBillBar', 'sbPayBtn', 'khataBalanceLabel', 'dashAdvance'])
     assert.ok(html.includes('id="' + id + '"'), id + ' missing');
@@ -74,7 +74,7 @@ test('v4.0: UI structure — splash, dialog, sticky bar, photo tile, version', (
   assert.ok(css.includes('prefers-reduced-motion'), 'reduced motion missing');
   assert.ok(css.includes('@keyframes shimmerSlide') && css.includes('.splash'), 'loading animation missing');
   assert.ok(app.includes('tile-stepper') && app.includes('tile-imgwrap'), 'photo card tile missing');
-  assert.strictEqual(C.VERSION, '4.0');
-  assert.ok(read('sw.js').includes('kadaibill-pro-v4.0'));
-  assert.ok(html.includes('v4.0') && !html.includes('v3.2'));
+  assert.strictEqual(C.VERSION, '5.0');
+  assert.ok(read('sw.js').includes('kadaibill-pro-v5.0'));
+  assert.ok(html.includes('v5.0') && !html.includes('v3.2'));
 });

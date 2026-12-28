@@ -1,4 +1,4 @@
-# KadaiBill Pro v4.0 — Kadai billing, phone-laye easy
+# KadaiBill Pro v5.0 — Kadai billing, phone-laye easy
 
 **Developed by Thulasidhas**
 
@@ -6,7 +6,12 @@ Professional shop billing software — Vyapar/Khatabook feel, phone-laye. Client
 
 **Live demo:** https://kadaibill-pro.onrender.com · https://cchikkonam-gif.github.io/kadaibill-pro/
 
-## Enna irukku (v4.0 — khata two-action + full UI/UX change + money reconciliation)
+## Enna irukku (v5.0 — IT-team build: Violet Ink POS design + QA bug register fix)
+
+- **IT team process** — Product audit → design system → build → QA bug register → fix → regression → release. Details: `docs/IT-TEAM-BUILD-NOTES.md`, setup: `docs/IT-TEAM-SETUP.md`
+- **Full design change** — Violet Ink POS: glass topbar, floating dock nav, grouped lists, receipt cart, Cash/UPI primary pay, tabular money, 44px targets, dark + big-font
+- **Bug fixes** — cashier PIN/backup leak, return over-refund cap, double-submit, estimate/held data loss, offline PWA, CSV card column, print stale receipt — full list build notes-la
+- Khata two-action (Baaki Add + / Payment Received −) + money reconciliation v4-la irundhu retain
 
 - **Dashboard Pro** — inniki sales, month sales, yesterday growth %, top customer, receivable (khata) / payable (supplier), Cash/UPI/Khata split, low-stock + expiry alerts, 7-day chart, recent bills, **global search** (product/customer/bill), backup reminder
 - **Billing (POS)** — product tap, favourite/recent row, category chips, search, barcode/code search (camera scan browser support irundha mattum), discount ₹/%, GST, customer select, hold/resume, repeat last bill
@@ -31,7 +36,7 @@ Professional shop billing software — Vyapar/Khatabook feel, phone-laye. Client
 - Shop type presets — Tea Kadai, Grocery, Hotel, Salon, Mobile Shop SAMPLE products
 - **Product photos** — ella SAMPLE product-kum real photo (img/ folder, offline, credits `img/CREDITS.md`). Owner product add/edit-la gallery/camera photo podalaam, remove-um pannalaam; photo illana colour + first letter varum
 - **Complete CRUD** — customer/supplier/staff/expense edit+delete, purchase delete (stock reverse), estimate edit/copy/validity, khata statement, supplier ledger, return receipt, report share/print + date presets, day-close date + opening cash + counted cash difference, price labels print, reorder list share, audit search + CSV, table transfer/clear, card payment, split-la card-um, order type + delivery charge, round-off total
-- v1..v3.2 data automatic-a v4.0-ku migrate aagum, data pogadhu. Corrupt data vandha app crash aagadhu, safe copy vechitu fresh load aagum; thappaana backup file import panna data wipe aagadhu
+- v1..v4.0 data automatic-a v5.0-ku migrate aagum, data pogadhu. Corrupt data vandha app crash aagadhu, safe copy vechitu fresh load aagum; thappaana backup file import panna data wipe aagadhu
 
 ## Eppadi use panna
 

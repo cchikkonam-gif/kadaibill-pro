@@ -139,7 +139,7 @@ test('v4 migration: v3.2 advance customer keeps balance, new fields default', ()
     products: [], bills: [], customers: [{ id: 'c9', name: 'Cust' }],
     payments: [{ id: 'p9', customerId: 'c9', amount: 2256, method: 'cash', createdAt: D }],
     expenses: [] });
-  assert.equal(st.version, '4.0');
+  assert.equal(st.version, '5.0');
   assert.deepEqual(st.khataAdjustments, []);
   assert.deepEqual(st.supplierAdjustments, []);
   assert.equal(st.customers[0].openingBalance, 0);
@@ -165,10 +165,10 @@ test('v4 UI: two-action khata/supplier, FAB nav, hero chips, version', () => {
     'dashCollectChip', 'dashPayableChip', 'khataAdvanceTotal'])
     assert.ok(html.includes('id="' + id + '"'), id);
   assert.ok(html.includes('nav-fab'));
-  assert.ok(html.includes('v4.0'));
+  assert.ok(html.includes('v5.0'));
   assert.ok(app.includes('data-ledger-edit'));
   assert.ok(app.includes('data-ledger-del'));
   assert.ok(css.includes('.khata-action'));
-  assert.ok(css.includes('#064e4a'));
-  assert.equal(C.VERSION, '4.0');
+  assert.ok(css.includes('#1B1437'));
+  assert.equal(C.VERSION, '5.0');
 });
