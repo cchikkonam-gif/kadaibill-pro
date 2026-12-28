@@ -293,3 +293,37 @@ body.dark .mini-btn,body.dark .quick-cash button,body.dark .qty-chips button{bac
 body.dark .chip-btn.light{background:#24384a;color:#fff}
 body.dark .receipt{color:#111}
 @media print{#splitModal,#returnModal{display:none!important}}
+
+/* v3.1 QA polish */
+.tile-img{width:100%;height:74px;object-fit:cover;border-radius:11px;margin-bottom:4px;background:var(--bg)}
+.list-img{width:52px;height:52px;border-radius:13px;object-fit:cover;flex:none;background:var(--bg)}
+.cart-img{width:42px;height:42px;border-radius:10px;object-fit:cover;flex:none;background:var(--bg)}
+.photo-row{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.photo-preview{width:84px;height:84px;border-radius:16px;object-fit:cover;flex:none;background:var(--bg)}
+.photo-preview.fallback{display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:var(--orange-d)}
+.photo-row .btn{margin:0 6px 8px 0}
+.btn.card-pay{background:#0f766e}.card-seg{background:#0f766e}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.held-chip{display:inline-flex;align-items:center;gap:2px;padding:0;overflow:hidden}
+.held-main{background:none;border:none;color:inherit;font:inherit;font-weight:700;padding:7px 4px 7px 13px}
+.held-del{background:none;border:none;color:inherit;font-size:17px;font-weight:800;padding:5px 11px 5px 4px}
+.i-name,.cl-name,.t-name,.stat strong,.hero-amount{overflow-wrap:anywhere}
+.item{flex-wrap:wrap}
+.item-actions{flex-wrap:wrap}
+.receipt{background:#fff;border-radius:10px;padding:12px;word-break:break-word}
+body.dark .receipt{background:#fff;color:#111}
+body.dark .table-tile.selected{background:#3a2a18;color:#ffd9b3}
+body.dark .file-btn{color:var(--ink)}
+body.dark .btn.danger{background:#4a1f1c;color:#ffb4ab}
+body.dark .lock-card{background:#16232f;color:var(--ink)}
+body.dark .khata-balance{background:#3a2c14}
+body.dark .success-tick{background:#14301f}
+body.big-font .pay-row{grid-template-columns:1fr 1fr}
+body.big-font .quick-grid{grid-template-columns:repeat(2,1fr)}
+body.big-font .stat-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+body.big-font .purchase-row{grid-template-columns:1fr 1fr}
+body.big-font .khata-pay-form{flex-wrap:wrap}
+.purchase-row{grid-template-columns:1.3fr .6fr .8fr .9fr .7fr auto}
+@media(max-width:560px){.purchase-row{grid-template-columns:1fr 1fr}.hero-amount{font-size:36px}}
+@page{margin:4mm}
+@media print{.lock,.modal:not(#receiptModal){display:none!important}#receiptModal{display:block!important}}

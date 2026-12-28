@@ -1,4 +1,4 @@
-/* KadaiBill Pro v3 — pure billing logic (browser + Node tests). Developed by Thulasidhas. */
+/* KadaiBill Pro v3.1 — pure billing logic (browser + Node tests). Developed by Thulasidhas. */
 (function (root, factory) {
   const api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -6,18 +6,22 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const VERSION = 3;
+  const VERSION = '3.1';
   const UNITS = ['pc','kg','g','litre','ml','packet','box','dozen'];
   const CATEGORIES = ['Tea & Snacks', 'Grocery', 'Drinks', 'Household', 'Services', 'Other'];
   const EXPENSE_CATEGORIES = ['Stock Purchase', 'Rent', 'EB / Electricity', 'Salary', 'Transport', 'Other'];
 
+  function productSlug(name) {
+    return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
   function seed(rows, prefix) {
     return rows.map(function (row, i) {
       return {
         id: prefix + '-' + (i + 1), name: row[0], price: row[1],
         costPrice: row[4] != null ? row[4] : null,
         category: row[2], stock: row[3], lowStockAt: 5, code: '', sample: true,
-        unit: 'pc', offerPrice: null, buyX: 0, getY: 0, expiryDate: '', batch: '', favourite: false, comboItems: '',
+        unit: 'pc', offerPrice: null, buyX: 0, getY: 0, expiryDate: '', batch: '', favourite: false, comboItems: '', hsn: '',
+        image: 'img/' + productSlug(row[0]) + '.jpg',
       };
     });
   }
@@ -71,21 +75,25 @@
     pin: '', lang: 'en', billSeq: 1, shopType: '', printWidth: '80',
     darkMode: false, bigFont: false, loyaltyPer100: 1, loyaltyPointValue: 1,
     tableCount: 8, staffEnabled: false, lastBackupAt: '', estimateSeq: 1, purchaseSeq: 1,
+    roundOff: false, deliveryCharge: 0, openingCash: 0,
   };
 
-  function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
+  function num(n) { const v = Number(n); return isFinite(v) ? v : 0; }
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, num(n))); }
+  function round2(n) { const v = num(n); return Math.round((v + (v >= 0 ? 1e-9 : -1e-9)) * 100) / 100; }
 
   function effectivePrice(p) {
-    const offer = p && p.offerPrice != null && p.offerPrice !== '' ? Number(p.offerPrice) : null;
-    return offer != null && offer >= 0 && offer < Number(p.price) ? offer : (Number(p && p.price) || 0);
+    const price = Math.max(0, num(p && p.price));
+    const offer = p && p.offerPrice != null && p.offerPrice !== '' ? num(p.offerPrice) : null;
+    return offer != null && offer >= 0 && offer < price ? offer : price;
   }
   function freeQty(it) {
-    const x = Number(it && it.buyX) || 0, y = Number(it && it.getY) || 0, q = Number(it && it.qty) || 0;
+    const x = Math.max(0, Math.floor(num(it && it.buyX))), y = Math.max(0, Math.floor(num(it && it.getY))), q = Math.max(0, num(it && it.qty));
     if (x <= 0 || y <= 0) return 0;
     return Math.floor(q / (x + y)) * y;
   }
   function lineAmount(it) {
-    return round2(effectivePrice(it) * Math.max(0, (Number(it.qty) || 0) - freeQty(it)));
+    return round2(effectivePrice(it) * Math.max(0, num(it && it.qty) - freeQty(it)));
   }
   function calcBill(items, discount, gstPercent, gstEnabled, cashReceived) {
     const subtotal = round2((items || []).reduce(function (s, it) {
@@ -98,18 +106,18 @@
         : round2(Math.min(subtotal, Number(discount.value)));
     }
     const taxable = round2(subtotal - discountAmt);
-    const gstAmt = gstEnabled && Number(gstPercent) > 0
-      ? round2(taxable * Number(gstPercent) / 100) : 0;
+    const gstPct = clamp(gstPercent, 0, 100);
+    const gstAmt = gstEnabled && gstPct > 0 ? round2(taxable * gstPct / 100) : 0;
     const split = gstSplit(gstAmt);
     const total = round2(taxable + gstAmt);
-    const cash = Number(cashReceived) || 0;
+    const cash = Math.max(0, num(cashReceived));
     const balance = cash > 0 ? round2(cash - total) : 0;
     return { subtotal, discountAmt, taxable, gstAmt, cgst: split.cgst, sgst: split.sgst, total, balance };
   }
 
   // Intra-state GST: half CGST, half SGST. Odd paisa goes to CGST so sum = gstAmt.
   function gstSplit(gstAmt) {
-    const g = round2(gstAmt);
+    const g = Math.max(0, round2(gstAmt));
     const sgst = round2(Math.floor(g * 100 / 2) / 100);
     return { cgst: round2(g - sgst), sgst: sgst };
   }
@@ -133,7 +141,7 @@
     const crore = Math.floor(n / 10000000); n %= 10000000;
     const lakh = Math.floor(n / 100000); n %= 100000;
     const thousand = Math.floor(n / 1000); n %= 1000;
-    if (crore) parts.push(threeDigits(crore) + ' Crore');
+    if (crore) parts.push(amountInWords(crore).replace(/ Rupees Only$/, '') + ' Crore');
     if (lakh) parts.push(twoDigits(lakh) + ' Lakh');
     if (thousand) parts.push(twoDigits(thousand) + ' Thousand');
     if (n) parts.push(threeDigits(n));
@@ -141,10 +149,10 @@
   }
 
   function upiString(upiId, shopName, amount, billNo) {
-    if (!upiId || !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(String(upiId).trim())) return null;
+    if (!upiId || !(num(amount) > 0) || !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(String(upiId).trim())) return null;
     const p = new URLSearchParams({
       pa: String(upiId).trim(), pn: shopName || 'Shop',
-      am: Number(amount).toFixed(2), cu: 'INR', tn: 'Bill ' + (billNo || ''),
+      am: round2(amount).toFixed(2), cu: 'INR', tn: 'Bill ' + (billNo || ''),
     });
     return 'upi://pay?' + p.toString();
   }
@@ -153,19 +161,38 @@
     const d = date || new Date();
     const ymd = String(d.getFullYear()).slice(2) +
       String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
-    return 'B' + ymd + '-' + String(seq).padStart(4, '0');
+    return 'B' + ymd + '-' + String(Math.max(1, Math.floor(num(seq)) || 1)).padStart(4, '0');
   }
 
+  function parseDate(v) {
+    if (v instanceof Date) return isNaN(v) ? null : v;
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) {
+      const a = v.split('-').map(Number);
+      const d = new Date(a[0], a[1] - 1, a[2]);
+      return d.getFullYear() === a[0] && d.getMonth() === a[1] - 1 && d.getDate() === a[2] ? d : null;
+    }
+    const d = new Date(v);
+    return isNaN(d) ? null : d;
+  }
   function sameDay(iso, date) {
-    const a = new Date(iso), b = date || new Date();
-    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    const a = parseDate(iso), b = parseDate(date) || new Date();
+    return !!a && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
   }
-
   function inRange(iso, fromDate, toDate) {
-    const t = new Date(iso).getTime();
-    if (fromDate && t < new Date(fromDate).setHours(0, 0, 0, 0)) return false;
-    if (toDate && t > new Date(toDate).setHours(23, 59, 59, 999)) return false;
+    const d = parseDate(iso);
+    if (!d) return false;
+    const t = d.getTime();
+    const from = fromDate ? parseDate(fromDate) : null;
+    const to = toDate ? parseDate(toDate) : null;
+    if (fromDate && !from) return false;
+    if (toDate && !to) return false;
+    if (from && t < new Date(from.getFullYear(), from.getMonth(), from.getDate()).getTime()) return false;
+    if (to && t > new Date(to.getFullYear(), to.getMonth(), to.getDate(), 23, 59, 59, 999).getTime()) return false;
     return true;
+  }
+  function localISODate(d) {
+    const x = parseDate(d) || new Date();
+    return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
   }
 
   // Profit on a bill: (price - costPrice) * qty for items with known cost.
@@ -183,9 +210,10 @@
   }
 
   function billPayments(b) {
-    if (b && b.split) return { cash: round2(b.split.cash), upi: round2(b.split.upi), credit: round2(b.split.credit) };
-    const out = { cash: 0, upi: 0, credit: 0 };
-    if (b && out.hasOwnProperty(b.method)) out[b.method] = round2(b.total);
+    if (b && b.split) return { cash: Math.max(0, round2(b.split.cash)), upi: Math.max(0, round2(b.split.upi)),
+      credit: Math.max(0, round2(b.split.credit)), card: Math.max(0, round2(b.split.card)) };
+    const out = { cash: 0, upi: 0, credit: 0, card: 0 };
+    if (b && out.hasOwnProperty(b.method)) out[b.method] = Math.max(0, round2(b.total));
     return out;
   }
   function report(bills, fromDate, toDate, returns) {
@@ -207,14 +235,24 @@
     function sumMethod(m) {
       return round2(paid.reduce(function (s, b) { return s + billPayments(b)[m]; }, 0));
     }
-    const rets = (returns || []).filter(function (r) { return inRange(r.createdAt, fromDate, toDate); });
+    const voidIds = {};
+    rows.forEach(function (b) { if (b.status === 'void') voidIds[b.id] = true; });
+    const rets = (returns || []).filter(function (r) {
+      return inRange(r.createdAt, fromDate, toDate) && !voidIds[r.billId]; });
     const retTotal = round2(rets.reduce(function (s, r) { return s + (Number(r.amount) || 0); }, 0));
-    const retBy = { cash: 0, upi: 0, credit: 0 };
+    const retBy = { cash: 0, upi: 0, credit: 0, card: 0 };
     rets.forEach(function (r) {
       const m = r.refundMethod === 'khata' ? 'credit' : r.refundMethod;
       if (retBy.hasOwnProperty(m)) retBy[m] = round2(retBy[m] + (Number(r.amount) || 0));
       gst -= Number(r.gstAmt) || 0;
       if (profitKnown) profit -= Number(r.profitAmt) || 0;
+      (r.items || []).forEach(function (it) {
+        const k = it.name;
+        if (byProduct[k]) {
+          byProduct[k].qty = round2(byProduct[k].qty - (Number(it.qty) || 0));
+          byProduct[k].amount = round2(byProduct[k].amount - lineAmount(it));
+        }
+      });
     });
     const split = gstSplit(gst);
     return {
@@ -224,10 +262,10 @@
       grossTotal: round2(paid.reduce(function (s, b) { return s + (Number(b.total) || 0); }, 0)),
       returnsTotal: retTotal, returnCount: rets.length,
       cash: round2(sumMethod('cash') - retBy.cash), upi: round2(sumMethod('upi') - retBy.upi),
-      credit: round2(sumMethod('credit') - retBy.credit),
+      credit: round2(sumMethod('credit') - retBy.credit), card: round2(sumMethod('card') - retBy.card),
       profit: profitKnown ? round2(profit) : null,
       gst: round2(gst), cgst: split.cgst, sgst: split.sgst,
-      topProducts: Object.values(byProduct).sort(function (a, b) { return b.amount - a.amount; }).slice(0, 5),
+      topProducts: Object.values(byProduct).filter(function (x) { return x.qty > 0 || x.amount > 0; }).sort(function (a, b) { return b.amount - a.amount; }).slice(0, 5),
     };
   }
 
@@ -277,19 +315,30 @@
   }
 
   // Day close / Z report for one date.
-  function dayClose(bills, payments, expenses, date, returns) {
-    const d = date || new Date();
+  function dayClose(bills, payments, expenses, date, returns, extras) {
+    const d = parseDate(date) || new Date();
     const rep = report(bills, d, d, returns);
-    const collected = round2((payments || []).filter(function (p) { return sameDay(p.createdAt, d); })
-      .reduce(function (s, p) { return s + (Number(p.amount) || 0); }, 0));
+    const dayPays = (payments || []).filter(function (p) { return sameDay(p.createdAt, d); });
+    const collected = round2(dayPays.reduce(function (s, p) { return s + Math.max(0, num(p.amount)); }, 0));
+    const collectedCash = round2(dayPays.filter(function (p) { return (p.method || 'cash') === 'cash'; })
+      .reduce(function (s, p) { return s + Math.max(0, num(p.amount)); }, 0));
     const exp = expenseTotal(expenses, d, d);
+    const ex = extras || {};
+    const supplierPaidToday = round2(
+      (ex.supplierPayments || []).filter(function (p) { return sameDay(p.createdAt, d); })
+        .reduce(function (s, p) { return s + Math.max(0, num(p.amount)); }, 0) +
+      (ex.purchases || []).filter(function (p) { return sameDay(p.createdAt, d); })
+        .reduce(function (s, p) { return s + Math.max(0, num(p.paid)); }, 0));
+    const openingCash = Math.max(0, num(ex.openingCash));
     return {
       date: d, billCount: rep.billCount, voidCount: rep.voidCount,
       totalSales: rep.total, cash: rep.cash, upi: rep.upi,
       creditGiven: rep.credit, creditCollected: collected,
       expenses: exp, profit: rep.profit,
       netProfit: rep.profit != null ? round2(rep.profit - exp) : null,
-      returnsTotal: rep.returnsTotal, cashInHand: round2(rep.cash + collected - exp),
+      returnsTotal: rep.returnsTotal, collectedCash: collectedCash, supplierPaid: supplierPaidToday,
+      openingCash: openingCash, card: rep.card || 0,
+      cashInHand: round2(openingCash + rep.cash + collectedCash - exp - supplierPaidToday),
       gst: rep.gst, cgst: rep.cgst, sgst: rep.sgst,
     };
   }
@@ -315,8 +364,8 @@
   function adjustStock(products, productId, delta) {
     return products.map(function (p) {
       if (p.id !== productId) return p;
-      const cur = p.stock == null ? 0 : Number(p.stock);
-      return Object.assign({}, p, { stock: Math.max(0, round2(cur + (Number(delta) || 0))) });
+      if (p.stock == null || p.stock === '') return p;
+      return Object.assign({}, p, { stock: Math.max(0, round2(num(p.stock) + num(delta))) });
     });
   }
 
@@ -340,55 +389,233 @@
 
   function validateProduct(p) {
     if (!p || !String(p.name || '').trim()) return 'Product name required';
-    if (!(Number(p.price) >= 0)) return 'Price must be 0 or more';
+    if (!isFinite(Number(p.price)) || Number(p.price) < 0) return 'Price must be 0 or more';
     if (p.costPrice != null && p.costPrice !== '' && !(Number(p.costPrice) >= 0)) return 'Purchase price must be 0 or more';
     if (p.stock !== null && p.stock !== '' && p.stock !== undefined && !(Number(p.stock) >= 0)) return 'Stock must be 0 or more';
+    if (p.offerPrice != null && p.offerPrice !== '' &&
+        (!(Number(p.offerPrice) >= 0) || Number(p.offerPrice) >= Number(p.price))) return 'Offer price selling price vida kammi irukkanum';
+    if ((Number(p.buyX) || 0) < 0 || (Number(p.getY) || 0) < 0) return 'Buy/Get qty negative vara koodadhu';
+    if (((Number(p.buyX) || 0) > 0) !== ((Number(p.getY) || 0) > 0)) return 'Buy X + Get Y rendu-me podunga';
+    if (p.lowStockAt != null && p.lowStockAt !== '' && !(Number(p.lowStockAt) >= 0)) return 'Low stock alert 0 or more';
+    if (p.unit && UNITS.indexOf(p.unit) < 0) return 'Unit sari illa';
+    if (p.expiryDate && !parseDate(p.expiryDate)) return 'Expiry date sari illa';
     return null;
   }
 
   function applyStock(products, items) {
     return products.map(function (p) {
-      const hit = (items || []).find(function (it) { return it.id === p.id; });
-      if (!hit || p.stock === null || p.stock === undefined) return p;
-      return Object.assign({}, p, { stock: Math.max(0, round2(Number(p.stock) - (Number(hit.qty) || 0))) });
+      const qty = (items || []).filter(function (it) { return it.id === p.id; })
+        .reduce(function (s, it) { return s + Math.max(0, num(it.qty)); }, 0);
+      if (!qty || p.stock === null || p.stock === undefined || p.stock === '') return p;
+      return Object.assign({}, p, { stock: Math.max(0, round2(num(p.stock) - qty)) });
     });
   }
 
-  // v1/v2 state -> v3: keep every product/bill/setting, add new fields.
-  function migrate(state) {
-    const s = state && typeof state === 'object' ? state : {};
-    const settings = Object.assign({}, DEFAULT_SETTINGS, s.settings || {});
-    const products = (Array.isArray(s.products) ? s.products : SEED_PRODUCTS).map(function (p) {
-      return Object.assign({ code: '', costPrice: null, lowStockAt: 5, unit: 'pc',
-        offerPrice: null, buyX: 0, getY: 0, expiryDate: '', batch: '', favourite: false, comboItems: '' }, p);
+  // ---- State sanitising: corrupt/partial/imported data must never crash the app ----
+  function str(v, fallback) { return v == null ? (fallback || '') : String(v); }
+  function nonNeg(v, fallback) { const n = Number(v); return isFinite(n) && n >= 0 ? round2(n) : (fallback || 0); }
+  function optNonNeg(v) {
+    if (v == null || v === '') return null;
+    const n = Number(v); return isFinite(n) && n >= 0 ? round2(n) : null;
+  }
+  function isoOrNow(v) { const d = parseDate(v); return d ? d.toISOString() : new Date().toISOString(); }
+  function cleanItems(items) {
+    if (!Array.isArray(items)) return [];
+    return items.filter(function (i) { return i && typeof i === 'object' && num(i.qty) > 0; })
+      .map(function (i) {
+        return { id: str(i.id), name: str(i.name, 'Item'), price: nonNeg(i.price),
+          costPrice: optNonNeg(i.costPrice), qty: round2(i.qty),
+          unit: UNITS.indexOf(i.unit) >= 0 ? i.unit : 'pc',
+          offerPrice: optNonNeg(i.offerPrice),
+          buyX: Math.max(0, Math.floor(num(i.buyX))), getY: Math.max(0, Math.floor(num(i.getY))),
+          purchasePrice: optNonNeg(i.purchasePrice) };
+      });
+  }
+  function dedupeIds(rows, prefix) {
+    const seen = {};
+    rows.forEach(function (r, i) {
+      if (!r.id || seen[r.id]) r.id = prefix + '-fix-' + (i + 1) + '-' + Math.random().toString(36).slice(2, 6);
+      seen[r.id] = true;
     });
-    return {
-      version: VERSION,
-      settings: settings,
-      products: products,
-      bills: Array.isArray(s.bills) ? s.bills : [],
-      customers: (Array.isArray(s.customers) ? s.customers : []).map(function (c) {
-        return Object.assign({ points: 0 }, c); }),
-      payments: Array.isArray(s.payments) ? s.payments : [],
-      expenses: Array.isArray(s.expenses) ? s.expenses : [],
-      heldBills: Array.isArray(s.heldBills) ? s.heldBills : [],
-      suppliers: Array.isArray(s.suppliers) ? s.suppliers : [],
-      purchases: Array.isArray(s.purchases) ? s.purchases : [],
-      supplierPayments: Array.isArray(s.supplierPayments) ? s.supplierPayments : [],
-      returns: Array.isArray(s.returns) ? s.returns : [],
-      estimates: Array.isArray(s.estimates) ? s.estimates : [],
-      staff: Array.isArray(s.staff) ? s.staff : [],
-      audit: Array.isArray(s.audit) ? s.audit : [],
-      tableOrders: (s.tableOrders && typeof s.tableOrders === 'object') ? s.tableOrders : {},
-    };
+    return rows;
+  }
+  function seqAfter(rows, key, current) {
+    let max = Math.max(1, Math.floor(num(current)) || 1);
+    (rows || []).forEach(function (r) {
+      const m = String(r[key] || '').match(/-(\d+)$/);
+      if (m) max = Math.max(max, parseInt(m[1], 10) + 1);
+    });
+    return max;
+  }
+  function validateBackup(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return 'Backup file sari illa (JSON object illa)';
+    const keys = ['settings','products','bills','customers','payments','expenses'];
+    const present = keys.filter(function (k) { return k in data; });
+    if (present.length < 3) return 'Idhu KadaiBill backup illa — import panna mudiyaadhu, data safe';
+    if ('products' in data && !Array.isArray(data.products)) return 'Backup products sari illa';
+    if ('bills' in data && !Array.isArray(data.bills)) return 'Backup bills sari illa';
+    if ('settings' in data && (typeof data.settings !== 'object' || !data.settings)) return 'Backup settings sari illa';
+    return null;
+  }
+
+  // v1/v2/v3 state -> v3.1: keep data, sanitise every field, add new fields.
+  function migrate(state) {
+    const s = state && typeof state === 'object' && !Array.isArray(state) ? state : {};
+    const settings = Object.assign({}, DEFAULT_SETTINGS,
+      s.settings && typeof s.settings === 'object' ? s.settings : {});
+    settings.shopName = str(settings.shopName, 'Sample Kadai').trim() || 'Sample Kadai';
+    ['phone','address','upiId','gstin','footer','pin','shopType','lastBackupAt'].forEach(function (k) {
+      settings[k] = str(settings[k]); });
+    settings.gstPercent = clamp(settings.gstPercent, 0, 100);
+    settings.gstEnabled = !!settings.gstEnabled;
+    settings.lang = settings.lang === 'ta' ? 'ta' : 'en';
+    settings.printWidth = settings.printWidth === '58' ? '58' : '80';
+    settings.darkMode = !!settings.darkMode; settings.bigFont = !!settings.bigFont;
+    settings.roundOff = !!settings.roundOff;
+    settings.loyaltyPer100 = nonNeg(settings.loyaltyPer100);
+    settings.loyaltyPointValue = nonNeg(settings.loyaltyPointValue);
+    settings.deliveryCharge = nonNeg(settings.deliveryCharge);
+    settings.openingCash = nonNeg(settings.openingCash);
+    settings.tableCount = Math.max(1, Math.min(50, Math.floor(num(settings.tableCount)) || 8));
+    settings.staffEnabled = !!settings.staffEnabled && !!settings.pin;
+
+    const rawProducts = Array.isArray(s.products) ? s.products : SEED_PRODUCTS;
+    const products = dedupeIds(rawProducts
+      .filter(function (x) { return x && typeof x === 'object' && str(x.name).trim(); })
+      .map(function (x) {
+        return { id: str(x.id), name: str(x.name).trim(), price: nonNeg(x.price),
+          costPrice: optNonNeg(x.costPrice), category: str(x.category, 'Other') || 'Other',
+          stock: optNonNeg(x.stock), lowStockAt: x.lowStockAt == null ? 5 : nonNeg(x.lowStockAt),
+          code: str(x.code), sample: !!x.sample,
+          unit: UNITS.indexOf(x.unit) >= 0 ? x.unit : 'pc',
+          offerPrice: optNonNeg(x.offerPrice),
+          buyX: Math.max(0, Math.floor(num(x.buyX))), getY: Math.max(0, Math.floor(num(x.getY))),
+          expiryDate: parseDate(x.expiryDate) ? str(x.expiryDate) : '', batch: str(x.batch),
+          favourite: !!x.favourite, comboItems: str(x.comboItems), hsn: str(x.hsn),
+          image: /^(img\/[a-z0-9-]+\.jpg|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/.test(str(x.image)) ? str(x.image) : '' };
+      }), 'p');
+
+    const bills = dedupeIds((Array.isArray(s.bills) ? s.bills : [])
+      .filter(function (b) { return b && typeof b === 'object'; })
+      .map(function (b) {
+        const method = ['cash','upi','credit','split','card'].indexOf(b.method) >= 0 ? b.method : 'cash';
+        return { id: str(b.id), billNo: str(b.billNo, 'B-OLD'), items: cleanItems(b.items),
+          subtotal: nonNeg(b.subtotal), discountAmt: nonNeg(b.discountAmt), taxable: nonNeg(b.taxable),
+          gstPercent: clamp(b.gstPercent, 0, 100), gstAmt: nonNeg(b.gstAmt),
+          cgst: nonNeg(b.cgst), sgst: nonNeg(b.sgst), total: nonNeg(b.total),
+          method: method,
+          split: method === 'split' && b.split ? { cash: nonNeg(b.split.cash), upi: nonNeg(b.split.upi),
+            credit: nonNeg(b.split.credit), card: nonNeg(b.split.card) } : null,
+          status: b.status === 'void' ? 'void' : 'paid',
+          cashier: str(b.cashier, 'Owner'), tableNo: b.tableNo == null ? null : Math.floor(num(b.tableNo)) || null,
+          orderType: str(b.orderType), deliveryCharge: nonNeg(b.deliveryCharge), roundOffAmt: round2(b.roundOffAmt),
+          loyaltyDiscount: nonNeg(b.loyaltyDiscount),
+          loyaltyPointsUsed: Math.max(0, Math.floor(num(b.loyaltyPointsUsed))),
+          loyaltyPointsEarned: Math.max(0, Math.floor(num(b.loyaltyPointsEarned))),
+          loyaltyBalance: Math.max(0, Math.floor(num(b.loyaltyBalance))),
+          customerId: b.customerId ? str(b.customerId) : null,
+          customerName: str(b.customerName), customerPhone: str(b.customerPhone),
+          customerGstin: str(b.customerGstin),
+          cashReceived: nonNeg(b.cashReceived), balance: round2(b.balance),
+          createdAt: isoOrNow(b.createdAt) };
+      }), 'bill');
+
+    const customers = dedupeIds((Array.isArray(s.customers) ? s.customers : [])
+      .filter(function (c) { return c && typeof c === 'object' && str(c.name).trim(); })
+      .map(function (c) {
+        return { id: str(c.id), name: str(c.name).trim(), phone: str(c.phone),
+          gstin: str(c.gstin), address: str(c.address), dueDate: parseDate(c.dueDate) ? str(c.dueDate) : '',
+          points: Math.max(0, Math.floor(num(c.points))), createdAt: isoOrNow(c.createdAt) };
+      }), 'cust');
+    const payments = dedupeIds((Array.isArray(s.payments) ? s.payments : [])
+      .filter(function (x) { return x && typeof x === 'object' && num(x.amount) > 0; })
+      .map(function (x) { return { id: str(x.id), customerId: str(x.customerId),
+        amount: nonNeg(x.amount), method: x.method === 'upi' ? 'upi' : 'cash',
+        note: str(x.note), createdAt: isoOrNow(x.createdAt) }; }), 'pay');
+    const expenses = dedupeIds((Array.isArray(s.expenses) ? s.expenses : [])
+      .filter(function (x) { return x && typeof x === 'object' && num(x.amount) > 0; })
+      .map(function (x) { return { id: str(x.id), category: str(x.category, 'Other'),
+        amount: nonNeg(x.amount), note: str(x.note),
+        method: ['cash','upi','card'].indexOf(x.method) >= 0 ? x.method : 'cash',
+        createdAt: isoOrNow(x.createdAt) }; }), 'exp');
+    const heldBills = (Array.isArray(s.heldBills) ? s.heldBills : [])
+      .filter(function (h) { return h && typeof h === 'object' && cleanItems(h.items).length; })
+      .map(function (h) { return { items: cleanItems(h.items), total: nonNeg(h.total),
+        discountValue: nonNeg(h.discountValue),
+        discountType: h.discountType === 'percent' ? 'percent' : 'amount',
+        loyaltyUse: Math.max(0, Math.floor(num(h.loyaltyUse))),
+        gstEnabled: !!h.gstEnabled, tableNo: h.tableNo == null ? null : Math.floor(num(h.tableNo)) || null,
+        customerId: h.customerId ? str(h.customerId) : null, heldAt: isoOrNow(h.heldAt) }; });
+    const suppliers = dedupeIds((Array.isArray(s.suppliers) ? s.suppliers : [])
+      .filter(function (x) { return x && typeof x === 'object' && str(x.name).trim(); })
+      .map(function (x) { return { id: str(x.id), name: str(x.name).trim(), phone: str(x.phone),
+        gstin: str(x.gstin), address: str(x.address), createdAt: isoOrNow(x.createdAt) }; }), 'sup');
+    const purchases = dedupeIds((Array.isArray(s.purchases) ? s.purchases : [])
+      .filter(function (x) { return x && typeof x === 'object'; })
+      .map(function (x) { return { id: str(x.id), purchaseNo: str(x.purchaseNo, 'PUR-OLD'),
+        supplierId: str(x.supplierId), supplierName: str(x.supplierName),
+        items: cleanItems(x.items), total: nonNeg(x.total),
+        paid: Math.min(nonNeg(x.paid), nonNeg(x.total)), note: str(x.note),
+        createdAt: isoOrNow(x.createdAt) }; }), 'pur');
+    const supplierPayments = dedupeIds((Array.isArray(s.supplierPayments) ? s.supplierPayments : [])
+      .filter(function (x) { return x && typeof x === 'object' && num(x.amount) > 0; })
+      .map(function (x) { return { id: str(x.id), supplierId: str(x.supplierId),
+        amount: nonNeg(x.amount), method: ['cash','upi','card'].indexOf(x.method) >= 0 ? x.method : 'cash',
+        createdAt: isoOrNow(x.createdAt) }; }), 'suppay');
+    const returns = dedupeIds((Array.isArray(s.returns) ? s.returns : [])
+      .filter(function (x) { return x && typeof x === 'object'; })
+      .map(function (x) { return { id: str(x.id), billId: str(x.billId), billNo: str(x.billNo),
+        items: cleanItems(x.items), amount: nonNeg(x.amount), gstAmt: nonNeg(x.gstAmt),
+        profitAmt: round2(x.profitAmt),
+        refundMethod: ['cash','upi','khata','card'].indexOf(x.refundMethod) >= 0 ? x.refundMethod : 'cash',
+        reason: str(x.reason), customerId: x.customerId ? str(x.customerId) : null,
+        customerName: str(x.customerName), cashier: str(x.cashier, 'Owner'),
+        createdAt: isoOrNow(x.createdAt) }; }), 'ret');
+    const estimates = dedupeIds((Array.isArray(s.estimates) ? s.estimates : [])
+      .filter(function (x) { return x && typeof x === 'object'; })
+      .map(function (x) { return { id: str(x.id), estimateNo: str(x.estimateNo, 'EST-OLD'),
+        items: cleanItems(x.items), subtotal: nonNeg(x.subtotal), discountAmt: nonNeg(x.discountAmt),
+        discountValue: nonNeg(x.discountValue), discountType: x.discountType === 'percent' ? 'percent' : 'amount',
+        loyaltyUse: Math.max(0, Math.floor(num(x.loyaltyUse))), gstEnabled: !!x.gstEnabled,
+        gstAmt: nonNeg(x.gstAmt), cgst: nonNeg(x.cgst), sgst: nonNeg(x.sgst), total: nonNeg(x.total),
+        customerId: x.customerId ? str(x.customerId) : null, customerName: str(x.customerName),
+        validTill: parseDate(x.validTill) ? str(x.validTill) : '', note: str(x.note),
+        converted: !!x.converted, createdAt: isoOrNow(x.createdAt) }; }), 'est');
+    const staff = dedupeIds((Array.isArray(s.staff) ? s.staff : [])
+      .filter(function (x) { return x && typeof x === 'object' && str(x.name).trim() && str(x.pin); })
+      .map(function (x) { return { id: str(x.id), name: str(x.name).trim(),
+        pin: str(x.pin), role: 'cashier' }; }), 'staff');
+    const audit = (Array.isArray(s.audit) ? s.audit : [])
+      .filter(function (x) { return x && typeof x === 'object'; }).slice(-500)
+      .map(function (x) { return { id: str(x.id), action: str(x.action), detail: str(x.detail),
+        who: str(x.who, 'Owner'), createdAt: isoOrNow(x.createdAt) }; });
+    const tableOrders = {};
+    if (s.tableOrders && typeof s.tableOrders === 'object' && !Array.isArray(s.tableOrders)) {
+      Object.keys(s.tableOrders).forEach(function (k) {
+        const n = Math.floor(num(k));
+        const items = cleanItems(s.tableOrders[k]);
+        if (n >= 1 && n <= 50 && items.length) tableOrders[n] = items;
+      });
+    }
+    settings.billSeq = seqAfter(bills, 'billNo', settings.billSeq);
+    settings.estimateSeq = seqAfter(estimates, 'estimateNo', settings.estimateSeq);
+    const purMax = purchases.reduce(function (m, x) {
+      const mm = String(x.purchaseNo || '').match(/(\d+)$/);
+      return mm ? Math.max(m, parseInt(mm[1], 10) + 1) : m; }, 1);
+    settings.purchaseSeq = Math.max(Math.floor(num(settings.purchaseSeq)) || 1, purMax);
+
+    return { version: VERSION, settings: settings, products: products, bills: bills,
+      customers: customers, payments: payments, expenses: expenses, heldBills: heldBills,
+      suppliers: suppliers, purchases: purchases, supplierPayments: supplierPayments,
+      returns: returns, estimates: estimates, staff: staff, audit: audit, tableOrders: tableOrders };
   }
 
   /* ---------- v3: split, purchase, returns, estimates, loyalty ---------- */
   function validateSplit(total, split) {
     const sp = { cash: round2(split && split.cash), upi: round2(split && split.upi),
-      credit: round2(split && split.credit) };
-    if (sp.cash < 0 || sp.upi < 0 || sp.credit < 0) return { ok: false, error: 'Amount negative vara koodadhu', split: sp };
-    const sum = round2(sp.cash + sp.upi + sp.credit);
+      credit: round2(split && split.credit), card: round2(split && split.card) };
+    if (sp.cash < 0 || sp.upi < 0 || sp.credit < 0 || sp.card < 0) return { ok: false, error: 'Amount negative vara koodadhu', split: sp };
+    const sum = round2(sp.cash + sp.upi + sp.credit + sp.card);
     if (Math.abs(sum - round2(total)) > 0.009) {
       return { ok: false, error: 'Split total ' + sum + ' bill total ' + round2(total) + ' match aagala', split: sp, sum: sum };
     }
@@ -442,9 +669,10 @@
   }
   function restock(products, items) {
     return products.map(function (p) {
-      const hit = (items || []).find(function (it) { return it.id === p.id; });
-      if (!hit || p.stock === null || p.stock === undefined) return p;
-      return Object.assign({}, p, { stock: round2(Number(p.stock) + (Number(hit.qty) || 0)) });
+      const qty = (items || []).filter(function (it) { return it.id === p.id; })
+        .reduce(function (s, it) { return s + Math.max(0, num(it.qty)); }, 0);
+      if (!qty || p.stock === null || p.stock === undefined || p.stock === '') return p;
+      return Object.assign({}, p, { stock: round2(num(p.stock) + qty) });
     });
   }
 
@@ -452,23 +680,40 @@
     const d = date || new Date();
     return 'EST' + String(d.getFullYear()).slice(2) +
       String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') +
-      '-' + String(seq).padStart(4, '0');
+      '-' + String(Math.max(1, Math.floor(num(seq)) || 1)).padStart(4, '0');
   }
   function estimateToCart(estimate) {
-    return ((estimate && estimate.items) || []).map(function (i) {
-      return { id: i.id, name: i.name, price: i.price, costPrice: i.costPrice, qty: i.qty,
-        unit: i.unit || 'pc', offerPrice: i.offerPrice != null ? i.offerPrice : null,
-        buyX: i.buyX || 0, getY: i.getY || 0 };
+    const out = [];
+    ((estimate && estimate.items) || []).forEach(function (i) {
+      if (!i || !(num(i.qty) > 0)) return;
+      const hit = out.filter(function (x) { return x.id === i.id; })[0];
+      if (hit) { hit.qty = round2(hit.qty + num(i.qty)); return; }
+      out.push({ id: i.id, name: String(i.name || ''), price: Math.max(0, num(i.price)),
+        costPrice: i.costPrice != null && i.costPrice !== '' ? Math.max(0, num(i.costPrice)) : null,
+        qty: round2(i.qty), unit: UNITS.indexOf(i.unit) >= 0 ? i.unit : 'pc',
+        offerPrice: i.offerPrice != null ? i.offerPrice : null,
+        buyX: Math.max(0, Math.floor(num(i.buyX))), getY: Math.max(0, Math.floor(num(i.getY))) });
     });
+    return out;
+  }
+  function returnedQty(billId, itemId, returns) {
+    return round2((returns || []).filter(function (r) { return r.billId === billId; })
+      .reduce(function (s, r) {
+        return s + (r.items || []).filter(function (i) { return i.id === itemId; })
+          .reduce(function (a, i) { return a + Math.max(0, num(i.qty)); }, 0);
+      }, 0));
+  }
+  function remainingReturnQty(bill, item, returns) {
+    return Math.max(0, round2(num(item && item.qty) - returnedQty(bill && bill.id, item && item.id, returns)));
   }
 
   function pointsEarned(total, per100) {
-    return Math.floor((Number(total) || 0) / 100 * (Number(per100) || 0));
+    return Math.floor(Math.max(0, num(total)) / 100 * Math.max(0, num(per100)));
   }
   function loyaltyRedeem(pointsBalance, pointsToUse, pointValue, billTotal) {
     const use = Math.max(0, Math.min(Math.floor(Number(pointsToUse) || 0), Math.floor(Number(pointsBalance) || 0)));
-    const value = Math.min(round2(use * (Number(pointValue) || 0)), round2(billTotal));
-    const usedPoints = (Number(pointValue) || 0) > 0 ? Math.ceil(value / Number(pointValue)) : 0;
+    const value = Math.min(round2(use * Math.max(0, num(pointValue))), Math.max(0, round2(billTotal)));
+    const usedPoints = num(pointValue) > 0 ? Math.floor(value / num(pointValue) + 1e-9) : 0;
     return { pointsUsed: Math.min(use, usedPoints), discount: value };
   }
 
@@ -488,7 +733,8 @@
 
   function canAccess(role, feature) {
     if (role === 'owner' || !role) return true;
-    if (role === 'cashier') return ['billing','khata','products','history','tables','estimates'].indexOf(feature) >= 0;
+    if (role === 'cashier') return ['billing','khata','products','history','tables','estimates',
+      'addProduct','addCustomer','khataPayment'].indexOf(feature) >= 0;
     return false;
   }
 
@@ -499,12 +745,13 @@
   }
 
   function formatINR(n) {
-    return '₹' + (Number(n) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    return '₹' + num(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
   }
 
   /* ---------- CSV ---------- */
   function csvCell(v) {
-    const s = String(v == null ? '' : v);
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   function toCSV(headers, rows) {
@@ -559,10 +806,14 @@
       const price = Number(r[c.price]);
       if (!name || !(price >= 0)) { errors.push('Row ' + (i + (hasHeader ? 2 : 1)) + ' skip'); return; }
       const num = function (v) { return v === '' || v == null ? null : Number(v); };
-      products.push({ name: name, price: price, costPrice: num(r[c.cost]),
-        category: String(r[c.cat] || 'Other').trim() || 'Other', stock: num(r[c.stock]),
+      const costV = num(r[c.cost]), stockV = num(r[c.stock]), offerV = num(r[c.offer]);
+      if ((costV != null && !(costV >= 0)) || (stockV != null && !(stockV >= 0)) ||
+          (offerV != null && !(offerV >= 0 && offerV < price))) {
+        errors.push('Row ' + (i + (hasHeader ? 2 : 1)) + ' skip'); return; }
+      products.push({ name: name, price: price, costPrice: costV,
+        category: String(r[c.cat] || 'Other').trim() || 'Other', stock: stockV,
         unit: UNITS.indexOf(String(r[c.unit] || 'pc').trim()) >= 0 ? String(r[c.unit]).trim() : 'pc',
-        code: String(r[c.code] || '').trim(), offerPrice: num(r[c.offer]),
+        code: String(r[c.code] || '').trim(), offerPrice: offerV,
         expiryDate: String(r[c.expiry] || '').trim(), batch: String(r[c.batch] || '').trim(),
         lowStockAt: 5, buyX: 0, getY: 0, favourite: false, comboItems: '' });
     });
@@ -634,6 +885,7 @@
     purchaseTotal, applyPurchase, supplierBalance, calcReturn, restock,
     estimateNumber, estimateToCart, pointsEarned, loyaltyRedeem, expiryAlerts,
     canAccess, auditEntry, formatINR, toCSV, parseCSV, productsToCSV,
-    parseProductsCSV, salesToCSV, gstr1CSV, dashboardStats,
+    parseProductsCSV, salesToCSV, gstr1CSV, dashboardStats, num, clamp, parseDate, localISODate,
+    returnedQty, remainingReturnQty, validateBackup, productSlug,
   };
 });

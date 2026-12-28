@@ -1,0 +1,42 @@
+# Image credits — KadaiBill Pro product photos
+
+All images downloaded locally (no hotlinking), resized to max 400px wide, EXIF stripped. Pexels images are free to use under the Pexels License; Wikimedia Commons images are CC BY-SA as noted (attribution + share-alike applies to those images).
+
+- tea.jpg — Tea — https://www.pexels.com/photo/2697931/ — Pexels License (free to use)
+- coffee.jpg — Coffee — https://www.pexels.com/photo/312418/ — Pexels License (free to use)
+- vadai.jpg — Vadai — https://commons.wikimedia.org/wiki/File:Medu_Vadas.JPG — CC BY-SA 4.0, Mdsmds0, via Wikimedia Commons
+- bajji.jpg — Bajji — https://commons.wikimedia.org/wiki/File:A_closeup_of_Bajji.JPG — CC BY-SA 3.0, Thamizhpparithi Maari, via Wikimedia Commons
+- bun.jpg — Bun — https://www.pexels.com/photo/38975617/ — Pexels License (free to use)
+- rice-1kg.jpg — Rice 1kg — https://www.pexels.com/photo/17535003/ — Pexels License (free to use)
+- sugar-1kg.jpg — Sugar 1kg — https://www.pexels.com/photo/3500789/ — Pexels License (free to use)
+- milk-500ml.jpg — Milk 500ml — https://www.pexels.com/photo/5946724/ — Pexels License (free to use)
+- egg-1-pc.jpg — Egg (1 pc) — https://www.pexels.com/photo/16706696/ — Pexels License (free to use)
+- bread.jpg — Bread — https://www.pexels.com/photo/16149823/ — Pexels License (free to use)
+- cool-drink-250ml.jpg — Cool Drink 250ml — https://www.pexels.com/photo/8879611/ — Pexels License (free to use)
+- water-bottle-1l.jpg — Water Bottle 1L — https://www.pexels.com/photo/11860559/ — Pexels License (free to use)
+- soap.jpg — Soap — https://www.pexels.com/photo/4889032/ — Pexels License (free to use)
+- shampoo-sachet.jpg — Shampoo Sachet — https://www.pexels.com/photo/7440056/ — Pexels License (free to use)
+- bonda.jpg — Bonda — https://commons.wikimedia.org/wiki/File:The_real_South_Indian_Bonda.jpg — CC BY-SA 2.0, Santhosh Janardhanan, via Wikimedia Commons
+- bun-butter-jam.jpg — Bun Butter Jam — https://www.pexels.com/photo/6557288/ — Pexels License (free to use)
+- boost.jpg — Boost — https://www.pexels.com/photo/6493413/ — Pexels License (free to use)
+- horlicks.jpg — Horlicks — https://www.pexels.com/photo/17225604/ — Pexels License (free to use)
+- atta-1kg.jpg — Atta 1kg — https://www.pexels.com/photo/6287323/ — Pexels License (free to use)
+- oil-1l.jpg — Oil 1L — https://www.pexels.com/photo/5056853/ — Pexels License (free to use)
+- idli-2-pc.jpg — Idli (2 pc) — https://www.pexels.com/photo/461370/ — Pexels License (free to use)
+- dosa.jpg — Dosa — https://www.pexels.com/photo/5560763/ — Pexels License (free to use)
+- pongal.jpg — Pongal — https://commons.wikimedia.org/wiki/File:Aesthetic_Ven_Pongal.jpg — CC BY-SA 4.0, Thamizhpparithi Maari, via Wikimedia Commons
+- meals.jpg — Meals — https://commons.wikimedia.org/wiki/File:Sadhya_DSW.jpg — CC BY-SA 3.0, Augustus Binu, via Wikimedia Commons
+- chicken-biryani.jpg — Chicken Biryani — https://www.pexels.com/photo/9609860/ — Pexels License (free to use)
+- parotta-2-pc.jpg — Parotta (2 pc) — https://commons.wikimedia.org/wiki/File:Kerala_porottas_stacked.jpg — CC BY-SA 4.0, Vis M, via Wikimedia Commons
+- haircut.jpg — Haircut — https://www.pexels.com/photo/2076930/ — Pexels License (free to use)
+- beard-trim.jpg — Beard Trim — https://www.pexels.com/photo/7518732/ — Pexels License (free to use)
+- hair-colour.jpg — Hair Colour — https://www.pexels.com/photo/3993297/ — Pexels License (free to use)
+- facial.jpg — Facial — https://www.pexels.com/photo/5659052/ — Pexels License (free to use)
+- head-massage.jpg — Head Massage — https://www.pexels.com/photo/3865529/ — Pexels License (free to use)
+- shave.jpg — Shave — https://www.pexels.com/photo/2014808/ — Pexels License (free to use)
+- tempered-glass.jpg — Tempered Glass — https://www.pexels.com/photo/6996020/ — Pexels License (free to use)
+- back-cover.jpg — Back Cover — https://www.pexels.com/photo/20718273/ — Pexels License (free to use)
+- charger.jpg — Charger — https://www.pexels.com/photo/3921717/ — Pexels License (free to use)
+- usb-cable.jpg — USB Cable — https://www.pexels.com/photo/6726749/ — Pexels License (free to use)
+- earphones.jpg — Earphones — https://www.pexels.com/photo/18573077/ — Pexels License (free to use)
+- recharge-service.jpg — Recharge Service — https://www.pexels.com/photo/15084440/ — Pexels License (free to use)
