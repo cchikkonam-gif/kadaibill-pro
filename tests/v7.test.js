@@ -52,7 +52,7 @@ test('v7 logo assets exist with correct PNG sizes, used everywhere', () => {
     assert.equal(buf.readUInt32BE(20), size, f + ' height');
   }
   const html = read('index.html'), app = read('js/app.js');
-  assert.ok(html.includes('icon-192.png')); assert.ok(html.includes('brand-logo'));
+  assert.ok(html.includes('icon.svg')); assert.ok(html.includes('brand-logo'));
   assert.ok(html.includes('rel="icon"')); assert.ok(app.includes('r-logo-img'));
   const man = JSON.parse(read('manifest.webmanifest'));
   assert.ok(man.icons.some(i => i.sizes === '512x512'));
